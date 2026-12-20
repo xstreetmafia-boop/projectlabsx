@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PixelHero from "@/components/PixelHero";
-import { SITE_EMAIL, SITE_PHONE } from "@/lib/site";
+import { COMPANY_WEBSITE, SITE_EMAIL, SITE_HOURS, SITE_MAP_URL, SITE_PHONE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -67,6 +67,14 @@ export default function ContactPage() {
             <br />
             Kerala 673634
           </div>
+          <a
+            href={SITE_MAP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-block text-sm text-accent-soft hover:opacity-80"
+          >
+            View on Google Maps →
+          </a>
         </div>
 
         <div>
@@ -85,6 +93,21 @@ export default function ContactPage() {
               <a href="tel:+917356640404" className="text-accent-soft hover:opacity-80">
                 +91 73566 40404
               </a>
+            </div>
+            <div>
+              <p className="text-sm text-muted">Website</p>
+              <a
+                href={COMPANY_WEBSITE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent-soft hover:opacity-80"
+              >
+                projectlabsx.com
+              </a>
+            </div>
+            <div>
+              <p className="text-sm text-muted">Hours</p>
+              <p>{SITE_HOURS}</p>
             </div>
             <Link
               href="mailto:projecthekalabs@gmail.com"

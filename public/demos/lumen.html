@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumen EV charging</title>
+<meta name="claude:search" content="Scroll-driven 3D story page for an electric vehicle charging network. The camera flies around a 3D electric car and charger as you scroll, a battery meter fills, and sections explain finding, plugging in and paying. Deep navy with electric blue and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* layout idea: fixed 3D stage, four scroll chapters; the camera path is keyed to scroll progress */
+:root{--bg:#050816;--panel:rgba(12,20,48,.66);--line:rgba(120,160,255,.2);--text:#eef2ff;--mute:#93a0c8;--blue:#2f6bff;--gold:#ffc83d;--display:'Unbounded',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body)}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="3D electric car and charger"></canvas>
+
+<style>
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,48px)}
+.logo{font:800 17px var(--display);letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--blue),var(--gold))}
+.pill{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);color:var(--text);padding:9px 18px;border-radius:99px;font:600 13px var(--body);text-decoration:none}
+.pill:focus-visible,.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hud{position:fixed;left:clamp(16px,4vw,48px);bottom:clamp(16px,4vw,40px);z-index:5;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:14px 18px;min-width:200px}
+.hud small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.hud b{font:800 26px var(--display);font-variant-numeric:tabular-nums}
+.hud .track{height:6px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:10px;overflow:hidden}
+.hud .track i{display:block;height:100%;width:12%;background:linear-gradient(90deg,var(--blue),var(--gold))}
+.dots{position:fixed;right:clamp(12px,2vw,28px);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px}
+.dots a{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25);display:block}
+.dots a.on{background:var(--gold);transform:scale(1.4)}
+@media(max-width:700px){.dots{display:none}}
+</style>
+<header><div class="logo"><i></i>LUMEN</div><a class="pill" href="#pay">Find a charger</a></header>
+<div class="hud" aria-live="off"><small>Battery</small><b id="pct">12%</b><div class="track"><i id="fill"></i></div></div>
+<nav class="dots" aria-label="Chapters"><a href="#c1" class="on" aria-label="Intro"></a><a href="#c2" aria-label="Find"></a><a href="#c3" aria-label="Plug in"></a><a href="#pay" aria-label="Pay"></a></nav>
+
+<style>
+main{position:relative;z-index:2}
+.in{text-shadow:0 2px 20px rgba(5,8,22,.95)}
+.ch{min-height:130vh;display:flex;align-items:flex-start;padding:0 clamp(16px,6vw,96px)}
+.ch .in{position:sticky;top:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;max-width:480px}
+.ch.r{justify-content:flex-end}.ch.r .in{align-items:flex-start}
+.tag{font:700 12px var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:0 0 16px}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.02;margin:0 0 18px;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,78px)}h2{font-size:clamp(28px,4.2vw,54px)}
+p{color:var(--mute);font-size:17px;line-height:1.6;margin:0 0 24px;max-width:44ch}
+.btn{display:inline-block;align-self:flex-start;background:var(--blue);color:#fff;border:0;border-radius:14px;padding:15px 26px;font:700 14px var(--body);text-decoration:none;cursor:pointer}
+.btn.gold{background:var(--gold);color:#1a1300}
+.facts{display:flex;gap:26px;flex-wrap:wrap}.facts b{display:block;font:800 24px var(--display)}.facts span{font-size:12px;color:var(--mute)}
+.plans{display:grid;gap:12px;margin:0 0 24px}
+.plan{display:flex;justify-content:space-between;align-items:center;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.plan b{font:700 15px var(--display)}.plan span{font-size:13px;color:var(--mute)}.plan em{font:800 18px var(--display);font-style:normal;color:var(--gold)}
+#pay{min-height:100vh}
+footer{position:relative;z-index:2;padding:30px clamp(16px,6vw,96px) 110px;font-size:12px;color:var(--mute)}
+@media(max-width:700px){.ch .in{justify-content:flex-start;padding-top:96px}.ch{min-height:120vh}}
+</style>
+<main>
+ <section class="ch" id="c1"><div class="in">
+  <p class="tag">Fast charging network</p>
+  <h1>Charge the way you drive.</h1>
+  <p>Find an open charger, plug in and pay from one screen. Scroll to take a lap around the car.</p>
+  <div class="facts"><div><b>350 kW</b><span>Peak speed</span></div><div><b>10–80%</b><span>In about 18 min</span></div></div>
+ </div></section>
+ <section class="ch r" id="c2"><div class="in">
+  <p class="tag">01 · Find</p>
+  <h2>Know it works before you arrive.</h2>
+  <p>Live status for every plug on the map: free, busy or out of order, refreshed every few seconds.</p>
+ </div></section>
+ <section class="ch" id="c3"><div class="in">
+  <p class="tag">02 · Plug in</p>
+  <h2>Cable in. Power flowing.</h2>
+  <p>The charger and car agree on the best speed in about two seconds. Watch the battery fill as you scroll.</p>
+ </div></section>
+ <section class="ch r" id="pay"><div class="in">
+  <p class="tag">03 · Pay</p>
+  <h2>One price, no surprises.</h2>
+  <div class="plans">
+   <div class="plan"><div><b>Pay as you go</b><br><span>No sign-up needed</span></div><em>₹18/kWh</em></div>
+   <div class="plan"><div><b>Lumen Plus</b><br><span>Members' rate, any plug</span></div><em>₹14/kWh</em></div>
+  </div>
+  <a class="btn gold" href="#c1">Start charging</a>
+ </div></section>
+</main>
+<footer>Lumen · Fast charging network. Prices, speeds and figures shown are indicative.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var canvas=document.getElementById('gl'),renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true})}catch(e){return}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x050816);scene.fog=new THREE.Fog(0x050816,9,26);
+var cam=new THREE.PerspectiveCamera(40,1,.1,60);
+
+/* env for reflections */
+var ec=document.createElement('canvas');ec.width=512;ec.height=256;var g=ec.getContext('2d');
+var gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#5f7cc8');gr.addColorStop(.5,'#141c3a');gr.addColorStop(1,'#04060f');g.fillStyle=gr;g.fillRect(0,0,512,256);
+g.fillStyle='#e8f0ff';g.fillRect(40,50,160,40);g.fillRect(300,34,140,30);g.fillStyle='#ffc83d';g.fillRect(250,140,120,12);
+var et=new THREE.CanvasTexture(ec);et.mapping=THREE.EquirectangularReflectionMapping;
+scene.environment=new THREE.PMREMGenerator(renderer).fromEquirectangular(et).texture;
+scene.add(new THREE.AmbientLight(0x6b7fc0,.5));
+var dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(4,6,5);scene.add(dl);
+var bl=new THREE.PointLight(0x24d6c8,2.4,18);bl.position.set(-4,2,-3);scene.add(bl);
+var gl=new THREE.PointLight(0xffc83d,0,10);gl.position.set(0,1.4,2.6);scene.add(gl);
+
+/* ground */
+var gc=document.createElement('canvas');gc.width=gc.height=256;var gg=gc.getContext('2d');
+var rg=gg.createRadialGradient(128,128,0,128,128,128);rg.addColorStop(0,'rgba(47,107,255,.55)');rg.addColorStop(1,'rgba(47,107,255,0)');gg.fillStyle=rg;gg.fillRect(0,0,256,256);
+var pad=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,opacity:.35,depthWrite:false}));pad.rotation.x=-Math.PI/2;pad.position.y=.01;scene.add(pad);
+var grid=new THREE.GridHelper(60,60,0x2a3d7a,0x14204a);grid.material.transparent=true;grid.material.opacity=.55;scene.add(grid);
+
+/* car: extruded side profile */
+var car=new THREE.Group();scene.add(car);
+var s=new THREE.Shape();s.moveTo(-2.3,.32);s.lineTo(-2.3,.8);s.quadraticCurveTo(-2.25,.98,-1.75,1.0);s.lineTo(-1.15,1.04);s.quadraticCurveTo(-.65,1.5,-.05,1.52);s.quadraticCurveTo(.7,1.52,1.2,1.12);s.lineTo(2.05,.92);s.quadraticCurveTo(2.36,.86,2.36,.58);s.lineTo(2.36,.32);s.lineTo(-2.3,.32);
+var bodyGeo=new THREE.ExtrudeGeometry(s,{depth:1.5,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:6,curveSegments:24});bodyGeo.translate(0,0,-.75);
+var paint=new THREE.MeshPhysicalMaterial({color:0x8c98a8,metalness:.9,roughness:.2,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.9});
+car.add(new THREE.Mesh(bodyGeo,paint));
+var w=new THREE.Shape();w.moveTo(-1.05,1.08);w.quadraticCurveTo(-.62,1.46,-.05,1.48);w.quadraticCurveTo(.66,1.48,1.05,1.14);w.lineTo(-1.05,1.08);
+var glassGeo=new THREE.ExtrudeGeometry(w,{depth:1.56,bevelEnabled:false});glassGeo.translate(0,0,-.78);
+car.add(new THREE.Mesh(glassGeo,new THREE.MeshStandardMaterial({color:0x07101f,metalness:.9,roughness:.08,envMapIntensity:.5})));
+var tyre=new THREE.MeshStandardMaterial({color:0x0b0c10,roughness:.9,envMapIntensity:.08}),rim=new THREE.MeshStandardMaterial({color:0x20232b,metalness:1,roughness:.3,envMapIntensity:.6});
+[[-1.35,.95],[-1.35,-.95],[1.35,.95],[1.35,-.95]].forEach(function(p){
+  var t=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.32,36),tyre);t.rotation.x=Math.PI/2;t.position.set(p[0],.42,p[1]);car.add(t);
+  var r=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.34,24),rim);r.rotation.x=Math.PI/2;r.position.set(p[0],.42,p[1]);car.add(r);
+  var cz=p[1]>0?.171:-.171,cal=new THREE.Mesh(new THREE.BoxGeometry(.17,.1,.02),new THREE.MeshBasicMaterial({color:0xff6a00}));cal.position.set(p[0]+.07,.5,p[1]+cz);car.add(cal);
+});
+var head=new THREE.Mesh(new THREE.BoxGeometry(.05,.035,1.62),new THREE.MeshBasicMaterial({color:0xf4fbff}));head.position.set(2.5,.82,0);car.add(head);
+var tail=new THREE.Mesh(new THREE.BoxGeometry(.05,.04,1.5),new THREE.MeshBasicMaterial({color:0xff4a3d}));tail.position.set(-2.41,.8,0);car.add(tail);
+car.rotation.y=-.2;
+
+/* charger */
+var ch=new THREE.Group();ch.position.set(.4,0,2.6);scene.add(ch);
+var post=new THREE.Mesh(new THREE.BoxGeometry(.5,1.7,.34),new THREE.MeshStandardMaterial({color:0xe9edf8,metalness:.3,roughness:.4}));post.position.y=.85;ch.add(post);
+var screen=new THREE.Mesh(new THREE.PlaneGeometry(.32,.5),new THREE.MeshBasicMaterial({color:0xffc83d}));screen.position.set(0,1.1,.175);ch.add(screen);
+var ring=new THREE.Mesh(new THREE.TorusGeometry(.2,.02,12,48),new THREE.MeshBasicMaterial({color:0x2f6bff}));ring.position.set(0,1.62,.18);ch.add(ring);
+/* cable from charger to car port (on car side facing charger, z+) */
+var cable=new THREE.CatmullRomCurve3([new THREE.Vector3(.4,.7,2.78),new THREE.Vector3(.5,.2,2.3),new THREE.Vector3(1.3,.15,1.6),new THREE.Vector3(1.5,.85,.98)]);
+scene.add(new THREE.Mesh(new THREE.TubeGeometry(cable,60,.035,10,false),new THREE.MeshStandardMaterial({color:0x14161d,roughness:.6})));
+var N=26,pg=new THREE.BufferGeometry(),pa=new Float32Array(N*3);pg.setAttribute('position',new THREE.BufferAttribute(pa,3));
+var parts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffc83d,size:.09,transparent:true,opacity:0,depthWrite:false}));scene.add(parts);
+
+/* camera keyframes (position, look-at) per chapter */
+var K=[
+ {p:[6.4,2.2,8.2],l:[-1.8,.8,0]},
+ {p:[1.6,1.5,9.4],l:[2.0,.8,0]},
+ {p:[-7.4,2.4,6.4],l:[2.2,.8,-2.8]},
+ {p:[3.0,1.6,7.2],l:[1.8,.8,1.4]},
+ {p:[2.6,1.4,6.4],l:[1.5,.8,1.6]}
+];
+function ease(x){return x*x*(3-2*x)}
+function lerp(a,b,t){return a+(b-a)*t}
+var secs=['c1','c2','c3','pay'].map(function(id){return document.getElementById(id)}),dots=[].slice.call(document.querySelectorAll('.dots a'));
+var prog=0,tp=0,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function readScroll(){var max=document.documentElement.scrollHeight-innerHeight;tp=max>0?Math.min(1,Math.max(0,scrollY/max)):0}
+addEventListener('scroll',readScroll,{passive:true});readScroll();prog=tp;
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<700?55:40;cam.updateProjectionMatrix()}
+resize();addEventListener('resize',resize);
+
+var pctEl=document.getElementById('pct'),fillEl=document.getElementById('fill'),last=-1;
+function tick(){
+  var t=performance.now()*.001;
+  prog+=(tp-prog)*(reduce?1:.07);
+  var f=prog*(K.length-1),i=Math.min(K.length-2,Math.floor(f)),k=ease(f-i),a=K[i],b=K[i+1];
+  cam.position.set(lerp(a.p[0],b.p[0],k),lerp(a.p[1],b.p[1],k),lerp(a.p[2],b.p[2],k));
+  cam.lookAt(lerp(a.l[0],b.l[0],k),lerp(a.l[1],b.l[1],k),lerp(a.l[2],b.l[2],k));
+  /* charging progress from chapter 3 onward */
+  var c=Math.min(1,Math.max(0,(prog-.42)/.4)),pct=Math.round(12+c*68);
+  if(pct!==last){last=pct;pctEl.textContent=pct+'%';fillEl.style.width=pct+'%'}
+  var on=prog>.4;gl.intensity=on?1.4+Math.sin(t*4)*.3:0;parts.material.opacity=on?.95:0;
+  for(var n=0;n<N;n++){var u=((t*.35+n/N)%1),p=cable.getPoint(u);pa[n*3]=p.x;pa[n*3+1]=p.y;pa[n*3+2]=p.z}
+  pg.attributes.position.needsUpdate=true;
+  ring.material.color.setHex(on?0xffc83d:0x2f6bff);ring.rotation.z=t*1.5;
+  car.position.y=reduce?0:Math.sin(t*1.2)*.012;
+  var cur=0;secs.forEach(function(s,j){if(s.getBoundingClientRect().top<innerHeight*.5)cur=j});
+  dots.forEach(function(d,j){d.classList.toggle('on',j===cur)});
+  renderer.render(scene,cam);requestAnimationFrame(tick);
+}
+tick();
+})();
+</script>
+</body>
+</html>

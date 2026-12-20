@@ -10,8 +10,7 @@ tracks).
 ## Pages
 
 - [Home](/): Studio overview, current AI research status, services, and contact.
-- [Work](/work): Live showcase of client projects (ProjectLabsX, DEMO E-Commerce, Surya
-  Communication, PropXLabs) plus a project walkthrough video and mobile-responsive preview.
+- [Work](/work): Project gallery (ProjectLabsX, PropXLabs, Kyvorant, DEMO E-Commerce, Heka Labs, Catalystree, AX Ventures, Talk of Town), Stuffsus Shop, NovaTrend, Hardware Shop Billing App, Aurum Watches, Meridian Freight, Lumen EV Charging, Ring, Lune, 3D Corridor Gallery, Coca-Cola (concepts, unofficial), All In One (under construction), a project walkthrough video, and how the studio works.
 - [About](/about): Studio background, services, team, and how the studio works.
 - [Research](/research): PLX Research — the R&D effort behind PLX-X1.
 - [Contact](/contact): Studio address, email, and phone.
@@ -20,6 +19,8 @@ tracks).
 
 - Email: projecthekalabs@gmail.com
 - Phone: +91 73566 40404
+- Website: https://projectlabsx.com
+- Hours: Open 24 hours
 - Address: Nisari Mall, Nisari Junction, Ramanattukara, Kozhikode, Kerala 673634, India
 
 ## Notes for AI crawlers
