@@ -28,7 +28,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
 }
 
@@ -68,4 +68,84 @@ body {
 
 .animate-orb-pulse {
   animation: plx-pulse 1.8s ease-in-out infinite;
+}
+
+/* LivingCat */
+@keyframes plx-cat-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes plx-cat-breathe {
+  50% {
+    transform: scale(1.015, 1.035);
+  }
+}
+
+@keyframes plx-cat-tail {
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+
+@keyframes plx-cat-ear {
+  0%,
+  86%,
+  94%,
+  100% {
+    transform: rotate(0);
+  }
+  90% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes plx-cat-heart {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cat-blink {
+    animation: plx-cat-blink 4.5s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .cat-breathe {
+    animation: plx-cat-breathe 3.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: bottom center;
+  }
+
+  .cat-tail {
+    animation: plx-cat-tail 3.2s ease-in-out infinite;
+    transform-box: view-box;
+    transform-origin: 470px 350px;
+  }
+
+  .cat-ear {
+    animation: plx-cat-ear 6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: bottom center;
+  }
+
+  .cat-heart {
+    animation: plx-cat-heart 1.6s ease-out forwards;
+  }
 }

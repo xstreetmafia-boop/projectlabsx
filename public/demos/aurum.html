@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurum watches</title>
+<meta name="claude:search" content="Interactive 3D e-commerce concept for a watch brand. A real-time 3D watch with working hands can be dragged, recoloured by case and dial finish, and added to a bag. Dark graphite and copper look, scroll-driven layout, product cards below.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* layout idea: fixed WebGL watch behind a scrolling editorial column; the watch swaps sides per section */
+:root{--bg:#0f1013;--panel:#17181d;--line:#2a2c33;--text:#ecebe6;--mute:#9a9ca6;--cu:#e0875a;--display:'Syne',system-ui,sans-serif;--body:'Manrope',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);scroll-behavior:smooth}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;touch-action:pan-y}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Interactive 3D watch"></canvas>
+
+<style>
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(16px,4vw,48px);background:linear-gradient(var(--bg),transparent)}
+.logo{font-family:var(--display);font-weight:800;letter-spacing:.32em;font-size:15px}
+nav{display:flex;gap:26px;align-items:center;font-size:14px;color:var(--mute)}
+nav a{color:inherit;text-decoration:none}nav a:hover,nav a:focus-visible{color:var(--text)}
+.bag{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:99px;padding:8px 16px;font:600 13px var(--body);cursor:pointer}
+.bag:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--cu);outline-offset:3px}
+@media(max-width:640px){nav a{display:none}}
+</style>
+<header><div class="logo">AURUM</div><nav><a href="#config">Configure</a><a href="#specs">Details</a><a href="#shop">Collection</a><button class="bag" id="bag" type="button">Bag · <span id="bagn">0</span></button></nav></header>
+
+<style>
+main{position:relative;z-index:2;pointer-events:none}
+section{min-height:100vh;display:flex;align-items:center;padding:110px clamp(16px,5vw,72px) 60px}
+.col{max-width:520px;pointer-events:auto}
+.right .col{margin-left:auto}
+.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--cu);font-weight:600;margin:0 0 18px}
+h1,h2{font-family:var(--display);font-weight:800;line-height:.98;margin:0 0 20px;text-wrap:balance}
+h1{font-size:clamp(46px,8vw,104px)}h2{font-size:clamp(34px,5vw,64px)}
+p.lead{color:var(--mute);font-size:17px;line-height:1.6;margin:0 0 28px;max-width:46ch}
+.btn{display:inline-block;background:var(--cu);color:#1a0f09;border:0;border-radius:99px;padding:14px 26px;font:700 14px var(--body);text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:10px}
+.hint{margin-top:34px;font-size:12px;color:var(--mute);letter-spacing:.08em}
+@media(max-width:820px){section{align-items:flex-end;padding-top:52vh}.right .col{margin-left:0}}
+</style>
+<main>
+<section id="top" data-x="1.75" data-s="1">
+ <div class="col">
+  <p class="eyebrow">Automatic · 36 mm · Rainbow edition</p>
+  <h1>Time, machined.</h1>
+  <p class="lead">A rose-gold case, a ring of 28 hand-set colour stones and a ceramic-style band. Drag it, spin it, choose your finish below.</p>
+  <a class="btn" href="#config">Configure yours</a><a class="btn ghost" href="#shop">See the collection</a>
+  <div class="hint">DRAG THE WATCH TO ROTATE</div>
+ </div>
+</section>
+
+<style>
+.panel{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:26px}
+.opt{margin-bottom:22px}.opt h3{font:600 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
+.sw{display:flex;gap:12px;flex-wrap:wrap}
+.sw button{display:flex;align-items:center;gap:10px;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 16px 8px 8px;font:500 14px var(--body);cursor:pointer;transition:border-color .2s}
+.sw button i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
+.sw button[aria-pressed=true]{border-color:var(--cu)}
+.price{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:20px}
+.price b{font:800 30px var(--display)}
+</style>
+<section id="config" data-x="-1.75" data-s="1" class="right">
+ <div class="col panel">
+  <p class="eyebrow">Configure</p>
+  <h2>Make it yours.</h2>
+  <div class="opt"><h3>Case</h3><div class="sw" id="caseSw"></div></div>
+  <div class="opt"><h3>Dial</h3><div class="sw" id="dialSw"></div></div>
+  <div class="opt"><h3>Band</h3><div class="sw" id="bandSw"></div></div>
+  <div class="price"><div><div style="color:var(--mute);font-size:13px">Your Aurum</div><b id="price">$1,240</b></div><button class="btn" id="addCfg" type="button">Add to bag</button></div>
+ </div>
+</section>
+
+<style>
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.specs div{background:var(--bg);padding:20px}
+.specs b{display:block;font:800 26px var(--display);margin-bottom:4px}
+.specs span{font-size:13px;color:var(--mute)}
+</style>
+<section id="specs" data-x="1.75" data-s="1">
+ <div class="col">
+  <p class="eyebrow">Details</p>
+  <h2>Small numbers, carefully kept.</h2>
+  <div class="specs">
+   <div><b>36 mm</b><span>Case diameter</span></div>
+   <div><b>11.2 mm</b><span>Thickness</span></div>
+   <div><b>100 m</b><span>Water resistance</span></div>
+   <div><b>72 h</b><span>Power reserve</span></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#shop{display:block;padding-top:120px}
+#shop h2{pointer-events:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:30px;pointer-events:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.thumb{aspect-ratio:1/1;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2a2c35,#131419)}
+.thumb svg{width:62%;height:auto}
+.card h3{margin:0;font:700 20px var(--display)}.card .m{color:var(--mute);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.row b{font:700 18px var(--display)}
+.row .acts{display:flex;gap:8px}
+.mini{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:99px;padding:9px 14px;font:600 12px var(--body);cursor:pointer}
+.mini.fill{background:var(--cu);color:#1a0f09;border-color:var(--cu)}
+footer{padding:50px clamp(16px,5vw,72px);color:var(--mute);font-size:13px;border-top:1px solid var(--line);pointer-events:auto;background:var(--bg)}
+</style>
+<section id="shop" data-x="0" data-s="0">
+ <p class="eyebrow">Collection</p>
+ <h2>Three ways to wear it.</h2>
+ <div class="grid" id="cards"></div>
+</section>
+<footer>Aurum · Automatic watches. Prices and specifications shown are indicative.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var CASES={steel:{n:'Steel',hex:'#cfd2d8',m:1,r:.22,add:0},rose:{n:'Rose gold',hex:'#d9a083',m:1,r:.26,add:200},noir:{n:'Black DLC',hex:'#26272c',m:.9,r:.34,add:150}};
+var DIALS={pearl:{n:'Pearl',hex:'#f3f0ea',ink:'#3b2c2c',add:0},midnight:{n:'Midnight',hex:'#10214a',ink:'#f1efe8',add:0},ivory:{n:'Ivory',hex:'#e8e2d0',ink:'#20232b',add:0},forest:{n:'Forest',hex:'#173a2c',ink:'#f1efe8',add:60}};
+var BANDS={ceramic:{n:'Ceramic white',hex:'#f6f6f3',r:.2,add:0},graphite:{n:'Graphite',hex:'#3a3d45',r:.28,add:40},sand:{n:'Sand',hex:'#d2bfa4',r:.32,add:0}};
+var cfg={c:'rose',d:'pearl',b:'ceramic'},bag=0;
+var fmt=function(n){return '$'+n.toLocaleString('en-US')};
+function price(c,d,b){return 1240+CASES[c].add+DIALS[d].add+BANDS[b||'ceramic'].add}
+
+/* UI */
+function mkSw(id,data,key){
+  var box=document.getElementById(id);
+  Object.keys(data).forEach(function(k){
+    var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',cfg[key]===k);b.dataset.k=k;
+    b.innerHTML='<i style="background:'+data[k].hex+'"></i>'+data[k].n;
+    b.onclick=function(){cfg[key]=k;apply()};box.appendChild(b);
+  });
+}
+mkSw('caseSw',CASES,'c');mkSw('dialSw',DIALS,'d');mkSw('bandSw',BANDS,'b');
+function apply(){
+  document.querySelectorAll('#caseSw button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===cfg.c)});
+  document.querySelectorAll('#dialSw button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===cfg.d)});
+  document.querySelectorAll('#bandSw button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===cfg.b)});
+  document.getElementById('price').textContent=fmt(price(cfg.c,cfg.d,cfg.b));
+  if(window.__paint)window.__paint();
+}
+function addBag(){bag++;document.getElementById('bagn').textContent=bag}
+document.getElementById('addCfg').onclick=addBag;
+
+var PRODUCTS=[{n:'Aurum Prism',c:'rose',d:'pearl',b:'ceramic',t:'Rose gold · Pearl dial · Ceramic band'},{n:'Aurum Field',c:'steel',d:'forest',b:'graphite',t:'Steel · Forest dial · Graphite band'},{n:'Aurum Noir',c:'noir',d:'ivory',b:'sand',t:'Black DLC · Ivory dial · Sand band'}];
+function rainbow(){var o='';for(var i=0;i<24;i++){var a=i/24*Math.PI*2;o+='<circle cx="'+(50+Math.sin(a)*32).toFixed(1)+'" cy="'+(50-Math.cos(a)*32).toFixed(1)+'" r="2.3" fill="hsl('+((i*15+170)%360)+',80%,58%)"/>'}return o}
+var cards=document.getElementById('cards');
+PRODUCTS.forEach(function(p){
+  var el=document.createElement('article');el.className='card';
+  var cs=CASES[p.c].hex,ds=DIALS[p.d].hex,ink=DIALS[p.d].ink;
+  el.innerHTML='<div class="thumb"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="36" y="0" width="28" height="100" rx="7" fill="'+BANDS[p.b].hex+'"/><circle cx="50" cy="50" r="36" fill="'+cs+'"/>'+rainbow()+'<circle cx="50" cy="50" r="28" fill="'+cs+'"/><circle cx="50" cy="50" r="29" fill="'+ds+'"/><path d="M50 50V28M50 50L64 58" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="50" r="2.4" fill="#e0875a"/></svg></div><div><h3>'+p.n+'</h3><div class="m">'+p.t+'</div></div><div class="row"><b>'+fmt(price(p.c,p.d,p.b))+'</b><div class="acts"><button class="mini" type="button" data-v>View in 3D</button><button class="mini fill" type="button" data-a>Add</button></div></div>';
+  el.querySelector('[data-v]').onclick=function(){cfg.c=p.c;cfg.d=p.d;cfg.b=p.b;apply();document.getElementById('config').scrollIntoView({behavior:'smooth'})};
+  el.querySelector('[data-a]').onclick=addBag;cards.appendChild(el);
+});
+
+/* 3D */
+var canvas=document.getElementById('gl'),renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true})}catch(e){return}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);cam.position.set(0,0,10.5);
+
+var ec=document.createElement('canvas');ec.width=512;ec.height=256;var g=ec.getContext('2d');
+var gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#d6def2');gr.addColorStop(.48,'#2b303d');gr.addColorStop(1,'#0b0c10');
+g.fillStyle=gr;g.fillRect(0,0,512,256);g.fillStyle='#fff';g.fillRect(50,36,130,64);g.fillRect(320,28,100,84);g.fillStyle='#ffd7b5';g.fillRect(220,150,170,14);
+var et=new THREE.CanvasTexture(ec);et.mapping=THREE.EquirectangularReflectionMapping;
+scene.environment=new THREE.PMREMGenerator(renderer).fromEquirectangular(et).texture;
+scene.add(new THREE.AmbientLight(0xffffff,.25));
+var key=new THREE.DirectionalLight(0xffffff,1.2);key.position.set(3,5,7);scene.add(key);
+var rim=new THREE.PointLight(0xe0875a,1.6,30);rim.position.set(-5,-2,4);scene.add(rim);
+
+var pivot=new THREE.Group(),watch=new THREE.Group();watch.rotation.x=Math.PI/2;pivot.add(watch);scene.add(pivot);
+var caseMat=new THREE.MeshStandardMaterial({color:0xd9a083,metalness:1,roughness:.22});
+var dialMat=new THREE.MeshStandardMaterial({color:0x10214a,metalness:.35,roughness:.55});
+var inkMat=new THREE.MeshStandardMaterial({color:0xf1efe8,metalness:.5,roughness:.35});
+var strapMat=new THREE.MeshStandardMaterial({color:0xf6f6f3,metalness:0,roughness:.2,envMapIntensity:.8});
+var secMat=new THREE.MeshStandardMaterial({color:0xe0703a,metalness:.4,roughness:.4});
+
+function add(geo,mat,x,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);watch.add(m);return m}
+add(new THREE.CylinderGeometry(1.3,1.3,.42,96),caseMat);
+var rg1=add(new THREE.TorusGeometry(1.1,.03,16,128),caseMat,0,.225,0);rg1.rotation.x=Math.PI/2;
+var rg2=add(new THREE.TorusGeometry(1.29,.045,16,128),caseMat,0,.205,0);rg2.rotation.x=Math.PI/2;
+add(new THREE.CylinderGeometry(1.14,1.14,.03,96),dialMat,0,.2,0);
+var crown=add(new THREE.CylinderGeometry(.13,.13,.3,24),caseMat,1.38,0,0);crown.rotation.z=Math.PI/2;
+[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(s){add(new THREE.BoxGeometry(.18,.18,.5),caseMat,s[0]*.5,-.04,s[1]*1.35)});
+/* bezel: 28 baguette stones, our own colour order starting at teal */
+for(var i=0;i<28;i++){var a=i/28*Math.PI*2,col=new THREE.Color().setHSL(((i/28)*.92+.47)%1,.92,.46);
+  var st=add(new THREE.BoxGeometry(.165,.075,.15),new THREE.MeshPhysicalMaterial({color:col,emissive:col,emissiveIntensity:.05,metalness:.05,roughness:.12,clearcoat:1,envMapIntensity:.55}),Math.sin(a)*1.2,.245,-Math.cos(a)*1.2);st.rotation.y=-a}
+/* dial: round gem studs in hour positions */
+for(var j=0;j<12;j++){var b2=j*Math.PI/6,q=j%3===0,gc=new THREE.Color().setHSL(((j/12)+.6)%1,.85,.5);
+  var gm=add(new THREE.CylinderGeometry(q?.075:.05,q?.075:.05,.04,q?8:20),new THREE.MeshPhysicalMaterial({color:gc,emissive:gc,emissiveIntensity:.05,metalness:.1,roughness:.15,clearcoat:1,envMapIntensity:.5}),Math.sin(b2)*.9,.228,-Math.cos(b2)*.9)}
+/* bracelet: ceramic-style rounded links, two per row */
+function linkGeo(w,h,d,r){var sh=new THREE.Shape(),x=-w/2,y=-d/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+d-r);sh.quadraticCurveTo(x+w,y+d,x+w-r,y+d);sh.lineTo(x+r,y+d);sh.quadraticCurveTo(x,y+d,x,y+d-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);
+  var g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:3});g.rotateX(-Math.PI/2);g.translate(0,-h/2,0);return g}
+var LG=linkGeo(.4,.1,.34,.07);
+function strap(sign){
+  var gp=new THREE.Group();gp.position.set(0,-.05,sign*1.3);gp.rotation.x=sign*.3;
+  for(var k=0;k<4;k++){[-.235,.235].forEach(function(dx,ix){var m=new THREE.Mesh(LG,strapMat);m.position.set(dx,0,sign*(.2+k*.4+(ix?0:.12)));gp.add(m)})}
+  watch.add(gp);
+}
+strap(-1);strap(1);
+
+function hand(len,w,mat,y,leaf){var p=new THREE.Group();p.position.y=y;var g;
+  if(leaf){var sh=new THREE.Shape();sh.moveTo(0,-.14);sh.quadraticCurveTo(w,len*.38,0,len);sh.quadraticCurveTo(-w,len*.38,0,-.14);g=new THREE.ExtrudeGeometry(sh,{depth:.025,bevelEnabled:false});g.rotateX(-Math.PI/2)}
+  else{g=new THREE.BoxGeometry(w,.025,len);g.translate(0,0,-len/2+.12)}
+  p.add(new THREE.Mesh(g,mat));watch.add(p);return p}
+var hH=hand(.6,.11,caseMat,.245,1),hM=hand(.9,.08,caseMat,.255,1),hS=hand(1.0,.022,secMat,.265);
+add(new THREE.CylinderGeometry(.07,.07,.05,24),secMat,0,.27,0);
+
+var lab=document.createElement('canvas');lab.width=512;lab.height=512;var lg=lab.getContext('2d'),labTex=new THREE.CanvasTexture(lab);
+var labMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshBasicMaterial({map:labTex,transparent:true}));
+labMesh.rotation.x=-Math.PI/2;labMesh.position.y=.218;watch.add(labMesh);
+
+window.__paint=function(){
+  var c=CASES[cfg.c],d=DIALS[cfg.d];
+  caseMat.color.set(c.hex);caseMat.metalness=c.m;caseMat.roughness=c.r;
+  dialMat.color.set(d.hex);inkMat.color.set(d.ink);var bd=BANDS[cfg.b];strapMat.color.set(bd.hex);strapMat.roughness=bd.r;
+  lg.clearRect(0,0,512,512);lg.strokeStyle='rgba(120,100,90,.12)';lg.lineWidth=1.2;for(var rr=20;rr<250;rr+=10){lg.beginPath();lg.arc(256,256,rr,0,7);lg.stroke()}
+  lg.fillStyle=d.ink;lg.textAlign='center';
+  lg.font='600 34px Syne, sans-serif';if('letterSpacing' in lg)lg.letterSpacing='10px';lg.fillText('AURUM',256,170);
+  lg.font='500 17px Manrope, sans-serif';if('letterSpacing' in lg)lg.letterSpacing='5px';lg.fillText('AUTOMATIC',256,346);
+  labTex.needsUpdate=true;
+};
+window.__paint();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(window.__paint);
+
+/* interaction */
+var yaw=-.35,pitch=.12,ty=-.35,tp=.12,drag=false,lx=0,ly=0;
+canvas.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;ly=e.clientY});
+window.addEventListener('pointerup',function(){drag=false});
+window.addEventListener('pointermove',function(e){
+  if(drag){ty+=(e.clientX-lx)*.01;tp=Math.max(-.7,Math.min(.7,tp+(e.clientY-ly)*.006));lx=e.clientX;ly=e.clientY}
+  else{tp+=((e.clientY/innerHeight-.5)*.3-tp)*.02}
+});
+var secs=[].slice.call(document.querySelectorAll('main section'));
+var tx=1.75,ts=1,cx=0,cs=1,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function resize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+resize();addEventListener('resize',resize);
+var clock=new THREE.Clock();
+function tick(){
+  var t=clock.getElapsedTime(),mobile=innerWidth<820,best=null,bd=1e9;
+  secs.forEach(function(s){var r=s.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<bd){bd=d;best=s}});
+  tx=mobile?0:parseFloat(best.dataset.x);ts=parseFloat(best.dataset.s)*(mobile?.72:1);
+  cx+=(tx-cx)*.06;cs+=(ts-cs)*.06;
+  if(!drag&&!reduce)ty+=Math.sin(t*.5)*.0009;
+  yaw+=(ty-yaw)*.08;pitch+=(tp-pitch)*.08;
+  pivot.rotation.set(pitch,yaw,0);
+  pivot.position.set(cx,(mobile?1.45:0)+(reduce?0:Math.sin(t*.8)*.06),0);
+  pivot.scale.setScalar(Math.max(cs,.0001));pivot.visible=cs>.01;
+  var d=new Date(),s=d.getSeconds()+d.getMilliseconds()/1000,m=d.getMinutes()+s/60,h=(d.getHours()%12)+m/60;
+  hS.rotation.y=-s*Math.PI/30;hM.rotation.y=-m*Math.PI/30;hH.rotation.y=-h*Math.PI/6;
+  renderer.render(scene,cam);requestAnimationFrame(tick);
+}
+tick();
+})();
+</script>
+</body>
+</html>

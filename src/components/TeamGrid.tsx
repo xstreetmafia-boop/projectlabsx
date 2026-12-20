@@ -16,7 +16,7 @@ const team = [
     name: "Sidha",
     role: "Software Engineer · UI/UX Designer",
     bio: "3+ years · storyteller, idea development",
-    photo: "/sidha.jpg",
+    photo: "/sidha.JPG",
   },
   {
     initials: "INTROVERT",

@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Coca-Cola: unofficial concept by Project Labs X</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#e4061a;--black:#000;--white:#fff}
+body{font-family:Inter,system-ui,sans-serif;background:var(--red);color:#fff;overflow-x:hidden}
+section{position:relative;overflow:hidden;height:100vh;height:100svh;min-height:520px}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase}
+.can{display:block;width:var(--w);height:calc(var(--w)*1.85);filter:drop-shadow(0 28px 32px rgba(0,0,0,.45))}
+
+.hero{background:var(--black);padding:3.2vw}
+.frame{position:relative;height:100%;overflow:hidden;background:var(--red)}
+.bar{position:absolute;z-index:6;top:26px;left:26px;right:26px;display:flex;align-items:center;gap:18px;font-size:14px;font-weight:700}
+.bar a{color:#fff;text-decoration:none}
+.bar i{flex:1;height:1px;background:#fff;opacity:.5}
+.badge{width:64px;height:64px;animation:turn 14s linear infinite;fill:#fff}
+@keyframes turn{to{transform:rotate(360deg)}}
+h1{position:absolute;left:4%;top:50%;transform:translateY(-52%);font-size:23vw;line-height:1;color:var(--white);white-space:nowrap}
+.spot{position:absolute;visibility:hidden}
+#spot0{--w:min(17vw,32vh,300px);left:calc(45% - var(--w)/2);top:13%}
+.second{position:absolute;z-index:2;--w:min(17vw,32vh,300px);left:calc(58% - var(--w)/2);top:33%;rotate:16deg}
+#traveller{position:fixed;z-index:4;left:0;top:0;pointer-events:none;filter:drop-shadow(0 28px 32px rgba(0,0,0,.45))}
+.drops{position:absolute;inset:0;z-index:5;pointer-events:none}
+.drops span{position:absolute;border-radius:99px;background:#fff;rotate:-32deg;animation:drift 3s ease-in-out infinite}
+@keyframes drift{50%{translate:14px -10px}}
+.blurb{position:absolute;z-index:5;left:5%;bottom:11%;width:min(270px,30%);font-size:14px;line-height:1.55}
+.cta{position:absolute;z-index:5;right:6%;bottom:11%;background:#fff;color:var(--red);border-radius:99px;padding:17px 52px;font-weight:700;text-decoration:none;transition:scale .2s}
+.cta:hover{scale:1.05}
+
+/* intro: word slides in from the right, second can comes out from behind the first */
+.play h1{animation:slide 1s cubic-bezier(.2,.8,.2,1) backwards}
+.play .second{animation:behind .9s cubic-bezier(.2,.9,.3,1) .45s backwards,bob 4s ease-in-out 1.4s infinite}
+.play .blurb,.play .cta,.play .bar{animation:fade .6s .7s backwards}
+@keyframes slide{from{translate:75vw 0}}
+@keyframes behind{from{translate:-13vw -16vh;scale:.8;opacity:0}}
+@keyframes bob{50%{translate:0 -16px}}
+@keyframes fade{from{opacity:0}}
+
+.torn{display:block;width:100%;height:34px;margin:-33px 0 -1px;position:relative;z-index:1}
+.story{background:var(--white);color:var(--red)}
+.story h2{position:relative;z-index:6;text-align:center;font-size:clamp(44px,7.4vw,140px);line-height:1.04;padding:5vh 3vw 0}
+.story .drops,.nohang .drops,.lineup .drops{z-index:0}
+.story .drops span,.nohang .drops span,.lineup .drops span{background:var(--red);rotate:-52deg}
+#spot1{--w:min(17vw,28vh,270px);left:17%;bottom:4%;rotate:0deg}
+.photo{position:absolute;z-index:2;right:12%;bottom:7%;width:min(34vw,48vh);aspect-ratio:1;border-radius:50%;overflow:hidden}
+.photo video{width:100%;height:100%;display:block;object-fit:cover}
+
+.nohang{background:var(--black);color:var(--red);display:flex;align-items:center}
+.nohang h2{font-size:24vw;line-height:1;white-space:nowrap;will-change:transform}
+#spot2{--w:min(19vw,34vh,300px);left:calc(50% - var(--w)/2);top:calc(50% - var(--w)*.92)}
+
+.lineup{background:linear-gradient(var(--white) 0 72%,var(--black) 72%);display:flex;align-items:flex-end;justify-content:center;gap:2.2vw;padding:12vh 4vw 9vh}
+.slot{--w:min(14vw,22vh,210px);position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;color:var(--red);font-weight:700;font-size:13px;text-transform:uppercase}
+.slot .can{position:relative;z-index:2;margin-bottom:calc(var(--w)*-.4)}
+.slot .others{opacity:0}
+.in .slot .others{opacity:1;animation:drop .9s cubic-bezier(.3,1.25,.5,1) backwards}
+.in .slot:nth-of-type(2) .others{animation-delay:.12s}
+.in .slot:nth-of-type(4) .others{animation-delay:.24s}
+@keyframes drop{from{translate:0 -100vh}}
+.plinth{display:block;width:calc(var(--w)*1.3);height:calc(var(--ph) + var(--w)*.47);filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
+.zero{background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:90px 20px 60px;height:auto;min-height:100svh}
+.menu{position:absolute;top:28px;left:0;right:0;display:flex;justify-content:center;gap:22px;flex-wrap:wrap;font-size:14px}
+.menu a{color:var(--white);text-decoration:none}
+.zero h2{position:relative;z-index:3;font:700 clamp(26px,3.6vw,52px) Inter,sans-serif;text-align:center}
+.stage{position:relative;width:100%;display:flex;justify-content:center;align-items:center;height:62vh;--w:min(48vw,27vh,270px)}
+.script{position:absolute;width:66vw;aspect-ratio:1400/434;background:var(--red);-webkit-mask:url(/demos/coca-cola-logo.png) center/contain no-repeat;mask:url(/demos/coca-cola-logo.png) center/contain no-repeat}
+.stage .can{position:relative;z-index:2;rotate:calc(32deg + var(--tilt,0deg))}
+.ghost{background:var(--red);color:#fff;border-radius:12px;padding:14px 24px;font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.ghost:hover{background:var(--white);color:var(--black)}
+footer{background:#000;text-align:center;padding:30px 20px;font-size:12px;line-height:1.7;color:var(--white)}
+
+#wipe{position:fixed;inset:0;z-index:20;background:var(--red);translate:0 110%;pointer-events:none}
+#wipe svg{position:absolute;left:0;bottom:100%;width:100%;height:34px;display:block;margin-bottom:-1px}
+@media(max-width:640px){
+  .hero{padding:12px}
+  h1{left:3%;top:24%;font-size:22vw}
+  #spot0,.second{--w:36vw}
+  #spot0{left:14%;top:28%}
+  .second{left:48%;top:40%}
+  .blurb{left:22px;width:calc(100% - 44px);bottom:100px}
+  .cta{right:22px;bottom:28px}
+  #spot1{left:4%;--w:30vw}
+  .photo{right:4%;width:56vw}
+  #spot2{--w:44vw}
+  .lineup{flex-wrap:wrap;gap:10px 24px;align-content:center;padding:4vh 4vw}
+  .slot{--w:25vw}
+  .plinth{--ph:4vh!important}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.slot .others{opacity:1}}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="frame">
+    <nav class="bar">
+      <a href="#story">About</a><i></i>
+      <svg class="badge" viewBox="0 0 100 100" aria-label="Coca-Cola">
+        <defs><path id="ring" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs>
+        <text font-size="13" font-weight="700"><textPath href="#ring" textLength="236">COCA-COLA • COCA-COLA •</textPath></text>
+        <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="50" cy="50" r="22"/><path d="M39 55q11 11 22 0M42 43h1M57 43h1"/></g>
+      </svg>
+      <i></i><a href="#cans">Cart</a>
+    </nav>
+    <h1>Refreshing</h1>
+    <div class="drops" data-drops="hero" aria-hidden="true"></div>
+    <div class="spot can" id="spot0"></div>
+    <canvas class="can second" data-kind="zero" data-still="0" role="img" aria-label="Black Zero Sugar can"></canvas>
+    <p class="blurb">Our original blend of cola and bubbles will help you have a great time, no reason not to try it.</p>
+    <a class="cta" href="#cans">Try it now</a>
+  </div>
+</section>
+
+<svg class="torn" data-torn="#fff" aria-hidden="true"></svg>
+<section class="story" id="story">
+  <div class="drops" data-drops="story" aria-hidden="true"></div>
+  <h2>Refreshing<br>drinks without<br>a hangover</h2>
+  <div class="spot can" id="spot1"></div>
+  <div class="photo">
+    <video id="pour" src="/demos/cola-pour.mp4" poster="/demos/cola-pour.jpg" muted loop playsinline preload="auto" aria-label="Cola foaming as it is poured over ice"></video>
+  </div>
+</section>
+
+<section class="nohang">
+  <div class="drops" data-drops="story" aria-hidden="true"></div>
+  <h2 id="slider">No hangover</h2>
+  <div class="spot can" id="spot2"></div>
+</section>
+
+<section class="lineup" id="cans">
+  <div class="drops" data-drops="story" aria-hidden="true"></div>
+  <div class="slot"><canvas class="can others" data-kind="zero" role="img" aria-label="Zero Sugar can"></canvas><canvas class="plinth" style="--ph:13vh" data-tin="Zero Sugar" role="img" aria-label="Zero Sugar tin stand"></canvas></div>
+  <div class="slot"><canvas class="can others" data-kind="diet" role="img" aria-label="Diet can"></canvas><canvas class="plinth" style="--ph:9vh" data-tin="Diet" role="img" aria-label="Diet tin stand"></canvas></div>
+  <div class="slot"><div class="can" id="spot3" style="visibility:hidden"></div><canvas class="plinth" style="--ph:20vh" data-tin="Classic" role="img" aria-label="Classic tin stand"></canvas></div>
+  <div class="slot"><canvas class="can others" data-kind="cherry" role="img" aria-label="Cherry can"></canvas><canvas class="plinth" style="--ph:11vh" data-tin="Cherry" role="img" aria-label="Cherry tin stand"></canvas></div>
+</section>
+
+<canvas id="traveller" width="700" height="1295" role="img" aria-label="Red Coca-Cola can"></canvas>
+
+<section class="zero" id="zero">
+  <nav class="menu"><a href="#">Home</a><a href="#cans">Our Products</a><a href="#story">About Us</a><a href="#zero">Zero Sugar</a></nav>
+  <h2>NEW COLOR. SAME TASTE</h2>
+  <div class="stage">
+    <div class="script" aria-hidden="true"></div>
+    <canvas class="can" id="big" data-kind="zero" data-still="0" role="img" aria-label="Black Zero Sugar can that turns as you scroll"></canvas>
+  </div>
+  <a class="ghost" href="#cans">Learn more</a>
+</section>
+
+<footer>
+  Unofficial design concept made by Project Labs X for learning purposes.<br>
+  Not affiliated with, sponsored or endorsed by The Coca-Cola Company. Coca-Cola and its product names are trademarks of their owner.
+</footer>
+
+<div id="wipe" aria-hidden="true"><svg data-torn="#e4061a"></svg></div>
+
+<script>
+const STYLES = {
+  classic: { bg: "#e4061a", ink: "#fff", sub: "ORIGINAL TASTE" },
+  zero:    { bg: "#141416", ink: "#e9e9ec", sub: "ZERO SUGAR" },
+  diet:    { bg: "#c3c7ce", ink: "#c80510", sub: "DIET" },
+  cherry:  { bg: "#8c0f3c", ink: "#fff", sub: "CHERRY" },
+};
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The lettering, tinted to the colour of each can
+const logo = new Image(); logo.src = "/demos/coca-cola-logo.png";
+function inked(colour) {
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = logo.width; c.height = logo.height;
+  g.drawImage(logo, 0, 0); g.globalCompositeOperation = "source-in";
+  g.fillStyle = colour; g.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
+// Flat label that gets wrapped around the can
+function label(kind) {
+  const s = STYLES[kind], c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = 2048; c.height = 945;
+  g.fillStyle = s.bg; g.fillRect(0, 0, 2048, 945);
+  g.textAlign = "center"; g.textBaseline = "middle";
+  for (const x of [512, 1536]) {
+    // sweeping ribbon
+    g.save(); g.translate(x, 0);
+    g.fillStyle = s.ink; g.globalAlpha = 0.9;
+    g.beginPath(); g.moveTo(-512, 800); g.bezierCurveTo(-200, 660, 100, 960, 512, 800);
+    g.bezierCurveTo(150, 920, -180, 700, -512, 800); g.fill();
+    g.globalAlpha = 0.35;
+    g.beginPath(); g.moveTo(-512, 850); g.bezierCurveTo(-150, 760, 150, 980, 512, 850);
+    g.lineTo(512, 862); g.bezierCurveTo(150, 1000, -150, 785, -512, 862); g.fill();
+    g.restore();
+
+    g.save(); g.translate(x, 430); g.rotate(-Math.PI / 2); g.fillStyle = s.ink;
+    { const mark = inked(s.ink), w = 760, h = w * mark.height / mark.width; g.drawImage(mark, -w / 2, -40 - h / 2, w, h); }
+    g.font = "700 50px Inter, sans-serif"; g.fillText(s.sub, 0, 130);
+    g.restore();
+    g.fillStyle = s.ink; g.font = "600 30px Inter, sans-serif"; g.fillText("330 ml", x + 330, 870);
+  }
+  return c;
+}
+
+// 3D can: a profile (radius, height) spun around the axis, rendered once and copied to each canvas
+const PROFILE = [[0,.2],[.5,.15],[.72,.01],[.83,0],[.93,.07],[.99,.18],[1,.26],[1,1],[1,2],[1,3.02],[.985,3.12],[.94,3.23],
+  [.87,3.33],[.815,3.39],[.805,3.42],[.825,3.45],[.815,3.485],[.785,3.49],[.765,3.46],[.745,3.39],[.71,3.37],[.66,3.4],[.4,3.405],[0,3.405]];
+const glc = document.createElement("canvas"); glc.width = 900; glc.height = 1700;
+const gl = glc.getContext("webgl2", { antialias: true, premultipliedAlpha: true });
+const VS = `attribute vec3 p, n; attribute vec2 uv; uniform float yaw, pitch, asp, mid, halfW;
+varying vec3 N; varying vec2 T; varying float H, R;
+vec3 turn(vec3 v){ float c=cos(yaw), s=sin(yaw); v=vec3(c*v.x+s*v.z, v.y, c*v.z-s*v.x);
+  c=cos(pitch); s=sin(pitch); return vec3(v.x, c*v.y-s*v.z, s*v.y+c*v.z); }
+void main(){ vec3 q=turn(p-vec3(0.,mid,0.)); N=turn(n); T=uv; H=p.y; R=length(p.xz);
+  float w=1.-q.z/16.; gl_Position=vec4(q.x/halfW, q.y/(halfW*asp), -q.z/8.*w, w); }`;
+const FS = `precision highp float; uniform sampler2D tex; uniform float metal, top;
+varying vec3 N; varying vec2 T; varying float H, R;
+float hash(vec2 c){ return fract(sin(dot(c, vec2(127.1,311.7)))*43758.5453); }
+float strip(float a, float at, float w){ return smoothstep(w, 0., abs(a-at)); }
+void main(){
+  vec3 n=normalize(N); if(n.z<-.2) n=-n;
+  bool isLabel = metal<.5 && H>.24 && H<3.1 && R>.9;
+  float drop=0., spark=0.;
+  if(isLabel){
+    vec2 g=vec2(T.x*46., H*7.3); vec2 id=floor(g); float r=hash(id);
+    if(r>.62){
+      vec2 d=fract(g)-.5-(vec2(hash(id+3.1), hash(id+7.7))-.5)*.5;
+      float size=.07+.2*pow(hash(id+1.3),2.), l=length(d*vec2(1.,1.05))/size;
+      if(l<1.){ drop=1.-l*l*.3; n=normalize(n+vec3(d/size*.55,0.)); spark=smoothstep(.45,0.,length(d/size-vec2(-.35,.4))); }
+    }
+  }
+  vec3 r=reflect(vec3(0.,0.,-1.), n);
+  float a=atan(r.x, r.z);
+  float light = strip(a,-1.15,.55)*.9 + strip(a,-.75,.12)*.5 + strip(a,1.7,.35)*.6 + strip(a,2.6,.5)*.5;
+  float diff=.34+.78*max(dot(n, normalize(vec3(-.45,.45,.75))),0.);
+  float rim=pow(1.-max(n.z,0.),3.);
+  vec3 col;
+  if(isLabel){
+    vec3 base=texture2D(tex, vec2(T.x, clamp((3.1-H)/2.86,0.,1.))).rgb;
+    col = base*diff*(1.-rim*.5) + vec3(light*.3 + rim*.12) + drop*.05 + spark*.75;
+  } else {
+    float m=.42 + .3*n.y + .18*sin(a*3.+r.y*4.) + light*.55;
+    col = vec3(m*.96, m*.98, m*1.04)*(.55+.6*diff);
+    if(metal<1.5 && R<.72 && H>3.3) col*=.82+.05*sin(R*70.);
+    if(metal>1.5){
+      col*=1.+(hash(vec2(floor(T.x*1400.),1.))-.5)*.09;          // brushed grain
+      if(R<.9 && n.y>.5) col*=.93+.06*sin(R*55.);                  // pressed rings on the lid
+      if(R>.9){ float ink=texture2D(tex, vec2(T.x, clamp(1.-H/top,0.,1.))).a; col=mix(col, vec3(.1,.11,.13), ink); }
+    }
+  }
+  gl_FragColor=vec4(col,1.);
+}`;
+const prog = gl.createProgram();
+for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+  const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+  gl.attachShader(prog, sh);
+}
+gl.linkProgram(prog); gl.useProgram(prog); gl.enable(gl.DEPTH_TEST);
+const U = (name) => gl.getUniformLocation(prog, name);
+
+function mesh(rows, cols, at) {
+  const v = [], idx = [];
+  for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) v.push(...at(i, j / cols));
+  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+    const a = i * (cols + 1) + j, b = a + cols + 1;
+    idx.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  return { vb, ib, count: idx.length };
+}
+const normal = (i) => {
+  const a = PROFILE[Math.max(0, i - 1)], b = PROFILE[Math.min(PROFILE.length - 1, i + 1)];
+  const x = b[1] - a[1], y = a[0] - b[0], l = Math.hypot(x, y) || 1;
+  return [x / l, y / l];
+};
+const body = mesh(PROFILE.length - 1, 96, (i, u) => {
+  const [r, y] = PROFILE[i], [nr, ny] = normal(i), s = Math.sin(u * Math.PI * 2), c = Math.cos(u * Math.PI * 2);
+  return [r * s, y, r * c, nr * s, ny, nr * c, u, 0];
+});
+// pull tab: an oval ring and a rivet sitting on the lid
+const ring = (z, rx, rz, inner, y) => mesh(3, 40, (i, u) => {
+  const k = [inner, inner + (1 - inner) * 0.3, 1 - (1 - inner) * 0.3, 1][i];
+  const s = Math.sin(u * Math.PI * 2), c = Math.cos(u * Math.PI * 2), lean = [-0.6, -0.15, 0.15, 0.6][i];
+  return [rx * k * s, y + (i === 1 || i === 2 ? 0.04 : 0), z + rz * k * c, lean * s, 1, lean * c, u, 0];
+});
+const parts = [body, ring(0.2, 0.17, 0.27, 0.5, 3.41), ring(-0.02, 0.08, 0.08, 0, 3.44)];
+
+function texture(kind) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, label(kind));
+  gl.generateMipmap(gl.TEXTURE_2D);
+  return t;
+}
+
+function render(m, kind) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib);
+  [["p", 3, 0], ["n", 3, 12], ["uv", 2, 24]].forEach(([name, size, off]) => {
+    const loc = gl.getAttribLocation(prog, name);
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 32, off);
+  });
+  gl.uniform1f(U("metal"), kind);
+  gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
+}
+
+// Plinths: real 3D tins with rolled rims, a pressed lid and the name printed round the side
+function drawTin(el) {
+  const fit = Math.min(2, devicePixelRatio || 1);
+  const W = Math.round(el.clientWidth * fit), H = Math.round(el.clientHeight * fit);
+  el.width = W; el.height = H;
+  const pitch = 0.3, half = 1.04;
+  // height of the side wall in model units, so the tin fills its box
+  const hu = Math.max(0.3, (H / W * 2 * half - 2 * Math.sin(pitch) - 0.16) / Math.cos(pitch));
+  const profile = [[0,0],[.96,0],[1.02,.03],[1.03,.07],[.99,.1],[.975,.13],[.975,hu-.13],[.99,hu-.1],[1.03,hu-.07],
+    [1.03,hu-.02],[1,hu],[.95,hu-.01],[.92,hu-.05],[.86,hu-.05],[.83,hu-.02],[.6,hu-.02],[.57,hu-.035],[0,hu-.035]];
+  const mesh3d = mesh(profile.length - 1, 96, (i, u) => {
+    const a = profile[Math.max(0, i - 1)], b = profile[Math.min(profile.length - 1, i + 1)];
+    const nx = b[1] - a[1], ny = a[0] - b[0], l = Math.hypot(nx, ny) || 1;
+    const [r, y] = profile[i], s = Math.sin(u * Math.PI * 2), c = Math.cos(u * Math.PI * 2);
+    return [r * s, y, r * c, nx / l * s, ny / l, nx / l * c, u, 0];
+  });
+  const ink = document.createElement("canvas"), g = ink.getContext("2d");
+  ink.width = 2048; ink.height = Math.max(64, Math.round(2048 * hu / (Math.PI * 2)));
+  g.font = "700 96px Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(el.dataset.tin.toUpperCase(), 1024, ink.height / 2);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ink); gl.generateMipmap(gl.TEXTURE_2D);
+
+  gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(U("yaw"), -Math.PI); gl.uniform1f(U("pitch"), pitch); gl.uniform1f(U("asp"), H / W);
+  gl.uniform1f(U("mid"), hu / 2); gl.uniform1f(U("halfW"), half); gl.uniform1f(U("top"), hu);
+  render(mesh3d, 2);
+  const g2 = el.getContext("2d");
+  g2.clearRect(0, 0, W, H); g2.drawImage(glc, 0, glc.height - H, W, H, 0, 0, W, H);
+}
+
+function draw(can, rot) {
+  const W = can.el.width, H = can.el.height;
+  gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.bindTexture(gl.TEXTURE_2D, can.tex);
+  gl.uniform1f(U("yaw"), -rot); gl.uniform1f(U("pitch"), 0.3); gl.uniform1f(U("asp"), H / W);
+  gl.uniform1f(U("mid"), 1.75); gl.uniform1f(U("halfW"), 1.1);
+  parts.forEach((m, i) => render(m, i ? 1 : 0));
+  can.ctx.clearRect(0, 0, W, H);
+  can.ctx.drawImage(glc, 0, glc.height - H, W, H, 0, 0, W, H);
+}
+
+
+// Torn paper edges between screens
+for (const svg of document.querySelectorAll("[data-torn]")) {
+  let d = "M0 34";
+  for (let i = 0; i <= 160; i++) d += `L${i * 6.25} ${12 + Math.sin(i * 2.3) * 5 + Math.sin(i * 7.1) * 4 + Math.sin(i * 0.37) * 3}`;
+  svg.setAttribute("viewBox", "0 0 1000 34"); svg.setAttribute("preserveAspectRatio", "none");
+  svg.innerHTML = `<path d="${d}L1000 34Z" fill="${svg.dataset.torn}"/>`;
+}
+
+// White splashes on the hero, pink drops elsewhere: [left %, top %, length px]
+const DROPS = {
+  hero: [[70,17,34],[74,13,46],[79,15,22],[82,9,40],[87,12,18],[76,21,16],[90,6,26],[4,38,20],[8,34,30],[13,30,14],[6,46,12],[26,76,30],[30,83,18],[23,92,40],[29,88,14],[58,88,18],[63,93,28]],
+  story: [[6,22,30],[11,38,22],[4,58,26],[18,30,18],[28,62,30],[40,48,20],[47,74,28],[55,40,22],[63,60,18],[92,24,30],[96,44,22],[86,36,18],[35,86,24],[52,90,18]],
+};
+for (const box of document.querySelectorAll("[data-drops]"))
+  DROPS[box.dataset.drops].forEach(([x, y, l], i) => {
+    const d = document.createElement("span");
+    d.style.cssText = `left:${x}%;top:${y}%;width:${l}px;height:${Math.max(7, l / 3.2)}px;animation-delay:${-i * 0.37}s`;
+    box.appendChild(d);
+  });
+
+const clamp = (n) => Math.max(0, Math.min(1, n));
+const ease = (n) => n * n * (3 - 2 * n);
+const mix = (a, b, t) => a + (b - a) * t;
+const root = document.documentElement;
+const hero = document.querySelector(".hero"), story = document.getElementById("story");
+const nohang = document.querySelector(".nohang"), lineup = document.getElementById("cans");
+const spots = [0, 1, 2, 3].map((i) => document.getElementById("spot" + i));
+const screens = [hero, story, nohang, lineup];
+// where the travelling can is on each screen: tilt in degrees, turn around its axis
+const POSE = [{ tilt: -13, yaw: 0 }, { tilt: 20, yaw: Math.PI }, { tilt: -12, yaw: Math.PI * 3 }, { tilt: 0, yaw: Math.PI * 4 }];
+
+// position of a spot on screen once its section fills the viewport
+function place(i) {
+  let x = 0, y = 0;
+  for (let el = spots[i]; el && el !== screens[i]; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; }
+  return { x, y, w: spots[i].offsetWidth, h: spots[i].offsetHeight };
+}
+
+let introAt = 0;
+function intro() {
+  document.body.classList.remove("play"); void document.body.offsetWidth;
+  document.body.classList.add("play");
+  introAt = performance.now();
+}
+
+Promise.all([document.fonts.load('700 50px Inter'), logo.decode()]).catch(() => {}).then(() => {
+  const textures = {};
+  const make = (el) => {
+    const kind = el.dataset.kind || "classic";
+    if (!el.hasAttribute("width")) {
+      const fit = Math.min(2, devicePixelRatio || 1, glc.width / el.clientWidth, glc.height / el.clientHeight);
+      el.width = Math.round(el.clientWidth * fit); el.height = Math.round(el.clientHeight * fit);
+    }
+    return { el, ctx: el.getContext("2d"), tex: (textures[kind] ||= texture(kind)), offset: Math.PI / 2 };
+  };
+  const main = make(document.getElementById("traveller"));
+  const second = make(document.querySelector(".second"));
+  const big = make(document.getElementById("big"));
+  const others = [...document.querySelectorAll(".others")].map(make);
+  document.querySelectorAll("[data-tin]").forEach(drawTin);
+  intro();
+
+  function frame(t) {
+    const y = scrollY, tops = screens.map((s) => s.offsetTop);
+    let i = 0; while (i < 2 && y >= tops[i + 1]) i++;
+    const f = ease(clamp((y - tops[i]) / (tops[i + 1] - tops[i])));
+    const a = place(i), b = place(i + 1);
+    const w = mix(a.w, b.w, f), h = mix(a.h, b.h, f);
+    let top = mix(a.y, b.y, f);
+    if (y > tops[3]) top -= y - tops[3];           // then it stays on its plinth
+    const fall = still ? 0 : 1 - ease(clamp((t - introAt) / 850));
+    top -= fall * innerHeight * 0.95 * (y < 10 ? 1 : 0);
+    const idle = still ? 0 : (1 - 2 * Math.abs(f - 0.5)) < 0.1 && i + f < 2.9 ? Math.sin(t * 0.0022) * 9 : 0;
+    Object.assign(main.el.style, {
+      width: w + "px", height: h + "px",
+      transform: `translate(${mix(a.x, b.x, f)}px, ${top + idle}px) rotate(${mix(POSE[i].tilt, POSE[i + 1].tilt, f)}deg)`,
+      visibility: top + h < -50 ? "hidden" : "visible",
+    });
+    const sway = still || i + f > 2.9 ? 0 : Math.sin(t * 0.0011) * 0.3;
+    draw(main, main.offset + mix(POSE[i].yaw, POSE[i + 1].yaw, f) + sway + fall * 4, 0.3);
+
+    // the second can flies up and away as you leave the first screen
+    const p = clamp(y / innerHeight);
+    second.el.style.transform = `translate(${p * 14}vw, ${-p * 55}vh) rotate(${p * 75}deg)`;
+    if (p < 1) draw(second, second.offset + (still ? 0 : Math.sin(t * 0.0013 + 2) * 0.35) + p * 5, 0.3);
+
+    // NO HANGOVER slides right to left
+    const n = nohang.getBoundingClientRect();
+    if (n.bottom > 0 && n.top < innerHeight) document.getElementById("slider").style.transform = `translateX(${n.top / innerHeight * 90}vw)`;
+
+    const l = lineup.getBoundingClientRect();
+    if (l.top < innerHeight * 0.45) lineup.classList.add("in");
+    if (l.top >= innerHeight) lineup.classList.remove("in");
+    if (l.bottom > 0 && l.top < innerHeight) others.forEach((c, k) => draw(c, c.offset + (still ? 0 : Math.sin(t * 0.0009 + k) * 0.3), 0.3));
+
+    const z = big.el.closest("section").getBoundingClientRect();
+    if (z.bottom > 0 && z.top < innerHeight) {
+      const q = z.top / innerHeight;
+      big.el.style.setProperty("--tilt", (q * 30).toFixed(1) + "deg");
+      draw(big, big.offset - q * 4 + (still ? 0 : t * 0.0004), 0.3);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  if (!still) autoplay();
+});
+
+// Plays the story by itself, like the reference video. Any scroll, click or key hands control back.
+function autoplay() {
+  let on = true;
+  const wipe = document.getElementById("wipe");
+  const stop = () => { on = false; wipe.getAnimations().forEach((a) => a.cancel()); };
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((e) => addEventListener(e, stop, { once: true, passive: true }));
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const go = (el, ms) => new Promise((done) => {
+    const from = scrollY, start = performance.now();
+    requestAnimationFrame(function step(t) {
+      if (!on) return done();
+      const k = clamp((t - start) / ms);
+      scrollTo({ top: mix(from, el.offsetTop, k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2), behavior: "instant" });
+      k < 1 ? requestAnimationFrame(step) : done();
+    });
+  });
+  const slide = (from, to) => wipe.animate([{ translate: `0 ${from}` }, { translate: `0 ${to}` }], { duration: 480, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards" }).finished;
+  (async () => {
+    await wait(2800);
+    while (on) {
+      await go(story, 1100); if (on) await wait(3800);
+      await go(nohang, 800);
+      await go(lineup, 1000); if (on) await wait(1800);
+      if (!on) return;
+      await slide("110%", "0%");
+      if (!on) return;
+      scrollTo({ top: 0, behavior: "instant" }); intro();
+      await slide("0%", "-110%");
+      wipe.getAnimations().forEach((a) => a.cancel());
+      await wait(2600);
+    }
+  })().catch(() => {});
+}
+
+// The pour starts from the beginning each time its screen comes into view
+const pour = document.getElementById("pour");
+if (!still) new IntersectionObserver(([e]) => {
+  if (e.isIntersecting) { pour.currentTime = 0; pour.play().catch(() => {}); }
+  else pour.pause();
+}, { threshold: 0.3 }).observe(pour);
+</script>
+</body>
+</html>

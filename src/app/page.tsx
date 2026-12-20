@@ -1,7 +1,9 @@
 import Link from "next/link";
+import LivingCat from "@/components/LivingCat";
 import PixelHero from "@/components/PixelHero";
 import TextLoopRibbon from "@/components/TextLoopRibbon";
 import ZectPixelArt from "@/components/ZectPixelArt";
+import { STATS } from "@/lib/site";
 
 const services = [
   {
@@ -18,10 +20,11 @@ const services = [
   },
 ];
 
-const stats = [
-  { value: "3+", label: "Products shipped" },
-  { value: "4", label: "Active projects" },
-  { value: "2026", label: "Founded" },
+const modelFacts = [
+  { label: "model", value: "PLX-X1" },
+  { label: "status", value: "training…" },
+  { label: "parameters", value: "████ ████" },
+  { label: "launch", value: "2026" },
 ];
 
 export default function Home() {
@@ -31,47 +34,45 @@ export default function Home() {
 
       <TextLoopRibbon />
 
-      <section id="research" className="mx-auto max-w-6xl px-6 py-24">
-        <div className="flex items-end justify-between">
-          <h2 className="text-2xl font-semibold tracking-tight">AI Research &amp; Development</h2>
-          <span className="text-sm font-medium text-accent-soft">● R&amp;D — Ongoing</span>
-        </div>
-        <div className="mt-8 grid gap-12 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="text-sm font-medium text-accent-soft">Now in training</p>
-            <h3 className="mt-4 text-3xl font-semibold tracking-tight">
-              We&apos;re training a new model.
-            </h3>
-            <p className="mt-6 max-w-lg text-muted">
-              PLX-X1 is being built to accelerate how AI itself gets developed — faster
-              architecture search, smarter training loops, and tooling drawn from our
-              security, biosecurity, mechanical, and compute research tracks.
-            </p>
-            <Link
-              href="/research"
-              className="mt-8 inline-block rounded-full border border-border px-6 py-3 text-sm font-medium transition-colors hover:border-white/30"
-            >
-              Follow the research
-            </Link>
+      <section id="research">
+        <div className="mx-auto max-w-6xl px-6 py-24">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 className="text-2xl font-semibold tracking-tight">AI Research &amp; Development</h2>
+            <span className="text-sm font-medium text-accent-soft">● R&amp;D — Ongoing</span>
           </div>
-          <div className="rounded-2xl border border-border bg-white/[0.02] p-6 font-mono text-sm">
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <span className="text-muted">model</span>
-              <span>PLX-X1</span>
+          <div className="mt-12 grid gap-12 lg:grid-cols-[2fr_3fr] lg:items-center">
+            <div>
+              <p className="text-sm font-medium text-accent-soft">Now in training</p>
+              <h3 className="mt-4 text-5xl font-black leading-[0.95] tracking-tight sm:text-6xl">
+                We&apos;re training a new model.
+              </h3>
+              <p className="mt-6 max-w-lg text-muted">
+                PLX-X1 is being built to accelerate how AI itself gets developed — faster
+                architecture search, smarter training loops, and tooling drawn from our
+                security, biosecurity, mechanical, and compute research tracks.
+              </p>
+              <Link
+                href="/research"
+                className="mt-8 inline-block rounded-full border border-border px-6 py-3 text-sm font-medium transition-colors hover:border-white/30"
+              >
+                Follow the research
+              </Link>
             </div>
-            <div className="flex items-center justify-between border-b border-border py-4">
-              <span className="text-muted">status</span>
-              <span className="text-accent-soft">training…</span>
-            </div>
-            <div className="flex items-center justify-between border-b border-border py-4">
-              <span className="text-muted">parameters</span>
-              <span className="tracking-widest">████ ████</span>
-            </div>
-            <div className="flex items-center justify-between pt-4">
-              <span className="text-muted">launch</span>
-              <span>2026</span>
+            <div className="relative">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side,rgba(124,58,237,0.55),rgba(124,58,237,0.18)_55%,transparent)]" />
+              <div className="relative drop-shadow-[0_0_2px_rgba(190,165,255,0.9)]">
+                <LivingCat />
+              </div>
             </div>
           </div>
+          <dl className="mt-12 grid grid-cols-2 gap-6 border-t border-border pt-6 font-mono text-sm sm:grid-cols-4">
+            {modelFacts.map((fact) => (
+              <div key={fact.label}>
+                <dt className="text-muted">{fact.label}</dt>
+                <dd className="mt-1">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -102,7 +103,7 @@ export default function Home() {
             </p>
           </div>
           <div className="grid grid-cols-3 gap-3 self-start sm:gap-6">
-            {stats.map((stat) => (
+            {STATS.map((stat) => (
               <div key={stat.label}>
                 <p className="text-3xl font-semibold tracking-tight text-accent">{stat.value}</p>
                 <p className="mt-1 text-sm text-muted">{stat.label}</p>

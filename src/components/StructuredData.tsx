@@ -1,4 +1,12 @@
-import { SITE_ADDRESS, SITE_EMAIL, SITE_NAME, SITE_PHONE, SITE_URL } from "@/lib/site";
+import {
+  COMPANY_WEBSITE,
+  SITE_ADDRESS,
+  SITE_EMAIL,
+  SITE_MAP_URL,
+  SITE_NAME,
+  SITE_PHONE,
+  SITE_URL,
+} from "@/lib/site";
 
 export default function StructuredData() {
   const data = {
@@ -13,6 +21,9 @@ export default function StructuredData() {
       ...SITE_ADDRESS,
     },
     areaServed: "IN",
+    hasMap: SITE_MAP_URL,
+    openingHours: "Mo-Su 00:00-23:59",
+    sameAs: [COMPANY_WEBSITE],
     description:
       "Design, development, and AI research studio offering brand identity, web design and development, product design, and AI research.",
   };

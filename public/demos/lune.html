@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lune dating app</title>
+<meta name="claude:search" content="Clickable mobile prototype of a dating app called Lune in a bold dark theme with coral and cobalt accents, sticker-style chips and large abstract shapes. Flow: welcome, sign in or create profile, name, birthday, search settings, location, a swipe deck of illustrated profiles with like, pass and undo, match screen, chats with simulated replies, and a profile tab. All people are fictional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* layout idea: charcoal phone on a pink board; white pill buttons, coral/cobalt accents, sticker chips, big abstract shapes */
+:root{--bg:#1c1c1e;--card:#2a2a2d;--field:#323235;--line:#3a3a3e;--ink:#fff;--mute:#9b9ba3;--coral:#ff7b64;--blue:#2f63ff;--lav:#b9a4ff;--orange:#ff9a3c;--yel:#ffc72c;--pink:#ff8fd0;--font:'Onest',system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#ff93d0;color:var(--ink);font-family:var(--font)}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;gap:56px}
+.cap{max-width:300px;color:#2a0a1e}.cap h1{font:800 56px/1 var(--font);margin:0 0 14px;letter-spacing:-.02em}.cap p{line-height:1.6;margin:0 0 12px}
+.cap .tag{font:700 12px var(--font);letter-spacing:.2em;text-transform:uppercase}
+.cap h2{font:700 22px/1.2 var(--font);margin:0 0 14px;letter-spacing:-.01em}
+.cap li{list-style:none}.cap ul{padding:0;display:grid;gap:14px}.cap li b{display:block;font-size:15px;margin-bottom:2px}.cap li span{font-size:14px;line-height:1.45;opacity:.85}
+
+.phone{position:relative;width:390px;height:min(820px,94vh);background:var(--bg);border-radius:50px;overflow:hidden;box-shadow:0 0 0 9px #0a0a0a,0 30px 70px rgba(60,0,40,.35)}
+#app{position:absolute;inset:0;display:flex;flex-direction:column}
+@media(max-width:860px){.cap{display:none}}
+@media(max-width:560px){body{padding:0;min-height:100dvh;display:block}.phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="cap">
+ <div class="tag">Dating, minus the noise</div>
+ <h1>Lune</h1>
+ <h2>Meet people on purpose.</h2>
+ <p>Lune shows you a short, curated set of profiles instead of an endless feed. Every card comes with a compatibility score, and an AI assistant helps you understand the match and start the conversation.</p>
+ <ul>
+  <li><b>Lune Insight</b><span>See why you fit: interests, lifestyle, humour and intent, with an opening line and a first-date idea.</span></li>
+  <li><b>Chat analysis</b><span>Reads your conversation for tone and balance, flags what is going well and suggests what to say next.</span></li>
+  <li><b>Swipe or tap</b><span>Pass, like or undo with a gesture or a button. Matches open straight into chat.</span></li>
+  <li><b>In your control</b><span>Filter who you see, hide your distance, or browse incognito.</span></li>
+ </ul>
+</aside>
+<div class="phone"><div id="app"></div></div>
+
+<style>
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.sb{height:48px;flex:none;position:relative;display:flex;justify-content:space-between;align-items:flex-end;padding:0 32px 6px;font:600 13px var(--font);z-index:3}
+.sb::before{content:"";position:absolute;top:10px;left:50%;width:104px;height:30px;margin-left:-52px;border-radius:20px;background:#000}
+@media(max-width:560px){.sb{height:14px;padding:0}.sb span,.sb::before{display:none}}
+.pill{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;width:100%;border-radius:99px;font:700 16px var(--font)}
+.coral{background:var(--coral);color:#1c1c1e}.white{background:#fff;color:#111}.dark{background:var(--field);color:#fff}
+.foot{padding:12px 22px 26px;display:flex;flex-direction:column;gap:12px;flex:none;position:relative;z-index:2}
+.bk{width:40px;height:40px;display:grid;place-items:center;margin:0 0 0 10px;flex:none}
+.ob{flex:1;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.ob h1{font:800 32px/1.05 var(--font);text-align:center;margin:6px 22px 10px;letter-spacing:-.02em;text-wrap:balance}
+.ob h1 em{font-style:normal;color:var(--coral)}
+.ob .sub{text-align:center;color:var(--mute);font-size:13px;margin:0 30px 18px;line-height:1.45}
+.art{position:absolute;left:0;right:0;bottom:0;pointer-events:none}.art svg{display:block;width:100%;height:auto}
+.inp{margin:0 22px 12px;background:var(--field);border:1.5px solid transparent;border-radius:12px;height:50px;padding:0 16px;color:#fff;font:500 15px var(--font);width:calc(100% - 44px);outline:0}
+.inp:focus{border-color:var(--coral)}
+.trio{display:flex;gap:10px;justify-content:center;margin:6px 22px}
+.trio label{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--mute)}
+.trio input{width:76px;height:50px;text-align:center;background:var(--field);border:1.5px solid transparent;border-radius:12px;color:#fff;font:700 18px var(--font);outline:0}
+.trio input.y{width:110px}.trio input:focus{border-color:var(--coral)}
+.seg{display:flex;gap:10px;justify-content:center;margin:0 22px 18px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;height:44px;border-radius:99px;background:var(--field);font:600 14px var(--font);color:#fff;transition:background .15s}
+.seg button[aria-pressed=true]{background:var(--coral);color:#1c1c1e}.seg.w button[aria-pressed=true]{background:#fff;color:#111}
+.lbl{text-align:center;font:700 16px var(--font);margin:6px 0 12px}
+.stk{display:inline-flex;align-items:center;gap:9px;padding:11px 18px 11px 12px;border-radius:99px;font:700 15px var(--font);color:#15151a;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.stk i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;flex:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-radius:28px 28px 0 0;padding:22px 22px 28px}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:19}
+.sheet h2{font:800 22px var(--font);text-align:center;margin:0 0 18px}
+.or{display:flex;gap:10px;margin:18px 0 8px}.or button{flex:1;height:48px;border-radius:12px;background:var(--field);font:600 14px var(--font)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 18px 10px;flex:none}
+.top h2{font:800 30px var(--font);margin:0;letter-spacing:-.02em}
+.flt{display:flex;align-items:center;gap:6px;font:600 12px var(--font);color:#ddd}
+.hrt{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--coral)}
+.deck{position:relative;flex:1;margin:0 14px 10px;min-height:0}
+.card{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:var(--card);touch-action:none;user-select:none;will-change:transform}
+.card.back{transform:scale(.95) translateY(10px);filter:brightness(.6)}
+.card svg.pic{position:absolute;inset:0;width:100%;height:100%}
+.shd{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,12,.9) 0%,rgba(10,10,12,.5) 34%,transparent 58%)}
+.segs{position:absolute;top:10px;left:14px;right:14px;display:flex;gap:5px}.segs i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.4)}.segs i:first-child{background:#fff}
+.chips{position:absolute;top:24px;left:14px;display:flex;gap:7px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:rgba(40,40,44,.6);backdrop-filter:blur(8px);border-radius:99px;padding:6px 11px;font:600 12px var(--font)}
+.nfo{position:absolute;left:18px;right:18px;bottom:96px}
+.nfo h3{font:800 30px/1 var(--font);margin:0 0 6px;letter-spacing:-.02em}
+.nfo p{margin:0;font-size:13px;line-height:1.4;color:#e8e8ec;max-width:30ch}
+.infb{position:absolute;right:16px;bottom:100px;width:26px;height:26px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font:700 14px var(--font)}
+.btns{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:12px}
+.btns button{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;transition:transform .12s}
+.btns button:active{transform:scale(.9)}
+.b-no{background:#ff5a4d}.b-un{background:var(--blue)}.b-cm{background:rgba(60,60,64,.9);font:700 13px var(--font)}.b-ok{background:#ff7ac0}
+.stamp{position:absolute;top:70px;font:800 30px var(--font);border:4px solid;border-radius:12px;padding:2px 14px;opacity:0;z-index:2}
+.stamp.l{left:20px;color:#6bf0a8;transform:rotate(-12deg)}.stamp.n{right:20px;color:#ff6a5c;transform:rotate(12deg)}
+.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--mute);padding:30px;gap:14px}.empty h2{font:800 26px var(--font);color:#fff;margin:0}
+.tabs{flex:none;display:flex;justify-content:center;gap:14px;padding:8px 30px 22px;background:var(--bg)}
+.tabs button{width:76px;height:44px;border-radius:16px;display:grid;place-items:center;color:#6c6c74;position:relative}
+.tabs button[aria-current=page]{background:#3a2420;color:var(--coral)}
+.dot{position:absolute;top:8px;right:22px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.scroll{flex:1;overflow:auto;min-height:0}
+.search{margin:0 18px 12px;display:flex;align-items:center;gap:10px;background:var(--field);border-radius:12px;padding:0 14px;color:var(--mute)}
+.search input{flex:1;border:0;background:none;height:44px;font:500 15px var(--font);color:#fff;outline:0}
+.ftabs{display:flex;gap:8px;padding:0 18px 8px}
+.ftabs button{height:34px;padding:0 18px;border-radius:99px;background:var(--field);font:600 14px var(--font);display:flex;align-items:center;gap:7px}
+.ftabs button[aria-pressed=true]{background:var(--coral);color:#1c1c1e}
+.ftabs b{background:#fff;color:#111;border-radius:99px;font-size:11px;padding:1px 7px}
+.av{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;display:block;background:var(--card)}.av svg{width:100%;height:100%;display:block}
+.chat{display:flex;gap:12px;align-items:center;padding:10px 18px;width:100%;text-align:left}
+.chat:hover{background:#232326}.chat .t{flex:1;min-width:0}.chat b{display:block;font-weight:600;font-size:15px}.chat small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chat .r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:11px;color:var(--mute)}
+.bdg{background:var(--blue);color:#fff;border-radius:99px;min-width:20px;height:20px;display:grid;place-items:center;font:700 11px var(--font);padding:0 6px}
+.ch-h{display:grid;grid-template-columns:70px 1fr 70px;align-items:center;padding:0 12px 10px;flex:none}
+.ch-h .c{text-align:center}.ch-h b{display:block;font:700 15px var(--font)}.ch-h small{font-size:12px;color:var(--mute)}
+.ch-h .bkb{display:flex;align-items:center;gap:6px}.ch-h .bkb span{background:#444;border-radius:99px;font:700 11px var(--font);padding:2px 7px}
+.ch-h .av{width:38px;height:38px;margin-left:auto}
+.day{align-self:center;background:var(--field);color:var(--mute);border-radius:99px;padding:3px 12px;font-size:11px}
+.msgs{flex:1;overflow:auto;padding:8px 14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.m{max-width:76%;padding:9px 12px 6px;border-radius:14px;font-size:14px;line-height:1.35}
+.m small{display:block;text-align:right;font-size:10px;opacity:.7;margin-top:2px}
+.m.them{background:#3a3a3e;align-self:flex-start;border-bottom-left-radius:4px}.m.me{background:var(--blue);align-self:flex-end;border-bottom-right-radius:4px}
+.typing{align-self:flex-start;color:var(--mute);font-size:12px}
+.send{display:flex;gap:8px;align-items:center;padding:8px 12px 22px;flex:none}
+.send input{flex:1;height:44px;border-radius:99px;border:0;background:var(--field);padding:0 18px;color:#fff;font:500 14px var(--font);outline:0}
+.send button{width:44px;height:44px;display:grid;place-items:center;color:#6c7cff}
+.match{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 22px 30px;text-align:center;overflow:hidden}
+.match .art{top:0;bottom:auto}.match h1{font:800 44px/1 var(--font);margin:0 0 8px;position:relative;letter-spacing:-.02em}.match h1 em{font-style:normal;color:var(--coral)}
+.match p{color:var(--mute);margin:0 0 22px;position:relative}.match .pill{margin-bottom:10px;position:relative}
+.pair{display:flex;position:relative;margin-bottom:30px}.pair .av{width:132px;height:132px;border:5px solid var(--bg)}.pair .av+.av{margin-left:-26px}
+.pf-h{margin:4px 16px 10px;border-radius:22px;overflow:hidden;background:var(--card);position:relative}
+.pf-h .ban{height:96px}.pf-h .ban svg{width:100%;height:100%;display:block}
+.pf-b{padding:0 16px 16px;margin-top:-34px;position:relative}.pf-b .av{width:76px;height:76px;border:4px solid var(--card)}
+.pf-b h2{font:800 22px var(--font);margin:8px 0 2px}.pf-b p{margin:0;color:var(--mute);font-size:13px}
+.pf-r{display:flex;gap:8px;margin-top:12px}.pf-r button{flex:1;height:40px;border-radius:99px;font:700 13px var(--font);background:var(--field)}.pf-r .pr{background:var(--lav);color:#1c1c1e}
+.sec{font:700 18px var(--font);padding:14px 18px 8px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;margin:0 16px 8px;background:var(--card);border-radius:14px;font-size:14px}.row span:last-child{color:var(--mute)}
+.sw{width:48px;height:28px;border-radius:99px;background:#4a4a50;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true]{background:var(--coral)}.sw[aria-checked=true]::after{transform:translateX(20px)}
+
+.sheet.tall{max-height:82%;overflow:auto;padding-bottom:30px}
+.grab{width:40px;height:4px;border-radius:4px;background:#55555c;margin:-8px auto 14px}
+.aib{display:inline-flex;align-items:center;gap:6px;font:700 12px var(--font);padding:5px 11px;border-radius:99px;background:linear-gradient(135deg,#2f63ff,#ff7b64);color:#fff}
+.insb{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 14px 6px;height:38px;border-radius:99px;background:linear-gradient(135deg,rgba(47,99,255,.22),rgba(255,123,100,.22));border:1px solid rgba(255,255,255,.12);font:700 13px var(--font);color:#fff;flex:none}
+.score{display:flex;align-items:center;gap:18px;margin:6px 0 16px}
+.ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--coral) calc(var(--v)*1%),var(--field) 0)}
+.ring b{width:76px;height:76px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:800 26px var(--font)}
+.score h3{font:800 20px var(--font);margin:0 0 4px}.score p{margin:0;color:var(--mute);font-size:13px;line-height:1.4}
+.bar{margin:0 0 12px}.bar div:first-child{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.bar div:first-child span:last-child{color:var(--mute)}
+.bar i{display:block;height:8px;border-radius:8px;background:var(--field);overflow:hidden}.bar i s{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--blue),var(--coral));text-decoration:none}
+.tgs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.tgs span{background:var(--field);border-radius:99px;padding:6px 12px;font-size:13px}.tgs span.g{background:rgba(107,240,168,.16);color:#6bf0a8}.tgs span.w{background:rgba(255,198,44,.16);color:#ffc72c}
+.h4{font:700 12px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:16px 0 8px}
+.sug{display:block;width:100%;text-align:left;background:var(--field);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4;margin-bottom:8px}
+.sug:hover{background:#3b3b40}
+.idea{background:linear-gradient(135deg,rgba(185,164,255,.2),rgba(255,143,208,.2));border-radius:16px;padding:14px;font-size:14px;line-height:1.45}
+.fine{font-size:11px;color:var(--mute);text-align:center;margin:14px 0 0}
+.shim{height:14px;border-radius:8px;margin-bottom:12px;background:linear-gradient(90deg,var(--field),#45454b,var(--field));background-size:200% 100%;animation:sh 1s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:99px;font:600 13px var(--font);z-index:40;white-space:nowrap}
+</style>
+<script>
+(function(){
+var SKIN=['#f6cfb2','#e0a67c','#c58660','#94603f'],HAIR=['#2a1a14','#4a2a1c','#8a5428','#141414'];
+var BG=[['#ffb3d6','#ff7a8a'],['#c7b6ff','#6f8dff'],['#ffe08a','#ff9a3c'],['#9fe8cf','#3fb99c'],['#a9ccff','#4d6dff'],['#ffc2a1','#ff7b64'],['#d6f08a','#7bc96f'],['#ffd1f0','#b98cff']];
+var SH=['#2fa86b','#ff7b64','#2f63ff','#ffc72c','#b9a4ff','#ff5f9e','#1c1c1e','#f4f0ea'];
+var P=[
+ {id:'meera',tg:['Beach walks','Film photography','Coffee'],n:'Meera',a:26,g:'f',km:3,cm:87,bg:0,sh:0,sk:0,hr:0,like:1,intent:'Dating',tx:'Product designer. Filter coffee, long beach walks and zero screens until noon.',rep:['Haha, same! Which beach?','Sunday coffee is sacred. Do you take it sweet?','Okay, you win me over. Free this weekend?']},
+ {id:'arjun',tg:['Cooking','Sailing','Cricket'],n:'Arjun',a:29,g:'m',km:5,cm:74,bg:4,sh:1,sk:2,hr:1,like:0,intent:'Dating',tx:'Marine engineer. Nine ports sailed, biryani for twenty cooked, still afraid of jellyfish.',rep:['Ha, guess which one is true.','You are quick. Dinner on me?','Let me think about my reply.']},
+ {id:'sana',tg:['Baking','Road trips','Podcasts'],n:'Sana',a:27,g:'f',km:2,cm:91,bg:2,sh:4,sk:1,hr:0,like:1,intent:'Dating',tx:'Dentist who bakes. Looking for someone who laughs at their own jokes and still listens to mine.',rep:['That made me smile.','Podcast recommendation: you go first.','Deal. Where shall we go?']},
+ {id:'dev',tg:['Cooking','Vinyl','Hiking'],n:'Dev',a:28,g:'m',km:7,cm:68,bg:3,sh:3,sk:3,hr:3,like:0,intent:'Friends',tx:'Chef. The first ten minutes of a quiet kitchen are my favourite part of the day.',rep:['Quiet kitchens are underrated.','What is your comfort dish?','Come by, I will cook for you.']},
+ {id:'nithya',tg:['Sketching','Travel','Road trips'],n:'Nithya',a:25,g:'f',km:4,cm:83,bg:1,sh:5,sk:1,hr:0,like:1,intent:'Dating',tx:'Architect. Hampi at sunrise, six hours of sketching, forgot lunch.',rep:['Hampi is unreal, right?','I would love to see your sketches.','Let us plan a trip. Somewhere green?']},
+ {id:'kabir',tg:['Film photography','Coffee','Bikes'],n:'Kabir',a:30,g:'m',km:9,cm:79,bg:5,sh:2,sk:2,hr:2,like:0,intent:'Dating',tx:'Photographer. Replies to messages, remembers birthdays, tips well.',rep:['Fair list.','What is on yours?','I have a photo walk idea.']},
+ {id:'riya',tg:['Guitar','Open mic','Coffee'],n:'Riya',a:26,g:'f',km:6,cm:88,bg:7,sh:6,sk:0,hr:3,like:1,intent:'Dating',tx:'Musician. Open mic on Saturdays. Come early and sit near the back.',rep:['You should come this Saturday.','I will save you a seat.','Hope you like acoustic.']},
+ {id:'imran',tg:['Startups','Padel','Books'],n:'Imran',a:28,g:'m',km:8,cm:72,bg:6,sh:7,sk:1,hr:1,like:0,intent:'Friends',tx:'Founder. Dating me is like a beta product with a very responsive support team.',rep:['Ha. Feedback welcome.','Padel or coffee for round one?','I am in.']}
+];
+var by={};P.forEach(function(p){by[p.id]=p});
+var ME={id:'me',n:'You',bg:5,sh:2,sk:1,hr:0,tg:['Film photography','Coffee','Beach walks','Road trips','Cooking']};
+var S={screen:'welcome',tab:'discover',seen:[],hist:[],want:'all',gender:'f',name:'Alex',dob:{d:'01',m:'01',y:'2000'},sheet:null,
+ matches:{riya:[{me:1,t:'Your open mic sounds amazing.',w:'10:02'},{me:0,t:'Thanks! You should come this Saturday. Do you play anything?',w:'10:05'},{me:1,t:'Only the radio. What time does it start?',w:'10:06'},{me:0,t:'Eight. Come early, I will save you a seat!',w:'10:08'}],imran:[{me:0,t:'Padel or coffee for round one?',w:'9:12'}]},
+ unread:{imran:1,riya:2},newm:['nithya'],open:null,match:null,q:'',ftab:'all',toast:'',set:{dist:true,inc:false,note:true}};
+var app=document.getElementById('app'),tt=null,typing=null;
+
+var IC={x:'<path d="M18 6L6 18M6 6l12 12"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',pin:'<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',sl:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',undo:'<path d="M1 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/>',back:'<path d="M15 18l-6-6 6-6"/>',search:'<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>',cards:'<rect x="3" y="4" width="14" height="17" rx="3"/><path d="M20 7v11"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',spark:'<path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>',smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>'};
+function ic(n,s,f){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="'+(f||'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
+function sb(){return '<div class="sb"><span>9:41</span><span>5G ▮▮▮</span></div>'}
+var uid=0;
+function portrait(p,cls){var b=BG[p.bg],sk=SKIN[p.sk],hr=HAIR[p.hr],sh=SH[p.sh],g='g'+(uid++);
+ return '<svg '+(cls?'class="'+cls+'" ':'')+'viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+b[0]+'"/><stop offset="1" stop-color="'+b[1]+'"/></linearGradient></defs><rect width="400" height="520" fill="url(#'+g+')"/><circle cx="330" cy="100" r="110" fill="#fff" opacity=".18"/><circle cx="50" cy="330" r="80" fill="#fff" opacity=".14"/>'+
+ '<path d="M30 520c0-90 66-150 170-150s170 60 170 150z" fill="'+sh+'"/><path d="M170 356h60v50c0 14-14 24-30 24s-30-10-30-24z" fill="'+sk+'"/>'+
+ '<ellipse cx="200" cy="262" rx="64" ry="78" fill="'+sk+'"/>'+(p.hr===3?'<path d="M130 262c-10-96 40-132 76-132 56 0 82 52 66 132-6-46-30-70-70-74-34 0-64 20-72 74z" fill="'+hr+'"/>':'<path d="M128 270c-20-112 46-150 76-150 66 0 92 72 68 150-4-52-24-88-72-92-38 0-68 36-72 92z" fill="'+hr+'"/>')+
+ '<circle cx="178" cy="266" r="5" fill="#2b1620"/><circle cx="222" cy="266" r="5" fill="#2b1620"/><path d="M184 302q16 12 32 0" stroke="#7a3a3a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'}
+function av(p){return '<span class="av">'+portrait(p)+'</span>'}
+function flower(cx,cy,R,n,c1,c2){var g='f'+(uid++),s='<defs><linearGradient id="'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs><g transform="translate('+cx+' '+cy+')">';
+ for(var i=0;i<n;i++)s+='<ellipse rx="'+R*.3+'" ry="'+R*.52+'" cy="'+(-R*.5)+'" transform="rotate('+(i*360/n)+')" fill="url(#'+g+')"/>';return s+'<circle r="'+R*.18+'" fill="#fff" opacity=".9"/></g>'}
+var HEART='M0 -30C-50 -95 -150 -30 0 100C150 -30 50 -95 0 -30Z';
+function artWelcome(){return '<div class="art"><svg viewBox="0 0 390 420" aria-hidden="true"><defs><linearGradient id="hw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a7a"/><stop offset="1" stop-color="#ff5f8a"/></linearGradient></defs><g transform="translate(150 300) scale(1.9)"><path d="'+HEART+'" fill="url(#hw)"/></g>'+flower(300,130,110,6,'#2f63ff','#ff7b64')+'<circle cx="70" cy="140" r="34" fill="#ffc72c"/><circle cx="330" cy="340" r="26" fill="#b9a4ff"/><circle cx="120" cy="330" r="46" fill="none" stroke="#fff" stroke-width="14" opacity=".9"/></svg></div>'}
+function artName(){return '<div class="art"><svg viewBox="0 0 390 330" aria-hidden="true"><circle cx="195" cy="360" r="200" fill="#ff8fd0"/><circle cx="195" cy="360" r="150" fill="#ffc72c"/><circle cx="195" cy="360" r="100" fill="#ff7b64"/><circle cx="195" cy="360" r="50" fill="#fff"/><g transform="translate(300 80)"><path d="M-60 -10c-10-44 40-70 80-50 50-10 80 40 46 70 20 40-30 70-70 50-50 14-90-26-56-70z" fill="#b9a4ff"/><text x="-4" y="12" text-anchor="middle" font-family="Onest,sans-serif" font-weight="700" font-size="30" fill="#fff">Hi!</text></g></svg></div>'}
+function artDob(){var c=function(x,col){return '<rect x="'+x+'" y="150" width="70" height="190" rx="12" fill="'+col+'"/><path d="M'+(x+35)+' 90c-26 28-22 52 0 56 22-4 26-28 0-56z" fill="#ffc72c"/><path d="M'+(x+35)+' 108c-10 14-8 28 0 30 8-2 10-16 0-30z" fill="#ff7b64"/>'};
+ return '<div class="art"><svg viewBox="0 0 390 340" aria-hidden="true"><rect x="0" y="300" width="390" height="60" fill="#ff8fd0"/>'+c(70,'#ff7b64')+c(160,'#b9a4ff')+c(250,'#2f63ff')+'<circle cx="60" cy="250" r="18" fill="#ffc72c"/><circle cx="340" cy="190" r="12" fill="#fff"/></svg></div>'}
+function artSearch(){return '<div class="art"><svg viewBox="0 0 390 300" aria-hidden="true"><circle cx="90" cy="230" r="120" fill="#b9a4ff"/><circle cx="250" cy="250" r="130" fill="#ffc72c"/><circle cx="170" cy="170" r="90" fill="#ff8fd0"/><circle cx="330" cy="130" r="50" fill="#2f63ff"/><g transform="translate(250 220) scale(.7)"><path d="'+HEART+'" fill="#ff7b64"/></g><circle cx="110" cy="200" r="36" fill="none" stroke="#fff" stroke-width="14"/></svg></div>'}
+function artLoc(){var pin=function(x,y,c,p){return '<g transform="translate('+x+' '+y+')"><path d="M0 70C-50 20-50-40 0-40S50 20 0 70z" fill="'+c+'" transform="translate(0 -30) scale(1.2)"/><circle cx="0" cy="-30" r="28" fill="#fff"/></g>'};
+ var pc=function(x,y,p){return '<foreignObject x="'+(x-28)+'" y="'+(y-58)+'" width="56" height="56"><div xmlns="http://www.w3.org/1999/xhtml" style="width:56px;height:56px;border-radius:50%;overflow:hidden">'+portrait(p).replace('<svg ','<svg style="width:100%;height:100%;display:block" ')+'</div></foreignObject>'};
+ return '<svg viewBox="0 0 390 300" style="display:block;width:100%" aria-hidden="true"><path d="M70 220 Q190 120 320 190" stroke="#8a8a92" stroke-width="3" stroke-dasharray="8 8" fill="none"/>'+pin(80,200,'#ff7b64')+pc(80,170,by.meera)+pin(200,120,'#ffc72c')+pc(200,90,by.sana)+pin(320,190,'#ff8fd0')+pc(320,160,by.nithya)+'</svg>'}
+function ban(){return '<svg viewBox="0 0 360 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="360" height="96" fill="#2f63ff"/>'+flower(60,60,70,6,'#5a86ff','#ff7b64')+flower(300,30,60,6,'#ff7b64','#ffc72c')+'</svg>'}
+
+function deck(){return P.filter(function(p){return S.seen.indexOf(p.id)<0&&!S.matches[p.id]&&S.newm.indexOf(p.id)<0&&(S.want==='all'||p.g===S.want)})}
+function cardHTML(p,top){return '<div class="card'+(top?'':' back')+'" data-id="'+p.id+'">'+portrait(p,'pic')+'<div class="shd"></div>'+(top?'<div class="stamp l">LIKE</div><div class="stamp n">NOPE</div>':'')+
+ '<div class="segs"><i></i><i></i><i></i></div><div class="chips"><span class="chip">'+ic('pin',13)+(S.set.dist?p.km+' km':'Nearby')+'</span><span class="chip">'+p.intent+'</span></div>'+
+ '<div class="nfo"><h3>'+p.n+', '+p.a+'</h3><p>'+p.tx+'</p></div><span class="infb">i</span>'+
+ (top?'<div class="btns"><button class="b-no" data-a="nope" aria-label="Pass">'+ic('x',26)+'</button><button class="b-un" data-a="undo" aria-label="Undo">'+ic('undo',24)+'</button><button class="b-cm" data-a="compat" aria-label="Compatibility">'+p.cm+'%</button><button class="b-ok" data-a="like" aria-label="Like">'+ic('heart',26,'#fff')+'</button></div>':'')+'</div>'}
+function discover(){var d=deck(),body;
+ if(!d.length)body='<div class="empty"><h2>That is everyone nearby</h2><p>Widen your filters or start over.</p><button class="pill coral" data-a="reset">Start over</button></div>';
+ else body=(d[1]?cardHTML(d[1],0):'')+cardHTML(d[0],1);
+ return '<div class="top"><button class="flt" data-a="filters">'+ic('sl',16)+'Filters</button><button class="hrt" data-a="tab" data-t="chats" aria-label="Chats">'+ic('heart',22,'currentColor')+'</button></div><div class="deck">'+body+'</div>'}
+function chatsTab(){
+ var ids=Object.keys(S.matches).filter(function(i){return S.matches[i].length}),q=S.q.toLowerCase();
+ var items=ids.filter(function(i){return by[i].n.toLowerCase().indexOf(q)>-1&&(S.ftab==='all'||S.unread[i])});
+ var nn=Object.keys(S.unread).length+S.newm.length;
+ return '<div class="top"><h2>Chats</h2></div><div class="search">'+ic('search',18)+'<input id="q" value="'+S.q.replace(/[<>&"]/g,'')+'" placeholder="Search" aria-label="Search chats"></div><div class="ftabs"><button data-a="ft" data-t="all" aria-pressed="'+(S.ftab==='all')+'">All</button><button data-a="ft" data-t="new" aria-pressed="'+(S.ftab==='new')+'">New <b>'+nn+'</b></button></div><div class="scroll" id="cl">'+chatList(items)+'</div>'}
+function chatList(items){
+ var sys=S.ftab==='all'&&!S.q?'<button class="chat" data-a="toast" data-m="Welcome to Lune!"><span class="av" style="background:linear-gradient(135deg,#2f63ff,#ff7b64);display:grid;place-items:center;color:#fff">'+ic('spark',22)+'</span><span class="t"><b>Lune team</b><small>Glad to see you here. Say hello to someone new.</small></span><span class="r"><span>9:00</span></span></button>':'';
+ var nm=S.ftab==='new'||!S.q?S.newm.map(function(i){return '<button class="chat" data-a="open" data-id="'+i+'">'+av(by[i])+'<span class="t"><b>'+by[i].n+'</b><small>New match. Say hello.</small></span><span class="r"><span>now</span><span class="bdg">1</span></span></button>'}).join(''):'';
+ return sys+nm+items.map(function(i){var m=S.matches[i],l=m[m.length-1];return '<button class="chat" data-a="open" data-id="'+i+'">'+av(by[i])+'<span class="t"><b>'+by[i].n+'</b><small>'+(l.me?'You: ':'')+l.t+'</small></span><span class="r"><span>'+l.w+'</span>'+(S.unread[i]?'<span class="bdg">'+S.unread[i]+'</span>':'')+'</span></button>'}).join('')}
+function chatView(){var p=by[S.open],m=S.matches[S.open]||[],un=Object.keys(S.unread).length;
+ return sb()+'<div class="ch-h"><button class="bkb" data-a="back" aria-label="Back">'+ic('back',24)+(un?'<span>'+un+'</span>':'')+'</button><div class="c"><b>'+p.n+'</b><small>'+(typing===S.open?'typing…':'online')+'</small></div>'+av(p)+'</div><button class="insb" data-a="insight">'+ic('spark',16)+' Analyze this chat</button><div class="msgs" id="msgs"><span class="day">Today</span>'+m.map(function(x){return '<div class="m '+(x.me?'me':'them')+'">'+x.t+'<small>'+x.w+(x.me?' ✓✓':'')+'</small></div>'}).join('')+(typing===S.open?'<div class="typing">'+p.n+' is typing…</div>':'')+'</div><form class="send" id="sf"><input id="mi" placeholder="Write a message" aria-label="Message" autocomplete="off"><button aria-label="Send">'+ic('send',24)+'</button></form>'}
+function tog(k,t){return '<button class="sw" role="switch" aria-checked="'+S.set[k]+'" aria-label="'+t+'" data-a="set" data-k="'+k+'"></button>'}
+function meTab(){var age=2026-(parseInt(S.dob.y,10)||2000);
+ return '<div class="top"><h2>Profile</h2><button class="hrt" style="color:#ddd" data-a="toast" data-m="No new notifications" aria-label="Notifications">'+ic('bell',22)+'</button></div><div class="scroll"><div class="pf-h"><div class="ban">'+ban()+'</div><div class="pf-b">'+av(ME)+'<h2>'+S.name+', '+age+'</h2><p>Kozhikode</p><div class="pf-r"><button data-a="toast" data-m="Editing is not part of this demo">Edit</button><button class="pr" data-a="toast" data-m="Premium is a sample button">Premium</button></div></div></div>'+
+ '<div class="sec">About me</div><div class="row"><span>Looking for</span><span>'+({all:'Everyone',f:'Women',m:'Men'}[S.want])+'</span></div><div class="row"><span>Goal</span><span>Relationship</span></div><div class="row"><span>Languages</span><span>Malayalam, English</span></div>'+
+ '<div class="sec">Settings</div><div class="row"><span>Show my distance</span>'+tog('dist','Show distance')+'</div><div class="row"><span>Incognito mode</span>'+tog('inc','Incognito')+'</div><div class="row"><span>Match notifications</span>'+tog('note','Notifications')+'</div></div>'}
+function tabs(){var T=[['chats','chat'],['discover','cards'],['me','user']],n=Object.keys(S.unread).length;
+ return '<nav class="tabs" aria-label="Main">'+T.map(function(t){return '<button data-a="tab" data-t="'+t[0]+'" aria-label="'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':'')+'>'+ic(t[1],24)+(t[0]==='chats'&&n?'<i class="dot"></i>':'')+'</button>'}).join('')+'</nav>'}
+
+
+function hsh(str){var h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))%97;return h}
+function shared(p){return p.tg.filter(function(t){return ME.tg.indexOf(t)>-1})}
+function ideaFor(p){var sh=shared(p)[0]||'';var M={'Coffee':'Slow coffee at a corner café, no phones on the table.','Beach walks':'A sunset walk along the beach, then tea from a stall.','Cooking':'Cook one dish together and swap family recipes.','Road trips':'A short drive somewhere green with a roadside lunch.','Film photography':'A photo walk with one roll of film each.'};return M[sh]||'Coffee and a walk. Easy to leave, easy to extend.'}
+function compatSheet(){var p=deck()[0];if(!p)return '';var sh=shared(p),h=hsh(p.id);
+ var rows=[['Interests',Math.min(98,46+sh.length*17+h%9)],['Lifestyle',Math.max(55,p.cm-6+h%7)],['Humour',Math.max(52,p.cm-9+(h*3)%12)],['Intent',p.intent==='Dating'?Math.min(96,p.cm+5):62]];
+ return '<div class="shade" data-a="close"></div><div class="sheet tall" role="dialog" aria-label="Compatibility insight"><div class="grab"></div><span class="aib">'+ic('spark',14)+' Lune Insight</span><div class="score" style="margin-top:14px"><div class="ring" style="--v:'+p.cm+'"><b>'+p.cm+'%</b></div><div><h3>Why you and '+p.n+' fit</h3><p>Based on interests, lifestyle and what you both say you want.</p></div></div>'+
+ rows.map(function(r){return '<div class="bar"><div><span>'+r[0]+'</span><span>'+r[1]+'%</span></div><i><s style="width:'+r[1]+'%"></s></i></div>'}).join('')+
+ '<div class="h4">You both like</div><div class="tgs">'+(sh.length?sh.map(function(t){return '<span class="g">'+t+'</span>'}).join(''):'<span>Nothing in common yet, which can be fun</span>')+'</div>'+
+ '<div class="h4">Opening line that fits</div><div class="idea">'+(sh.length?'Ask '+p.n+' about '+sh[0].toLowerCase()+'. Specific questions get replies about twice as often as "hey".':'Ask '+p.n+' what their best weekend looked like. Open questions work best.')+'</div><div class="h4">First date idea</div><div class="idea">'+ideaFor(p)+'</div>'+
+ '<p class="fine">Insights are suggestions, not guarantees.</p></div>'}
+function analyse(id){var p=by[id],m=S.matches[id]||[],mine=m.filter(function(x){return x.me}),th=m.filter(function(x){return !x.me});
+ var n1=mine.length,n2=th.length,tot=Math.max(1,n1+n2),pct=Math.round(n1/tot*100);
+ var words=function(a){return a.length?a.reduce(function(s,x){return s+x.t.split(/\s+/).length},0)/a.length:0};
+ var wm=words(mine),wt=words(th),all=th.map(function(x){return x.t.toLowerCase()}).join(' ');
+ var q=th.filter(function(x){return x.t.indexOf('?')>-1}).length;
+ var pos=(all.match(/\b(love|great|amazing|haha|awesome|nice|fun|sure|yes|happy|same|deal|win|unreal|sounds)\b|!|smile/g)||[]).length;
+ var plan=/saturday|weekend|dinner|coffee|free|trip|sunday|come by|meet/.test(all);
+ var bal=100-Math.abs(50-pct)*2,sc=Math.min(98,Math.round(p.cm*.55+bal*.15+Math.min(q,3)*5+Math.min(pos,4)*4+Math.min(m.length,8)*1.5));
+ var vibe=[];if(pos>=2)vibe.push('Warm');if(q>=1)vibe.push('Curious');if(plan)vibe.push('Making plans');if(!vibe.length)vibe.push('Easygoing');
+ var good=[],watch=[];
+ if(q)good.push(p.n+' asked '+q+' question'+(q>1?'s':'')+' about you.');
+ if(bal>=60)good.push('Balanced conversation: you wrote '+pct+'% of the messages.');
+ if(plan)good.push('They mentioned a plan or a place to meet.');
+ if(shared(p).length)good.push('You share '+shared(p).slice(0,2).join(' and ').toLowerCase()+'.');
+ if(!good.length)good.push('Friendly start. Give it a few more messages.');
+ if(n1&&wm<4)watch.push('Your messages are short. Add one detail to keep it flowing.');
+ if(pct>65)watch.push('You are doing most of the talking. Ask something back.');
+ if(!q&&m.length>3)watch.push('They have not asked anything yet.');
+ var sh=shared(p)[0]||'';
+ var sug=['Honestly '+(sh?sh.toLowerCase():'that')+' is my thing too. What is your favourite part?','I am free this weekend if you want to carry on over coffee.','Okay, you have my attention. Tell me something most people do not know about you.'];
+ return {p:p,sc:sc,pct:pct,wm:Math.round(wm),wt:Math.round(wt),q:q,vibe:vibe,good:good.slice(0,3),watch:watch.slice(0,2),sug:sug,idea:ideaFor(p),n:m.length}}
+function insightSheet(){var a=analyse(S.open),head='<div class="shade" data-a="close"></div><div class="sheet tall" role="dialog" aria-label="Chat insight"><div class="grab"></div><span class="aib">'+ic('spark',14)+' Lune Insight</span>';
+ if(S.analyzing)return head+'<div style="margin-top:18px"><div class="shim" style="width:60%;height:22px"></div><div class="shim"></div><div class="shim" style="width:85%"></div><div class="shim" style="width:70%"></div><p class="fine">Reading your chat with '+a.p.n+'…</p></div></div>';
+ return head+'<div class="score" style="margin-top:14px"><div class="ring" style="--v:'+a.sc+'"><b>'+a.sc+'</b></div><div><h3>Chemistry with '+a.p.n+'</h3><p>From '+a.n+' messages: tone, balance and shared interests.</p></div></div>'+
+ '<div class="tgs">'+a.vibe.map(function(v){return '<span>'+v+'</span>'}).join('')+'</div>'+
+ '<div class="bar"><div><span>Who is talking</span><span>You '+a.pct+'% · '+a.p.n+' '+(100-a.pct)+'%</span></div><i><s style="width:'+a.pct+'%"></s></i></div>'+
+ '<div class="bar"><div><span>Message length</span><span>You '+a.wm+' words · them '+a.wt+'</span></div><i><s style="width:'+Math.min(100,a.wm*10)+'%"></s></i></div>'+
+ '<div class="h4">Green flags</div><div class="tgs">'+a.good.map(function(t){return '<span class="g">'+t+'</span>'}).join('')+'</div>'+
+ (a.watch.length?'<div class="h4">Worth watching</div><div class="tgs">'+a.watch.map(function(t){return '<span class="w">'+t+'</span>'}).join('')+'</div>':'')+
+ '<div class="h4">Suggested replies · tap to use</div>'+a.sug.map(function(t,i){return '<button class="sug" data-a="use" data-i="'+i+'">'+t+'</button>'}).join('')+
+ '<div class="h4">Date idea</div><div class="idea">'+a.idea+'</div><p class="fine">Insights are suggestions, not guarantees.</p></div>'}
+function bk(a){return '<button class="bk" data-a="'+a+'" aria-label="Back">'+ic('back',26)+'</button>'}
+function welcome(){return sb()+'<div class="ob">'+artWelcome()+'<div style="padding:36px 22px 0;position:relative"><h1 style="text-align:left;margin:0 0 18px;font-size:46px;line-height:1">Your <em>spark</em> starts here.</h1></div></div><div class="foot" style="padding-bottom:22px"><button class="pill coral" data-a="sheet-in">Sign in</button><button class="pill white" data-a="ob1">Create profile</button><p style="margin:0;font-size:11px;color:#c9c9d0;text-align:center">By continuing you agree to the Terms and Privacy Policy.</p></div>'}
+function signin(){return '<div class="shade" data-a="close"></div><div class="sheet" role="dialog" aria-label="Sign in"><h2>Sign in</h2><input class="inp" style="margin:0 0 12px;width:100%" id="em" placeholder="Email or username" aria-label="Email or username"><input class="inp" style="margin:0 0 6px;width:100%" id="pw" type="password" placeholder="Demo: type anything" aria-label="Password"><p style="text-align:right;color:var(--mute);font-size:12px;margin:0 0 14px">Forgot password</p><button class="pill white" data-a="enter">Sign in</button><div class="or"><button data-a="enter">Apple</button><button data-a="enter">Google</button><button data-a="enter">Phone</button></div><p style="text-align:center;color:var(--mute);font-size:13px;margin:10px 0 0">No account? <button data-a="ob1" style="color:#6c8cff;font-weight:600">Create one</button></p></div>'}
+function ob1(){return sb()+bk('welcome')+'<div class="ob" style="justify-content:center;gap:0"><div style="display:flex;flex-direction:column;align-items:center;gap:12px"><span class="stk" style="background:#b9a4ff;transform:rotate(-3deg)"><i style="background:#2f63ff">'+ic('shield',16)+'</i>Kind people only</span><span class="stk" style="background:#2f63ff;color:#fff;transform:rotate(3deg)"><i style="background:#ff7b64">'+ic('heart',16,'#fff')+'</i>Matches that make sense</span></div><h1 style="margin:26px 22px;font-size:40px">Welcome to <em>Lune</em>!</h1><div style="display:flex;flex-direction:column;align-items:center;gap:12px"><span class="stk" style="background:#ff9a3c;transform:rotate(-3deg)"><i style="background:#2f63ff">'+ic('chat',16)+'</i>Talk at your pace</span><span class="stk" style="background:#ff8fd0;transform:rotate(3deg)"><i style="background:#1c1c1e">'+ic('smile',16)+'</i>Meet someone new</span></div></div><div class="foot"><button class="pill white" data-a="ob2">Next</button></div>'}
+function ob2(){return sb()+bk('ob1')+'<div class="ob"><h1>Let us get <em>acquainted</em></h1><p class="sub">What should we call you? Real names get more attention.</p><input class="inp" id="nm" value="'+S.name.replace(/[<>&"]/g,'')+'" placeholder="Your name" aria-label="Your name" maxlength="20">'+artName()+'</div><div class="foot"><button class="pill white" data-a="ob3">Next</button></div>'}
+function ob3(){return sb()+bk('ob2')+'<div class="ob"><h1>When is your birthday?</h1><p class="sub">Enter your real date of birth. It helps us show you the right people.</p><div class="trio"><label><input id="bd" inputmode="numeric" maxlength="2" value="'+S.dob.d+'" aria-label="Day">Day</label><label><input id="bm" inputmode="numeric" maxlength="2" value="'+S.dob.m+'" aria-label="Month">Month</label><label><input class="y" id="by" inputmode="numeric" maxlength="4" value="'+S.dob.y+'" aria-label="Year">Year</label></div>'+artDob()+'</div><div class="foot"><button class="pill white" data-a="ob4">Next</button></div>'}
+function ob4(){return sb()+bk('ob3')+'<div class="ob"><h1>Search settings</h1><div class="lbl">Your gender</div><div class="seg" id="sg"><button data-a="gen" data-v="f" aria-pressed="'+(S.gender==='f')+'">Woman</button><button data-a="gen" data-v="m" aria-pressed="'+(S.gender==='m')+'">Man</button></div><div class="lbl">Who should we show you?</div><div class="seg w"><button data-a="want" data-v="f" aria-pressed="'+(S.want==='f')+'">Women</button><button data-a="want" data-v="m" aria-pressed="'+(S.want==='m')+'">Men</button><button data-a="want" data-v="all" aria-pressed="'+(S.want==='all')+'">Everyone</button></div>'+artSearch()+'</div><div class="foot"><button class="pill white" data-a="ob5">Next</button></div>'}
+function ob5(){return sb()+bk('ob4')+'<div class="ob" style="justify-content:flex-start"><div style="margin-top:10px">'+artLoc()+'</div><h1 style="margin-top:20px">Location is off</h1><p class="sub">To find people near you, Lune needs to know roughly where you are. Your exact location is never shown.</p></div><div class="foot"><button class="pill white" data-a="enter">Turn on location</button><button class="pill dark" data-a="enter">Not now</button></div>'}
+function filtersSheet(){return '<div class="shade" data-a="close"></div><div class="sheet" role="dialog" aria-label="Filters"><h2>Filters</h2><div class="lbl" style="text-align:left">Show me</div><div class="seg w" style="margin:0 0 16px"><button data-a="want" data-v="f" aria-pressed="'+(S.want==='f')+'">Women</button><button data-a="want" data-v="m" aria-pressed="'+(S.want==='m')+'">Men</button><button data-a="want" data-v="all" aria-pressed="'+(S.want==='all')+'">Everyone</button></div><button class="pill white" data-a="close">Apply</button></div>'}
+function matchView(){var p=by[S.match];return '<div class="match" role="dialog" aria-label="New match"><div class="art" style="top:0;bottom:auto"><svg viewBox="0 0 390 300" aria-hidden="true">'+flower(300,70,110,6,'#2f63ff','#ff7b64')+'<circle cx="60" cy="60" r="40" fill="#ffc72c"/><circle cx="200" cy="170" r="18" fill="#b9a4ff"/></svg></div><div class="pair">'+av(ME)+av(p)+'</div><h1>It is a <em>match</em>!</h1><p>You and '+p.n+' liked each other.</p><button class="pill coral" data-a="msg">Say hello</button><button class="pill dark" data-a="keep">Keep swiping</button></div>'}
+function render(){var h,sc=S.screen;
+ if(sc==='welcome')h=welcome()+(S.sheet==='in'?signin():'');
+ else if(sc==='ob1')h=ob1();else if(sc==='ob2')h=ob2();else if(sc==='ob3')h=ob3();else if(sc==='ob4')h=ob4();else if(sc==='ob5')h=ob5();
+ else if(S.open)h=chatView();
+ else h=sb()+(S.tab==='discover'?discover():S.tab==='chats'?chatsTab():meTab())+tabs()+(S.sheet==='filters'?filtersSheet():'');
+ if(S.sheet==='compat')h+=compatSheet();if(S.sheet==='insight')h+=insightSheet();if(S.match)h+=matchView();if(S.toast)h+='<div class="toast" role="status">'+S.toast+'</div>';
+ app.innerHTML=h;if(S.open){var m=document.getElementById('msgs');if(m)m.scrollTop=m.scrollHeight}bindDrag()}
+function toast(t){S.toast=t;render();clearTimeout(tt);tt=setTimeout(function(){S.toast='';var e=app.querySelector('.toast');if(e)e.remove()},2000)}
+function now(){var d=new Date();return d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
+
+function decide(kind){var d=deck();if(!d.length)return;var p=d[0],el=document.querySelector('.card:not(.back)'),dir=kind==='nope'?-1:1;
+ if(el){el.style.transition='transform .35s ease,opacity .35s';el.style.transform='translate('+(dir*520)+'px,-40px) rotate('+(dir*22)+'deg)';el.style.opacity='0'}
+ setTimeout(function(){S.seen.push(p.id);S.hist.push(p.id);
+  if(kind==='like'&&p.like){S.match=p.id;S.matches[p.id]=S.matches[p.id]||[];S.newm=S.newm.filter(function(x){return x!==p.id}).concat([p.id]);S.hist=[]}
+  render()},el?300:0)}
+function bindDrag(){var el=document.querySelector('.card:not(.back)');if(!el)return;var sx=0,dx=0,on=false,L=el.querySelector('.stamp.l'),N=el.querySelector('.stamp.n');
+ el.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;on=true;sx=e.clientX;el.setPointerCapture(e.pointerId);el.style.transition='none'});
+ el.addEventListener('pointermove',function(e){if(!on)return;dx=e.clientX-sx;el.style.transform='translateX('+dx+'px) rotate('+dx*.06+'deg)';L.style.opacity=Math.max(0,Math.min(1,dx/90));N.style.opacity=Math.max(0,Math.min(1,-dx/90))});
+ function up(){if(!on)return;on=false;if(dx>110)decide('like');else if(dx<-110)decide('nope');else{el.style.transition='transform .25s';el.style.transform='';L.style.opacity=0;N.style.opacity=0}dx=0}
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+
+app.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,d=b.dataset;
+ if(a==='sheet-in'){S.sheet='in';render()}
+ else if(a==='close'){S.sheet=null;render()}
+ else if(a==='enter'){S.screen='main';S.sheet=null;S.tab='discover';render()}
+ else if(a==='welcome'||/^ob\d$/.test(a)){
+   if(a==='ob3'){var n=document.getElementById('nm');if(n)S.name=n.value.trim()||'Alex'}
+   if(a==='ob4'){var dd=document.getElementById('bd'),mm=document.getElementById('bm'),yy=document.getElementById('by');
+     var y=parseInt(yy.value,10),dn=parseInt(dd.value,10),mn=parseInt(mm.value,10);
+     if(!(y>=1940&&y<=2008)||!(dn>=1&&dn<=31)||!(mn>=1&&mn<=12)){toast('Please enter a valid date. You must be 18 or older.');return}
+     S.dob={d:dd.value,m:mm.value,y:yy.value}}
+   S.sheet=null;S.screen=a;render()}
+ else if(a==='gen'){S.gender=d.v;render()}
+ else if(a==='want'){S.want=d.v;render()}
+ else if(a==='tab'){S.tab=d.t;S.open=null;render()}
+ else if(a==='filters'){S.sheet='filters';render()}
+ else if(a==='like'){decide('like')}else if(a==='nope'){decide('nope')}
+ else if(a==='undo'){var id=S.hist.pop();if(!id){toast('Nothing to undo');return}S.seen=S.seen.filter(function(x){return x!==id});render()}
+ else if(a==='compat'){if(deck()[0]){S.sheet='compat';render()}}
+ else if(a==='insight'){S.sheet='insight';S.analyzing=true;render();setTimeout(function(){S.analyzing=false;if(S.sheet==='insight')render()},1100)}
+ else if(a==='use'){var t=analyse(S.open).sug[+d.i];S.sheet=null;render();var mi=document.getElementById('mi');mi.value=t;mi.focus()}
+ else if(a==='reset'){S.seen=[];S.hist=[];render()}
+ else if(a==='ft'){S.ftab=d.t;render()}
+ else if(a==='open'){S.open=d.id;S.tab='chats';delete S.unread[S.open];S.matches[S.open]=S.matches[S.open]||[];S.newm=S.newm.filter(function(x){return x!==S.open});render()}
+ else if(a==='back'){S.open=null;typing=null;render()}
+ else if(a==='msg'){S.open=S.match;S.match=null;S.tab='chats';render()}
+ else if(a==='keep'){S.match=null;render()}
+ else if(a==='set'){S.set[d.k]=!S.set[d.k];render()}
+ else if(a==='toast'){toast(d.m)}});
+app.addEventListener('input',function(e){if(e.target.id==='q'){S.q=e.target.value;document.getElementById('cl').innerHTML=chatList(Object.keys(S.matches).filter(function(i){return S.matches[i].length&&by[i].n.toLowerCase().indexOf(S.q.toLowerCase())>-1&&(S.ftab==='all'||S.unread[i])}))}});
+app.addEventListener('submit',function(e){if(e.target.id!=='sf')return;e.preventDefault();var i=document.getElementById('mi'),v=i.value.trim();if(!v)return;
+ var id=S.open;S.matches[id].push({me:1,t:v.replace(/[<>&]/g,''),w:now()});typing=id;render();document.getElementById('mi').focus();
+ var n=(S.matches[id].filter(function(x){return x.me}).length-1)%3;
+ setTimeout(function(){S.matches[id].push({me:0,t:by[id].rep[n],w:now()});typing=null;if(S.open===id){render();var m=document.getElementById('mi');if(m)m.focus()}else S.unread[id]=(S.unread[id]||0)+1},1500)});
+render();
+})();
+</script>
+</body>
+</html>
