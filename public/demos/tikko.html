@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tikko: bus, train and movie tickets prototype by Project Labs X</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--lime:#86ff1a;--bg:#0c0c0c;--card:#1a1a1a;--card2:#242424;--muted:#8d8d8d;--coral:#ff7a70;--purple:#6c63ff;--yellow:#d3ec1a;--red:#ff5d5d;--glass:rgba(255,255,255,.08);--glassb:rgba(255,255,255,.16)}
+body{font-family:Outfit,system-ui,sans-serif;font-weight:500;background:#a5f45c;color:#fff;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+svg{display:block}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px;color:#0c0c0c}
+.logo{font-size:26px;font-weight:700}.logo small{font-size:12px;font-weight:500;margin-left:10px;opacity:.7}
+.play{background:#0c0c0c;color:var(--lime);border-radius:99px;padding:10px 20px;font-weight:600}
+main{display:flex;justify-content:center;padding:0 14px 18px}
+.phone{width:min(390px,100%);height:calc(100vh - 96px);min-height:660px;max-height:844px;background:radial-gradient(420px 320px at 95% 6%,rgba(134,255,26,.16),transparent 62%),radial-gradient(380px 320px at -10% 62%,rgba(108,99,255,.2),transparent 62%),radial-gradient(300px 260px at 90% 96%,rgba(255,122,112,.14),transparent 62%),var(--bg);border:10px solid #1d1d1f;border-radius:52px;box-shadow:0 30px 70px rgba(0,0,0,.35),0 0 0 2px #777;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.phone.blue{background:linear-gradient(#1747d3,#3a6fe0)}
+.status{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 4px;font-size:14px;font-weight:600}
+.status span{width:104px;height:30px;border-radius:20px;background:#000}.status .sb{display:flex;gap:5px;align-items:center}
+.screen{flex:1;overflow-y:auto;padding:8px 18px 110px;scrollbar-width:none}
+.screen.np{padding-bottom:24px}
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.top{padding:6px 0 10px}.brand{font-weight:700;font-size:17px;display:flex;align-items:center}
+.brand i{display:inline-block;width:9px;height:9px;border-radius:9px;background:var(--lime);margin-right:7px}
+.ava{width:34px;height:34px;border-radius:99px;background:linear-gradient(135deg,var(--coral),var(--purple));display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.bellb{position:relative;width:38px;height:38px;border-radius:99px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--glassb)}
+.bellb b{position:absolute;right:5px;top:4px;min-width:16px;height:16px;border-radius:99px;background:var(--lime);color:#000;font-size:10px;display:grid;place-items:center;padding:0 4px}
+h1{font-size:30px;line-height:1.1;font-weight:600;margin-top:8px}
+h2{font-size:18px;font-weight:600}
+.muted{color:var(--muted);font-size:13px}.lime{color:var(--lime)}.red{color:var(--red)}
+.modes{display:flex;gap:6px;margin:6px 0 4px}
+.modes button{display:flex;align-items:center;gap:7px;background:var(--card);border-radius:99px;padding:9px 16px;font-size:14px}
+.modes button.on{background:var(--lime);color:#000;font-weight:600}
+.panel{background:var(--card);border-radius:24px;padding:14px;margin-top:14px}
+.field{background:var(--card2);border-radius:16px;padding:10px 12px;position:relative}
+.field small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.field select,.field input{width:100%;background:none;border:0;outline:none;font-weight:600;color:var(--lime);color-scheme:dark;appearance:none}
+.field input::placeholder{color:#666;font-weight:500}
+.field.bad{box-shadow:0 0 0 1.5px var(--red)}.err{color:var(--red);font-size:12px;margin-top:4px}
+.field select option{color:#000}
+.swap{position:absolute;left:50%;top:50%;translate:-50% -50%;width:34px;height:34px;border-radius:99px;background:var(--bg);border:4px solid var(--card);color:var(--lime);z-index:2;display:grid;place-items:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.step{display:flex;gap:6px}.step button{width:28px;height:28px;border-radius:99px;background:var(--bg);display:grid;place-items:center}
+.seg{display:flex;background:var(--card2);border-radius:14px;padding:3px;margin-bottom:8px}.seg button{flex:1;padding:8px;border-radius:11px;font-size:13.5px}.seg button.on{background:var(--lime);color:#000;font-weight:600}
+.cta{width:100%;background:var(--lime);color:#000;border-radius:16px;padding:15px;font-weight:700;font-size:16px;margin-top:12px;box-shadow:0 10px 30px rgba(134,255,26,.25);display:flex;align-items:center;justify-content:center;gap:8px}
+.cta.ghost{background:var(--glass);color:#fff;border:1px solid var(--glassb);box-shadow:none}.cta.red{background:rgba(255,93,93,.15);color:var(--red);box-shadow:none;border:1px solid rgba(255,93,93,.4)}
+.back{width:38px;height:38px;border-radius:99px;background:var(--glass);border:1px solid var(--glassb);backdrop-filter:blur(12px);display:grid;place-items:center;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--glassb);backdrop-filter:blur(12px);border-radius:99px;padding:6px 12px;font-size:13px;margin-top:10px}
+.pill.hold{margin:0 0 10px;color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px -18px;padding:0 18px;scrollbar-width:none}
+.chips button{flex:none;background:var(--card);border-radius:16px;padding:8px 14px;text-align:center;font-size:13px;display:flex;align-items:center;gap:6px}
+.chips button.on{background:var(--lime);color:#000;font-weight:600}
+.chips.tight{margin:8px -18px}
+.stack{position:relative;margin-top:16px}
+.tk{position:absolute;left:0;right:0;height:216px;border-radius:26px;padding:14px 18px;color:#000;cursor:pointer;transition:top .4s,transform .4s;box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+.tk .codes{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:20px}
+.tk .codes small{display:block;font-size:12px;font-weight:600;opacity:.7}
+.tk .mid{background:#000;color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;display:flex;gap:5px;align-items:center}
+.tk .date{text-align:center;font-size:12px;margin-top:6px;font-weight:600}
+.tk .info{background:rgba(0,0,0,.14);border-radius:12px;padding:8px;text-align:center;font-size:12px;margin-top:10px;font-weight:600}
+.tk .ft{position:absolute;left:18px;right:18px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end}
+.tk .op{font-size:13px;font-weight:600}.tk .am{display:flex;gap:6px;margin-top:3px;opacity:.75}
+.tk .fare{font-weight:700;font-size:20px;text-align:right}.tk .fare small{display:block;font-size:11.5px;font-weight:600;opacity:.75}
+.avail{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700;background:rgba(0,0,0,.78);color:var(--lime)}.avail.wl{color:#ffb4a8}
+.seats{background:radial-gradient(ellipse at 50% 0,#3a3a1d,#151515 60%);border-radius:30px 30px 20px 20px;padding:18px 14px;margin-top:12px;text-align:center}
+.seats .tag{color:var(--muted);font-size:12px;margin:6px 0 10px}
+.srow{display:flex;justify-content:center;align-items:center;gap:6px;margin:6px 0}
+.srow b{width:16px;color:var(--muted);font-size:12px;font-weight:500}
+.seat{width:30px;height:30px;border-radius:8px;border:1.5px solid #e08a2e;background:#2a1d10;font-size:10px;color:#e8b26e}
+.seat.sleeper{width:56px;height:34px}
+.seat.taken{background:#e9e9e9;border-color:#e9e9e9;color:#e9e9e9;cursor:default}
+.seat.ladies{border-color:#ff7ac8;background:#3a1530;color:#ffa6dd}
+.seat.mine{background:var(--lime);border-color:var(--lime);color:#000;font-weight:700}
+.seat.z0{border-color:#ffd166;background:#3a2c0b;color:#ffd166}.seat.z1{border-color:#e08a2e}.seat.z2{border-color:#8d8d8d;background:#222;color:#bbb}
+.zone{font-size:11px;color:var(--muted);text-align:left;margin:10px 0 0 22px}
+.gap{width:18px}
+.screenbar{height:8px;border-radius:99px;background:linear-gradient(90deg,transparent,#fff,transparent);margin:0 12%;box-shadow:0 8px 24px rgba(255,255,255,.4)}
+.legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.sum{background:linear-gradient(#17301b,#0f1d12);border-radius:22px;padding:14px;margin-top:12px}
+.sum .field{background:rgba(255,255,255,.08);margin-top:8px}
+.posters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.poster{border-radius:20px;overflow:hidden;background:var(--card);text-align:left}
+.art{height:150px;position:relative}
+.poster .t{padding:9px 11px 11px;font-weight:600}.poster .t small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.rate{position:absolute;right:8px;top:8px;background:#000a;border-radius:99px;padding:2px 9px;font-size:12px;display:flex;gap:4px;align-items:center}
+.theatre{background:var(--card);border-radius:20px;padding:14px;margin-top:10px}
+.times{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.times button{border:1.5px solid #3a3a3a;border-radius:12px;padding:6px 12px;color:var(--lime);font-size:14px;text-align:center;line-height:1.15}
+.times button small{display:block;font-size:10px;color:var(--muted)}
+.times button.fast{border-color:#e0a02e;color:#ffd166}.times button.sold{border-color:#333;color:#666;cursor:default}
+.tabbar{position:absolute;left:16px;right:16px;bottom:14px;height:70px;border-radius:35px;display:flex;align-items:center;justify-content:space-around;padding:0 8px;z-index:8;
+  background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05));backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.24);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.06)}
+.tabbar button{position:relative;flex:1;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:rgba(255,255,255,.62);transition:.25s}
+.tabbar button.on{color:var(--lime);background:linear-gradient(180deg,rgba(134,255,26,.22),rgba(134,255,26,.08));box-shadow:inset 0 0 0 1px rgba(134,255,26,.35),0 0 22px rgba(134,255,26,.22)}
+.tabbar button .n{position:absolute;right:calc(50% - 22px);top:6px;background:var(--lime);color:#000;border-radius:99px;font-size:9.5px;padding:1px 5px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:50px 10px}.empty .big{width:76px;height:76px;border-radius:50%;background:var(--glass);border:1px solid var(--glassb);display:grid;place-items:center;margin:0 auto 12px;color:var(--lime)}
+.mini{background:var(--card);border-radius:20px;padding:14px;margin-top:10px;display:block;width:100%;text-align:left}
+.status-chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
+.s-up{background:rgba(134,255,26,.16);color:var(--lime)}.s-done{background:rgba(255,255,255,.12);color:#ccc}.s-can{background:rgba(255,93,93,.16);color:var(--red)}.s-wl{background:rgba(255,178,100,.18);color:#ffb264}
+.promo{flex:none;width:250px;border-radius:22px;padding:14px;text-align:left;color:#000;position:relative;overflow:hidden}
+.promo b{font-size:18px;display:block;line-height:1.15}.promo small{display:block;margin-top:4px;opacity:.75}
+.promo code,.cpn code{display:inline-block;margin-top:10px;background:rgba(0,0,0,.82);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;letter-spacing:.05em}
+.cpn{display:flex;gap:12px;background:var(--card);border-radius:20px;padding:14px;margin-top:10px;align-items:center}
+.cpn .ic-b{width:44px;height:44px;border-radius:14px;background:rgba(134,255,26,.14);color:var(--lime);display:grid;place-items:center;flex:none}
+.walletc{background:linear-gradient(135deg,#1c3a14,#0e1f0b);border:1px solid rgba(134,255,26,.3);border-radius:24px;padding:16px;margin-top:12px}
+.walletc b.big{font-size:32px;display:block;margin:4px 0 12px}
+.btn-s{background:var(--lime);color:#000;border-radius:12px;padding:8px 14px;font-weight:700;font-size:13.5px;display:inline-flex;gap:6px;align-items:center}
+.btn-s.g{background:var(--glass);color:#fff;border:1px solid var(--glassb)}
+.list a,.lrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;background:var(--card);border-radius:18px;margin-top:8px}
+.lrow .i{width:36px;height:36px;border-radius:12px;background:var(--glass);display:grid;place-items:center;color:var(--lime);flex:none}
+.pmrow{display:flex;gap:10px;width:100%;text-align:left;align-items:center;background:var(--card2);border-radius:16px;padding:12px;margin-top:8px;border:1.5px solid transparent}
+.pmrow.on{border-color:var(--lime)}
+.pmrow .rd{width:18px;height:18px;border-radius:50%;border:2px solid #666;margin-left:auto;display:grid;place-items:center}.pmrow.on .rd{border-color:var(--lime)}.pmrow.on .rd:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.sw{width:44px;height:26px;border-radius:99px;background:#444;position:relative;flex:none;transition:.2s}.sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--lime)}.sw.on:after{left:21px;background:#000}
+.tl{position:relative;margin:14px 0 6px 12px}.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:#333}
+.tl .fill{position:absolute;left:5px;top:6px;width:2px;background:var(--lime);transition:height 1s linear}
+.stop{position:relative;padding:0 0 22px 28px}.stop:last-child{padding-bottom:0}
+.stop i{position:absolute;left:0;top:3px;width:12px;height:12px;border-radius:50%;background:#333;border:2px solid var(--bg)}.stop.done i{background:var(--lime)}
+.stop.now i{background:var(--lime);box-shadow:0 0 0 6px rgba(134,255,26,.25)}
+.snack{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:12px;margin-top:8px}
+.snack .ic-b{width:46px;height:46px;border-radius:14px;background:rgba(255,209,102,.15);color:#ffd166;display:grid;place-items:center}
+.faq{background:var(--card);border-radius:18px;padding:14px;margin-top:8px;width:100%;text-align:left}.faq p{color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:8px}
+.notif{display:flex;gap:12px;background:var(--card);border-radius:18px;padding:12px;margin-top:8px}.notif.new{box-shadow:inset 3px 0 0 var(--lime)}
+.pbox{background:var(--card);border-radius:20px;padding:14px;margin-top:10px}
+.gchips{display:flex;gap:6px;margin-top:8px}.gchips button{flex:1;padding:8px;border-radius:12px;background:var(--card2);font-size:13px}.gchips button.on{background:var(--lime);color:#000;font-weight:600}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:20;backdrop-filter:blur(3px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;border-radius:30px 30px 0 0;padding:20px 18px 26px;background:linear-gradient(180deg,rgba(60,60,60,.72),rgba(20,20,20,.9));backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);border:1px solid var(--glassb);border-bottom:0;box-shadow:0 -16px 50px rgba(0,0,0,.5);animation:up .25s;max-height:88%;overflow-y:auto;scrollbar-width:none}
+@keyframes up{from{translate:0 60%}}
+.proc{position:absolute;inset:0;z-index:30;display:grid;place-items:center;text-align:center;background:rgba(8,8,8,.82);backdrop-filter:blur(14px)}
+.spin{width:56px;height:56px;border-radius:50%;border:5px solid #333;border-top-color:var(--lime);animation:rot .8s linear infinite;margin:0 auto 16px}@keyframes rot{to{transform:rotate(360deg)}}
+.okc{width:80px;height:80px;border-radius:50%;background:var(--lime);color:#000;display:grid;place-items:center;margin:0 auto 14px;animation:pop .4s}
+@keyframes pop{from{scale:.3;opacity:0}}
+/* ticket */
+.ticket{background:#fff;color:#000;border-radius:30px;margin-top:14px;position:relative;padding:12px 16px 22px;box-shadow:0 20px 40px rgba(0,0,30,.3)}
+.ticket.off{filter:grayscale(1);opacity:.85}
+.ticket .hero{height:130px;border-radius:22px;position:relative;overflow:hidden;display:grid;place-items:center;color:#fff}
+.ticket h2{text-align:center;font-size:20px;margin:12px 0 10px}
+.perf{border-top:2px dashed #5b83e6;margin:6px -16px;position:relative}
+.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:99px;background:#2a5bde}
+.perf::before{left:-11px}.perf::after{right:-11px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;padding:12px 0}
+.kv small{display:block;color:#999;font-size:12px}.kv b{font-size:15px}.kv div:nth-child(even){text-align:right}
+.bars{display:flex;height:70px;align-items:stretch;gap:2px;margin:12px 0 4px}
+.bars i{background:#000;display:block}
+.code{font-size:12px;color:#aaa;text-align:center}
+.tbanner{border-radius:16px;padding:10px 12px;margin-top:12px;background:rgba(255,255,255,.18);display:flex;gap:10px;align-items:center;font-size:14px;text-align:left;width:100%;border:1px solid rgba(255,255,255,.25)}
+.tact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.tact button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px);border-radius:16px;padding:10px 4px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.slide{position:absolute;left:14px;right:14px;bottom:14px;height:62px;border-radius:99px;background:rgba(255,255,255,.22);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;padding:0 22px 0 70px;touch-action:none;overflow:hidden;z-index:6}
+.slide span{opacity:.9;font-size:14px;margin-left:auto;letter-spacing:.04em}
+.knob{position:absolute;left:4px;top:4px;width:54px;height:54px;border-radius:99px;background:var(--yellow);display:grid;place-items:center;color:#000;touch-action:none;cursor:grab}
+.qr{position:absolute;inset:0;background:rgba(0,0,40,.7);backdrop-filter:blur(8px);display:grid;place-items:center;z-index:25;animation:pop .25s}
+.qr>div{background:#fff;color:#000;border-radius:26px;padding:20px;text-align:center;width:250px}
+.qr svg{width:200px;height:200px;display:block;margin:0 auto 10px}
+.timer{font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;background:#000;color:#fff;border-radius:99px;padding:11px 22px;font-size:14px;z-index:99;pointer-events:none}
+</style>
+</head>
+<body>
+<header><div class="logo">tikko<small>Bus, train and movie tickets · prototype with sample data</small></div><button class="play" id="play">▶ Play demo</button></header>
+<main id="app"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* Icons: Lucide (ISC licence, lucide.dev), inlined */
+const IC = {"arrow-left-right": "<path d=\"M8 3 4 7l4 4\" /> <path d=\"M4 7h16\" /> <path d=\"m16 21 4-4-4-4\" /> <path d=\"M20 17H4\" />", "badge-percent": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76\" /> <path d=\"m15 9-6 6\" /> <path d=\"M9 9h.01\" /> <path d=\"M15 15h.01\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />", "battery-full": "<path d=\"M10 10v4\" /> <path d=\"M14 10v4\" /> <path d=\"M22 14v-4\" /> <path d=\"M6 10v4\" /> <rect x=\"2\" y=\"6\" width=\"16\" height=\"12\" rx=\"2\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "bell-ring": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M22 8c0-2.3-.8-4.3-2-6\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" /> <path d=\"M4 2C2.8 3.7 2 5.7 2 8\" />", "bus": "<path d=\"M8 6v6\" /> <path d=\"M15 6v6\" /> <path d=\"M2 12h19.6\" /> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" /> <path d=\"M9 18h5\" /> <circle cx=\"16\" cy=\"18\" r=\"2\" />", "calendar-plus": "<path d=\"M16 18h6\" /> <path d=\"M16 2v3\" /> <path d=\"M19 15v6\" /> <path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\" /> <path d=\"M3 9h18\" /> <path d=\"M8 2v3\" />", "can": "<path d=\"M21 10.5a9 2.5 0 0 1-18 0v8a9 2.5 0 0 0 18 0z\" /> <path d=\"M21 10.5A9 2.5 25.32 0 0 4.59 3.47 9 2.5 25.32 0 0 21 10.5\" /> <path d=\"M3 10.5a9 2.5 0 0 1 6.527-2.405\" /> <path d=\"M9 16.858a31 31 0 0 0 6 0\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "circle-x": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m15 9-6 6\" /> <path d=\"m9 9 6 6\" />", "clapperboard": "<path d=\"m12.296 3.464 3.02 3.956\" /> <path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z\" /> <path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" /> <path d=\"m6.18 5.276 3.1 3.899\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "code": "<path d=\"m16 18 6-6-6-6\" /> <path d=\"m8 6-6 6 6 6\" />", "coffee": "<path d=\"M10 2v2\" /> <path d=\"M14 2v2\" /> <path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /> <path d=\"M6 2v2\" />", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />", "credit-card": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" /> <line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" /> <path d=\"M6 14h2\" />", "cup-soda": "<path d=\"m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8\" /> <path d=\"M5 8h14\" /> <path d=\"M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0\" /> <path d=\"m12 8 1-6h2\" />", "download": "<path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" />", "gift": "<path d=\"M12 7v14\" /> <path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" /> <rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" />", "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "languages": "<path d=\"m5 8 6 6\" /> <path d=\"m4 14 6-6 2-3\" /> <path d=\"M2 5h12\" /> <path d=\"M7 2h1\" /> <path d=\"m22 22-5-10-5 10\" /> <path d=\"M14 18h6\" />", "life-buoy": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m4.93 4.93 4.24 4.24\" /> <path d=\"m14.83 9.17 4.24-4.24\" /> <path d=\"m14.83 14.83 4.24 4.24\" /> <path d=\"m9.17 14.83-4.24 4.24\" /> <circle cx=\"12\" cy=\"12\" r=\"4\" />", "list": "<path d=\"M3 5h.01\" /> <path d=\"M3 12h.01\" /> <path d=\"M3 19h.01\" /> <path d=\"M8 5h13\" /> <path d=\"M8 12h13\" /> <path d=\"M8 19h13\" />", "log-out": "<path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />", "minus": "<path d=\"M5 12h14\" />", "navigation": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" />", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\" />", "pill": "<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7\" /> <path d=\"m8.5 8.5 7 7\" />", "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />", "plug-zap": "<path d=\"M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z\" /> <path d=\"m2 22 3-3\" /> <path d=\"M7.5 13.5 10 11\" /> <path d=\"M10.5 16.5 13 14\" /> <path d=\"m18 3-4 4h6l-4 4\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "popcorn": "<path d=\"M18 8a2 2 0 0 0 0-4 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0 0 4\" /> <path d=\"M10 22 9 8\" /> <path d=\"m14 22 1-14\" /> <path d=\"M20 8c.5 0 .9.4.8 1l-2.6 12c-.1.5-.7 1-1.2 1H7c-.6 0-1.1-.4-1.2-1L3.2 9c-.1-.6.3-1 .8-1Z\" />", "qr-code": "<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\" /> <rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" /> <path d=\"M21 16h-3a2 2 0 0 0-2 2v3\" /> <path d=\"M21 21v.01\" /> <path d=\"M12 7v3a2 2 0 0 1-2 2H7\" /> <path d=\"M3 12h.01\" /> <path d=\"M12 3h.01\" /> <path d=\"M12 16v.01\" /> <path d=\"M16 12h1\" /> <path d=\"M21 12v.01\" /> <path d=\"M12 21v-1\" />", "receipt": "<path d=\"M12 17V7\" /> <path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\" /> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />", "repeat": "<path d=\"m17 2 4 4-4 4\" /> <path d=\"M3 11v-1a4 4 0 0 1 4-4h14\" /> <path d=\"m7 22-4-4 4-4\" /> <path d=\"M21 13v1a4 4 0 0 1-4 4H3\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" />", "route": "<path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <circle cx=\"6\" cy=\"5\" r=\"3\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "share": "<path d=\"M12 2v13\" /> <path d=\"m16 6-4-4-4 4\" /> <path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" />", "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />", "sheet": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <line x1=\"3\" x2=\"21\" y1=\"9\" y2=\"9\" /> <line x1=\"3\" x2=\"21\" y1=\"15\" y2=\"15\" /> <line x1=\"9\" x2=\"9\" y1=\"9\" y2=\"21\" /> <line x1=\"15\" x2=\"15\" y1=\"9\" y2=\"21\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "signal": "<path d=\"M2 20h.01\" /> <path d=\"M7 20v-4\" /> <path d=\"M12 20v-8\" /> <path d=\"M17 20V8\" /> <path d=\"M22 4v16\" />", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "snowflake": "<path d=\"m10 20-1.25-2.5L6 18\" /> <path d=\"M10 4 8.75 6.5 6 6\" /> <path d=\"m14 20 1.25-2.5L18 18\" /> <path d=\"m14 4 1.25 2.5L18 6\" /> <path d=\"m17 21-3-6h-4\" /> <path d=\"m17 3-3 6 1.5 3\" /> <path d=\"M2 12h6.5L10 9\" /> <path d=\"m20 10-1.5 2 1.5 2\" /> <path d=\"M22 12h-6.5L14 15\" /> <path d=\"m4 10 1.5 2L4 14\" /> <path d=\"m7 21 3-6-1.5-3\" /> <path d=\"m7 3 3 6h4\" />", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /> <circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "ticket": "<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\" /> <path d=\"M13 5v2\" /> <path d=\"M13 17v2\" /> <path d=\"M13 11v2\" />", "ticket-percent": "<path d=\"M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\" /> <path d=\"M9 9h.01\" /> <path d=\"m15 9-6 6\" /> <path d=\"M15 15h.01\" />", "tickets": "<path d=\"m3.173 8.18 11-5a2 2 0 0 1 2.647.993L18.56 8\" /> <path d=\"M6 10V8\" /> <path d=\"M6 14v1\" /> <path d=\"M6 19v2\" /> <rect x=\"2\" y=\"8\" width=\"20\" height=\"13\" rx=\"2\" />", "timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />", "train": "<rect width=\"16\" height=\"16\" x=\"4\" y=\"3\" rx=\"2\" /> <path d=\"M4 11h16\" /> <path d=\"M12 3v8\" /> <path d=\"m8 19-2 3\" /> <path d=\"m18 22-2-3\" /> <path d=\"M8 15h.01\" /> <path d=\"M16 15h.01\" />", "train-front": "<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /> <path d=\"m9 15-1-1\" /> <path d=\"m15 15 1-1\" /> <path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /> <path d=\"m8 19-2 3\" /> <path d=\"m16 19 2 3\" />", "trash-2": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "wifi": "<path d=\"M12 20h.01\" /> <path d=\"M2 8.82a15 15 0 0 1 20 0\" /> <path d=\"M5 12.859a10 10 0 0 1 14 0\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />"};
+const ic = (n, s = 20, st = "") => `<svg class="ic" viewBox="0 0 24 24" style="width:${s}px;height:${s}px;${st}" aria-hidden="true">${IC[n] || ""}</svg>`;
+
+const CITIES = { CLT: ["Kozhikode", 11.25, 75.78], KOC: ["Kochi", 9.93, 76.27], BLR: ["Bengaluru", 12.97, 77.59], TCR: ["Thrissur", 10.53, 76.21], KNR: ["Kannur", 11.87, 75.37], MNG: ["Mangaluru", 12.91, 74.86], TVM: ["Thiruvananthapuram", 8.52, 76.94], MYS: ["Mysuru", 12.3, 76.64], CBE: ["Coimbatore", 11.02, 76.96] };
+const MODES = {
+  bus: { icon: "bus", label: "Bus", classes: ["Seater", "Sleeper", "AC Sleeper"], mult: [1, 1.3, 1.7], per: 2.1, kmh: 45, ops: ["Coastal Lines", "Blue Hills Travels", "Night Owl"], unit: "Stand" },
+  train: { icon: "train-front", label: "Train", classes: ["Sleeper", "3AC", "2AC"], mult: [1, 2.2, 3.1], per: 0.8, kmh: 58, ops: ["Coast Line Express 16331", "Western Link 12617", "Hill Intercity 22637"], unit: "Platform" },
+  movie: { icon: "clapperboard", label: "Movies" },
+};
+const MOVIES = [
+  { id: 0, title: "Monsoon Heist", genre: "Thriller · 2h 05m", mins: 125, rate: "8.4", art: ["#1b2b6b", "#ff4f6d", "#ffb347"], langs: ["Malayalam", "Hindi", "English"], cast: "Dev Menon, Riya Paul, Sunil K", about: "A crew of five plans one perfect robbery during the heaviest rain Kerala has seen in decades. Nothing goes to plan." },
+  { id: 1, title: "Kozhikode Nights", genre: "Drama · 2h 20m", mins: 140, rate: "8.9", art: ["#3d1459", "#ff7a70", "#ffd166"], langs: ["Malayalam", "English"], cast: "Anjana Nair, Farhan Ali", about: "One night, three strangers and a city that never quite sleeps. A warm, funny drama about second chances." },
+  { id: 2, title: "The Last Reel", genre: "Comedy · 1h 55m", mins: 115, rate: "7.8", art: ["#0e5a4b", "#86ff1a", "#fff3a3"], langs: ["Malayalam", "Hindi"], cast: "Basil Jose, Mira Thomas", about: "The projectionist of a dying single-screen cinema has one weekend to save it. Cue chaos." },
+  { id: 3, title: "Midnight Bus", genre: "Mystery · 2h 10m", mins: 130, rate: "8.1", art: ["#151515", "#6c63ff", "#ff7a70"], langs: ["English", "Hindi"], cast: "Kabir Rao, Neha Sen", about: "Eleven passengers board the last bus out of Bengaluru. By sunrise, one of them is missing." },
+];
+const THEATRES = ["Starline Cinemas · Mavoor Road", "Gold Screen · Palayam", "Metro Cube · Beach Road"];
+const FMTS = ["2D", "3D", "IMAX"], SUR = { "2D": 0, "3D": 40, IMAX: 60 };
+const COLORS = ["var(--coral)", "var(--purple)", "var(--yellow)"];
+const SNACKS = [["Popcorn (large)", 250, "popcorn"], ["Cola (500 ml)", 120, "cup-soda"], ["Combo: popcorn + 2 colas", 410, "popcorn"], ["Hot coffee", 90, "coffee"]];
+const COUPONS = [
+  { code: "TIKKO10", d: "10% off, up to ₹100", min: 300, kind: "pct", val: 10, max: 100, modes: ["bus", "train", "movie"] },
+  { code: "FIRST50", d: "Flat ₹50 off your first booking", min: 200, kind: "flat", val: 50, first: true, modes: ["bus", "train", "movie"] },
+  { code: "MOVIE40", d: "₹40 off movie tickets", min: 400, kind: "flat", val: 40, modes: ["movie"] },
+  { code: "CASH25", d: "₹25 cashback in Tikko Cash", min: 500, kind: "cash", val: 25, modes: ["bus", "train", "movie"] },
+];
+const FAQS = [["How do I cancel a ticket?", "Open the ticket and tap Cancel. You see the refund before you confirm. Refunds to Tikko Cash are instant."], ["What is a waitlist ticket?", "If a train class is full you can join the waitlist. It confirms automatically if someone cancels. Otherwise it is refunded in full."], ["Why are some seats pink?", "Pink seats are reserved for women travellers on buses."], ["How long are my seats held?", "Five minutes from the moment you pick them. After that they are released for others."], ["Is my payment safe?", "This is a prototype. No real payment is taken and no card details are stored."]];
+
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const rs = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+const seed = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; };
+const hm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const dur = (m) => `${Math.floor(m / 60)}h ${m % 60}m`;
+const dayText = (iso) => new Date(iso + "T00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); const z = d.getTimezoneOffset() * 6e4; return new Date(d - z).toISOString().slice(0, 10); };
+const km = (a, b) => { const [, la1, lo1] = CITIES[a], [, la2, lo2] = CITIES[b], r = Math.PI / 180; const x = Math.sin(((la2 - la1) * r) / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(((lo2 - lo1) * r) / 2) ** 2; return Math.max(30, Math.round(12742 * Math.asin(Math.sqrt(x)) * 1.3)); };
+const depAt = (date, mins) => new Date(date + "T00:00").getTime() + mins * 6e4;
+let toastTimer;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), 2400); }
+const clock = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+/* ---- saved state (off inside the portfolio preview iframe and during the demo) ---- */
+const KEY = "tikko-v2", persist = window.self === window.top;
+const past = (id, code, from, to, op, kind, days, seats, total) => ({ code, kind, title: `${CITIES[from][0]} → ${CITIES[to][0]}`, op, date: addDays(days), time: "07:30", dep: 450, seats, total, status: "completed", seed: true, pax: [{ name: "Anjali Nair", age: 28, gender: "F" }], board: `${CITIES[from][0]} Bus Stand`, from, to, pnr: null, refund: 0 });
+const fresh = (load) => {
+  const base = {
+    tab: "home", scr: "home", hist: [], front: 2, seats: [], trip: null, tickets: [past(0, "TK20481733", "KOC", "CLT", "Coastal Lines", "bus", -12, ["4A"], 480)], ticket: null, qr: false, hold: 0, pay: "UPI", upi: "anjali@okbank", card: { n: "", e: "", c: "" },
+    name: "Anjali Nair", wallet: 500, useWallet: true, coupon: null, cin: "", saved: [{ name: "Anjali Nair", age: 28, gender: "F" }, { name: "Arjun Nair", age: 31, gender: "M" }], contact: { phone: "9847012345", email: "anjali@example.com" },
+    pax: [], board: 0, snacks: {}, err: {}, sort: "early", ac: false, tickTab: "up", notifs: [{ t: "Welcome to Tikko", d: "Your first booking gets ₹50 off. Use FIRST50.", new: true }, { t: "Tikko Cash added", d: "₹500 welcome bonus is in your wallet.", new: true }], recent: [["bus", "CLT", "BLR"], ["train", "CLT", "KOC"]], sheet: null, proc: null, tr: 0, faq: -1, pnr: "", pnrRes: null, deck: "L", rated: {}, savedCoupon: null, retDate: null,
+    q: { mode: "bus", from: "CLT", to: "BLR", date: addDays(1), ret: addDays(3), way: "one", cls: 0, pax: 2, fare: "Regular", movie: 0, lang: "All", fmt: "All" },
+  };
+  if (load && persist) try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) { base.tickets = o.tickets || base.tickets; base.wallet = o.wallet ?? base.wallet; base.saved = o.saved || base.saved; base.notifs = o.notifs || base.notifs; base.name = o.name || base.name; base.recent = o.recent || base.recent; } } catch (e) {}
+  return base;
+};
+let S = fresh(true);
+const save = () => { if (!persist || demo) return; try { localStorage.setItem(KEY, JSON.stringify({ tickets: S.tickets, wallet: S.wallet, saved: S.saved, notifs: S.notifs, name: S.name, recent: S.recent })); } catch (e) {} };
+
+/* ---- trips, seats, prices ---- */
+function trips() {
+  const q = S.q;
+  if (q.mode === "movie") {
+    const m = MOVIES[q.movie];
+    return THEATRES.map((name, i) => {
+      const r = seed("m" + m.id + q.date + i);
+      const shows = [10 * 60 + 30, 13 * 60 + 45, 18 * 60, 21 * 60 + 15].filter(() => r() > 0.12).map((t) => { const fmt = FMTS[Math.floor(r() * 3)], lang = m.langs[Math.floor(r() * m.langs.length)], f = r(); return { t, fmt, lang, fill: f > 0.9 ? "sold" : f > 0.6 ? "fast" : "ok", audi: 1 + Math.floor(r() * 5) }; }).filter((s) => depAt(q.date, s.t) > Date.now());
+      return { id: i, kind: "movie", title: m.title, op: name, mins: m.mins, shows };
+    });
+  }
+  const M = MODES[q.mode], r = seed(q.mode + q.from + q.to + q.date), d = km(q.from, q.to), base = Math.round((d / M.kmh) * 60);
+  let list = [0, 1, 2].map((i) => {
+    const dep = (6 + i * 5 + Math.floor(r() * 3)) * 60 + Math.floor(r() * 4) * 15, length = base + i * 12;
+    const fare = (Math.round((Math.max(120, d * M.per) * M.mult[q.cls]) / 10) * 10 + i * 20) * (q.fare === "Student" ? 0.75 : 1);
+    let avail = 4 + Math.floor(r() * 30), wl = 0;
+    if (q.mode === "train" && r() > 0.72) { avail = 0; wl = 4 + Math.floor(r() * 18); }
+    return { id: i, kind: q.mode, op: M.ops[i], dep, mins: length, price: Math.round(fare), avail, wl, rating: (3.8 + r() * 1.1).toFixed(1), amen: ["wifi", "plug-zap", "snowflake"].filter(() => r() > 0.4), ac: q.mode === "bus" ? (q.cls === 2 || r() > 0.5) : q.cls > 0, where: `${M.unit}: ${["C1", "B2", "A4"][i]} · Gate: ${["A", "B", "C"][i]}` };
+  });
+  if (S.ac) list = list.filter((t) => t.ac);
+  const key = { early: (t) => t.dep, cheap: (t) => t.price, fast: (t) => t.mins }[S.sort];
+  return list.sort((a, b) => key(a) - key(b));
+}
+function layout(t) {
+  if (t.kind === "bus") return S.q.cls > 0 ? { rows: Array.from({ length: 6 }, (_, i) => String(i + 1)), cols: ["A", null, "B", "C"], top: S.deck === "L" ? "Lower deck · Driver" : "Upper deck", bottom: "Back", sleeper: true } : { rows: Array.from({ length: 9 }, (_, i) => String(i + 1)), cols: ["A", "B", null, "C", "D"], top: "Driver", bottom: "Back" };
+  if (t.kind === "train") return { rows: Array.from({ length: 8 }, (_, i) => String(i + 1)), cols: ["A", "B", "C", null, "D", "E"], top: "Coach S1 · front", bottom: "Coach S1 · rear" };
+  return { rows: ["A", "B", "C", "D", "E", "F", "G"], cols: [1, 2, 3, 4, 5, null, 6, 7, 8, 9, 10], top: "Screen", bottom: "" };
+}
+const zoneOf = (r) => ({ A: 0, B: 0, C: 1, D: 1, E: 1 }[r] ?? 2);
+const seatPrice = (kind, id) => kind === "movie" ? ({ 0: 350, 1: 250, 2: 180 }[zoneOf(id[0])] + (S.trip.sur || 0)) : S.trip.price;
+const taken = (id) => seed(JSON.stringify([S.trip.kind, S.trip.op, S.trip.time, S.trip.dep, S.q.date, id]))() < 0.3;
+const ladies = (id) => S.trip.kind === "bus" && !taken(id) && seed("L" + JSON.stringify([S.trip.op, S.q.date, id]))() < 0.14;
+const snackTotal = () => SNACKS.reduce((n, [, p], i) => n + p * (S.snacks[i] || 0), 0);
+const pts = (code) => [`${CITIES[code][0]} Central`, `${CITIES[code][0]} Bus Stand`, `${CITIES[code][0]} Bypass`];
+
+/* ---- coupons and fees ---- */
+const couponCheck = (c, sub, mode) => !c ? "Enter a code" : !c.modes.includes(mode) ? `Only valid for ${c.modes.join(", ")}` : sub < c.min ? `Add ${rs(c.min - sub)} more to use this` : c.first && S.tickets.some((t) => !t.seed && t.status !== "cancelled") ? "For your first booking only" : null;
+function fees() {
+  const t = S.trip, sub = S.seats.reduce((n, s) => n + (String(s).startsWith("WL") ? t.price : seatPrice(t.kind, s)), 0), snack = snackTotal(), fee = t.kind === "movie" ? 20 * S.seats.length : 25;
+  const gst = Math.round((sub + snack + fee) * 0.05), c = S.coupon && !couponCheck(S.coupon, sub + snack, t.kind) ? S.coupon : null;
+  const off = c ? (c.kind === "pct" ? Math.min(c.max, Math.round((sub + snack) * c.val / 100)) : c.kind === "flat" ? c.val : 0) : 0, cash = c && c.kind === "cash" ? c.val : 0;
+  const total = Math.max(0, sub + snack + fee + gst - off), wal = S.useWallet ? Math.min(S.wallet, total) : 0;
+  return { sub, snack, fee, gst, off, cash, total, wal, payable: total - wal, c };
+}
+
+/* ---- navigation ---- */
+const ROOT = { home: 1, tickets: 1, offers: 1, me: 1 };
+const go = (scr) => { S.hist.push(S.scr); S.scr = scr; S.err = {}; };
+const sel = (name, val, opts) => `<select data-ch="${name}">${opts.map(([v, t]) => `<option value="${v}" ${String(v) === String(val) ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+const hdr = (title, right = "<span style='width:38px'></span>", back = "back") => `<div class="row between top"><button class="back" data-a="${back}" aria-label="Back">${ic("chevron-left", 20)}</button><b>${title}</b>${right}</div>`;
+const holdPill = () => `<div class="pill hold">${ic("timer", 15, "color:var(--lime)")} Seats held for <b class="lime timer" id="hold">${clock(S.hold)}</b></div>`;
+const unreadN = () => S.notifs.filter((n) => n.new).length;
+
+/* ---- screens ---- */
+function home() {
+  const q = S.q, modes = Object.entries(MODES).map(([k, m]) => `<button class="${q.mode === k ? "on" : ""}" data-a="mode" data-v="${k}">${ic(m.icon, 17)}${m.label}</button>`).join("");
+  const head = `<div class="row between top"><div class="brand"><i></i>tikko</div><div class="row"><button class="bellb" data-a="go" data-v="notifs" aria-label="Notifications">${ic("bell", 18)}${unreadN() ? `<b>${unreadN()}</b>` : ""}</button><div class="ava">${esc(S.name[0])}</div></div></div><div class="modes">${modes}</div>`;
+  if (q.mode === "movie") return head + `<h1>Watch more, <span class="lime">worry less.</span></h1><div class="muted">Now showing in Kozhikode</div>
+    <div class="posters">${MOVIES.map((m) => `<button class="poster" data-a="movie" data-v="${m.id}"><div class="art" style="background:radial-gradient(circle at 70% 30%,${m.art[2]} 0,transparent 35%),radial-gradient(circle at 20% 80%,${m.art[1]} 0,transparent 55%),${m.art[0]}"><span class="rate">${ic("star", 12, "fill:#ffd166;stroke:#ffd166")}${m.rate}</span></div><div class="t">${m.title}<small>${m.genre}</small></div></button>`).join("")}</div>`;
+  const M = MODES[q.mode], cityOpts = Object.entries(CITIES).map(([k, c]) => [k, `${c[0]} (${k})`]);
+  return head + `<h1>Travel far, <span class="lime">discover who you are.</span></h1><div class="muted">It's about the stories you bring home</div>
+    <div class="panel"><div class="seg"><button class="${q.way === "one" ? "on" : ""}" data-a="way" data-v="one">One way</button><button class="${q.way === "round" ? "on" : ""}" data-a="way" data-v="round">Round trip</button></div>
+    <div class="pair"><div class="field"><small>From</small>${sel("from", q.from, cityOpts)}</div><button class="swap" data-a="swap" aria-label="Swap cities">${ic("arrow-left-right", 16)}</button><div class="field"><small>To</small>${sel("to", q.to, cityOpts)}</div></div>
+    <div class="grid2"><div class="field"><small>Departure</small><input type="date" data-ch="date" min="${addDays(0)}" value="${q.date}"></div>${q.way === "round" ? `<div class="field"><small>Return</small><input type="date" data-ch="ret" min="${q.date}" value="${q.ret}"></div>` : `<div class="field"><small>Class</small>${sel("cls", q.cls, M.classes.map((c, i) => [i, c]))}</div>`}</div>
+    <div class="grid2">${q.way === "round" ? `<div class="field"><small>Class</small>${sel("cls", q.cls, M.classes.map((c, i) => [i, c]))}</div>` : ""}<div class="field row between"><span><small>Travellers</small><b class="lime">${String(q.pax).padStart(2, "0")}</b></span><span class="step"><button data-a="pax" data-v="-1" aria-label="Fewer">${ic("minus", 14)}</button><button data-a="pax" data-v="1" aria-label="More">${ic("plus", 14)}</button></span></div>
+      <div class="field"><small>Fare</small>${sel("fare", q.fare, [["Regular", "Regular fare"], ["Student", "Student (−25%)"]])}</div></div>
+    <button class="cta" data-a="search">${ic("search", 18)} Search ${M.label}</button></div>
+    ${q.mode === "train" ? `<button class="lrow" data-a="go" data-v="pnr"><span class="i">${ic("receipt", 18)}</span><span style="flex:1"><b>Check PNR status</b><div class="muted">Berth, coach and chart status</div></span>${ic("chevron-right", 18)}</button>` : ""}
+    <div class="row between" style="margin-top:18px"><h2>Offers for you</h2><button class="lime" data-a="tab" data-v="offers" style="font-size:13px">See all</button></div>
+    <div class="chips tight">${[["#c8ff7a", "10% off your trip", "TIKKO10"], ["#ffb4a8", "₹50 off your first booking", "FIRST50"], ["#b9b4ff", "₹40 off movie tickets", "MOVIE40"]].map(([c, t, code]) => `<button class="promo" style="background:${c}" data-a="copy" data-v="${code}"><b>${t}</b><small>Tap to copy the code</small><code>${code}</code></button>`).join("")}</div>
+    <h2 style="margin-top:6px">${q.mode === "bus" || q.mode === "train" ? "Popular routes" : ""}</h2>
+    <div class="chips tight">${[["CLT", "BLR"], ["CLT", "KOC"], ["KOC", "TVM"], ["MNG", "CLT"]].map(([a, b]) => `<button data-a="route" data-v="${a}:${b}">${CITIES[a][0]} → ${CITIES[b][0]}</button>`).join("")}</div>
+    ${S.recent.length ? `<div class="muted" style="margin-top:4px">Recent searches</div><div class="chips tight">${S.recent.map(([m, a, b], i) => `<button data-a="recent" data-v="${i}">${ic(MODES[m].icon, 14)}${a} → ${b}</button>`).join("")}</div>` : ""}`;
+}
+function movieScr() {
+  const m = MOVIES[S.q.movie];
+  return hdr("Movie details") + `<div class="art" style="height:190px;border-radius:24px;background:radial-gradient(circle at 70% 30%,${m.art[2]} 0,transparent 35%),radial-gradient(circle at 20% 80%,${m.art[1]} 0,transparent 55%),${m.art[0]}"><span class="rate">${ic("star", 12, "fill:#ffd166;stroke:#ffd166")}${m.rate}</span></div>
+    <h1>${m.title}</h1><div class="muted" style="margin-top:4px">${m.genre}</div><div class="row" style="margin-top:10px;flex-wrap:wrap">${m.langs.map((l) => `<span class="pill" style="margin:0">${ic("languages", 14)}${l}</span>`).join("")}</div>
+    <div class="pbox"><b>Story</b><p class="muted" style="margin-top:6px;line-height:1.5;font-size:14px">${m.about}</p><div class="muted" style="margin-top:10px">Cast: ${m.cast}</div></div>
+    <button class="cta" data-a="shows">${ic("ticket", 18)} Book tickets</button>`;
+}
+function results() {
+  const q = S.q, list = S.list;
+  const dayStrip = `<div class="chips">${[0, 1, 2, 3, 4, 5].map((n) => { const d = addDays(n), t = new Date(d + "T00:00"); return `<button class="${q.date === d ? "on" : ""}" data-a="day" data-v="${d}" style="display:block">${t.toLocaleDateString("en-GB", { weekday: "short" })}<br><b>${t.getDate()}</b></button>`; }).join("")}</div>`;
+  if (q.mode === "movie") {
+    const m = MOVIES[q.movie];
+    return hdr(m.title) + dayStrip + `<div class="chips tight">${["All", ...m.langs].map((l) => `<button class="${q.lang === l ? "on" : ""}" data-a="lang" data-v="${l}">${l}</button>`).join("")}${["All", ...FMTS].map((l) => `<button class="${q.fmt === l ? "on" : ""}" data-a="fmt" data-v="${l}">${l}</button>`).join("")}</div>
+      ${list.map((t) => { const sh = t.shows.filter((s) => (q.lang === "All" || s.lang === q.lang) && (q.fmt === "All" || s.fmt === q.fmt)); return `<div class="theatre"><b>${t.op}</b><div class="muted">${ic("shield-check", 13, "display:inline;vertical-align:-2px")} Cancellation available · Dolby sound</div><div class="times">${sh.map((s) => `<button class="${s.fill}" ${s.fill === "sold" ? "disabled" : ""} data-a="show" data-v="${t.id}:${s.t}:${s.fmt}:${s.lang}:${s.audi}">${hm(s.t)}<small>${s.fmt} · ${s.lang.slice(0, 3)}</small></button>`).join("") || "<span class='muted'>No shows for this filter</span>"}</div></div>`; }).join("")}
+      <div class="legend"><span><i style="border:1.5px solid #3a3a3a"></i>Available</span><span><i style="border:1.5px solid #e0a02e"></i>Filling fast</span><span><i style="background:#333"></i>Sold out</span></div>`;
+  }
+  if (!list.length) return hdr(`${CITIES[q.from][0]} → ${CITIES[q.to][0]}`) + dayStrip + `<div class="empty"><div class="big">${ic("bus", 32)}</div>No ${S.ac ? "AC " : ""}options for this day.<br>Try another date.</div>`;
+  const order = [...list.filter((t) => t.id !== S.front), list.find((t) => t.id === S.front) || list[0]].filter(Boolean), front = order[order.length - 1], n = order.length;
+  return hdr(`${CITIES[q.from][0]} → ${CITIES[q.to][0]}`, `<button class="back" data-a="ac" aria-label="AC filter" style="${S.ac ? "background:var(--lime);color:#000" : ""}">${ic("snowflake", 17)}</button>`) + dayStrip +
+    `<div class="chips tight">${[["early", "Earliest", "sun"], ["cheap", "Cheapest", "banknote"], ["fast", "Fastest", "timer"]].map(([k, t, i]) => `<button class="${S.sort === k ? "on" : ""}" data-a="sort" data-v="${k}">${ic(i === "sun" ? "clock" : i, 14)}${t}</button>`).join("")}</div>
+    <div class="stack" style="height:${(n - 1) * 70 + 216 + 8}px">${order.map((t, k) => `<div class="tk" data-a="front" data-v="${t.id}" style="top:${k * 70}px;background:${COLORS[t.id]};z-index:${k}" role="button" tabindex="0">
+      <div class="codes"><span>${q.from}<small>${hm(t.dep)}</small></span><span class="mid">${ic("clock", 12)}${dur(t.mins)}</span><span style="text-align:right">${q.to}<small>${hm((t.dep + t.mins) % 1440)}</small></span></div>
+      <div class="date">${dayText(q.date)}</div>${k === n - 1 ? `<div class="info">${t.where}</div><div class="ft"><div><div class="op">${t.op}</div><div class="am">${t.amen.map((a) => ic(a, 15)).join("")}<span style="font-size:12px;font-weight:700;display:flex;gap:3px;align-items:center">${ic("star", 12, "fill:#000")}${t.rating}</span></div></div><div class="fare">${rs(t.price)}<small>${t.avail ? `<span class="avail">${t.avail} seats left</span>` : `<span class="avail wl">Waitlist ${t.wl}</span>`}</small></div></div>` : ""}</div>`).join("")}</div>
+    <button class="cta" data-a="pick" data-v="${front.id}">${front.avail ? `Select seats · from ${rs(front.price)}` : `Join waitlist · ${rs(front.price)}`}</button>`;
+}
+function seatsScr() {
+  const t = S.trip, L = layout(t), q = S.q, mv = t.kind === "movie";
+  const rows = L.rows.map((r) => `<div class="srow"><b>${mv ? r : ""}</b>${L.cols.map((c) => {
+    if (c === null) return `<span class="gap"></span>`;
+    const id = `${L.sleeper ? S.deck : ""}${r}${c}`, no = taken(id), on = S.seats.includes(id), lad = ladies(id);
+    return `<button class="seat ${L.sleeper ? "sleeper" : ""} ${mv ? "z" + zoneOf(r) : ""} ${no ? "taken" : ""} ${lad && !on ? "ladies" : ""} ${on ? "mine" : ""}" ${no ? "disabled" : ""} data-a="seat" data-v="${id}" aria-label="Seat ${id}">${mv ? c : id}</button>`;
+  }).join("")}</div>${mv && (r === "B" || r === "E") ? `<div class="zone">${r === "B" ? "Gold ↓" : "Silver ↓"}</div>` : ""}`).join("");
+  const total = S.seats.reduce((n, s) => n + seatPrice(t.kind, s), 0);
+  return hdr(t.title || CITIES[q.from][0] + " → " + CITIES[q.to][0]) + holdPill() +
+    `<h1 style="margin-top:0">Select the <span class="lime">Seat</span></h1>
+    ${mv ? `<div class="row" style="margin-top:10px"><span class="muted">How many seats?</span><div class="chips tight" style="margin:0;flex:1">${[1, 2, 3, 4, 5, 6].map((n) => `<button class="${q.pax === n ? "on" : ""}" data-a="paxset" data-v="${n}" style="padding:6px 12px">${n}</button>`).join("")}</div></div><div class="muted">${t.fmt} · ${t.lang} · Audi ${t.audi}${t.sur ? ` · +${rs(t.sur)} per seat` : ""}</div>` : ""}
+    ${L.sleeper ? `<div class="seg" style="margin-top:10px"><button class="${S.deck === "L" ? "on" : ""}" data-a="deck" data-v="L">Lower deck</button><button class="${S.deck === "U" ? "on" : ""}" data-a="deck" data-v="U">Upper deck</button></div>` : ""}
+    <div class="seats">${mv ? `<div class="screenbar"></div><div class="tag">All eyes this way</div><div class="zone" style="margin:0 0 4px 22px">Premium ↓</div>` : `<div class="tag">${L.top}</div>`}${rows}${L.bottom ? `<div class="tag">${L.bottom}</div>` : ""}
+      <div class="legend"><span><i style="border:1.5px solid #e08a2e"></i>Free</span><span><i style="background:#e9e9e9"></i>Taken</span><span><i style="background:var(--lime)"></i>Yours</span>${t.kind === "bus" ? `<span><i style="border:1.5px solid #ff7ac8"></i>Ladies</span>` : ""}</div></div>
+    <div class="sum"><div class="grid2" style="margin:0"><div class="field"><small>Selected seat${S.seats.length > 1 ? "s" : ""}</small><b class="lime">${S.seats.join(", ") || "None yet"}</b></div><div class="field"><small>Price</small><b class="lime">${rs(total)}</b></div></div>
+    <div class="muted" style="margin-top:8px">Pick ${q.pax} seat${q.pax > 1 ? "s" : ""}.${mv ? " Prices: Premium ₹350, Gold ₹250, Silver ₹180." : ""}</div>
+    <button class="cta" data-a="seatsdone" ${S.seats.length === q.pax ? "" : "disabled"}>${mv ? "Add snacks" : "Passenger details"}</button></div>`;
+}
+function snacksScr() {
+  return hdr("Food and drinks") + holdPill() + `<h1 style="margin-top:0">Add a <span class="lime">snack</span></h1><div class="muted">Delivered to your seat. Optional.</div>
+    ${SNACKS.map(([n, p, i], k) => `<div class="snack"><div class="ic-b">${ic(i, 22)}</div><div style="flex:1"><b>${n}</b><div class="muted">${rs(p)}</div></div><div class="step"><button data-a="snack" data-v="${k}:-1" aria-label="Less">${ic("minus", 14)}</button><b style="min-width:16px;text-align:center">${S.snacks[k] || 0}</b><button data-a="snack" data-v="${k}:1" aria-label="More">${ic("plus", 14)}</button></div></div>`).join("")}
+    <button class="cta" data-a="snackdone">${snackTotal() ? `Continue · snacks ${rs(snackTotal())}` : "Skip, continue"}</button>`;
+}
+function detailsScr() {
+  const t = S.trip, mv = t.kind === "movie", e = S.err, fld = (k, inner, small) => `<div class="field ${e[k] ? "bad" : ""}"><small>${small}</small>${inner}</div>${e[k] ? `<div class="err">${e[k]}</div>` : ""}`;
+  return hdr(mv ? "Your details" : "Passenger details") + holdPill() +
+    (mv ? "" : S.seats.map((s, i) => { const p = S.pax[i] || {}; return `<div class="pbox"><div class="row between"><b>Passenger ${i + 1}</b><span class="status-chip s-up">Seat ${s}</span></div>
+      <div style="margin-top:10px">${fld("n" + i, `<input data-px="${i}:name" value="${esc(p.name || "")}" placeholder="Full name">`, "Name")}</div>
+      <div class="grid2" style="margin-top:0"><div>${fld("a" + i, `<input data-px="${i}:age" type="number" min="1" max="99" value="${esc(p.age || "")}" placeholder="Age">`, "Age")}</div><div class="field" style="background:none;padding:0"><small style="padding:0 2px">Gender</small><div class="gchips" style="margin:0">${[["M", "Male"], ["F", "Female"]].map(([g, l]) => `<button class="${p.gender === g ? "on" : ""}" data-a="gender" data-v="${i}:${g}">${l}</button>`).join("")}</div></div></div>
+      ${e["g" + i] ? `<div class="err">${e["g" + i]}</div>` : ""}${S.saved.length ? `<div class="chips tight" style="margin-bottom:0">${S.saved.map((sp, k) => `<button data-a="fill" data-v="${i}:${k}">${ic("user", 13)}${esc(sp.name.split(" ")[0])}</button>`).join("")}</div>` : ""}</div>`; }).join("")) +
+    (t.kind === "bus" ? `<div class="pbox"><b>Boarding point</b>${pts(S.q.from).map((p, i) => `<button class="pmrow ${S.board === i ? "on" : ""}" data-a="board" data-v="${i}"><span>${p}<div class="muted">${hm(t.dep - 20 + i * 10)}</div></span><span class="rd"></span></button>`).join("")}</div>` : "") +
+    `<div class="pbox"><b>Contact details</b><div class="muted">Your ticket is sent here</div><div style="margin-top:10px">${fld("phone", `<input data-ct="phone" type="tel" inputmode="numeric" maxlength="10" value="${esc(S.contact.phone)}" placeholder="10 digit mobile">`, "Mobile")}${fld("email", `<input data-ct="email" type="email" value="${esc(S.contact.email)}" placeholder="you@example.com">`, "Email")}</div></div>
+    <button class="cta" data-a="topay">Continue to payment</button>`;
+}
+function payScr() {
+  const f = fees(), t = S.trip, e = S.err, cpn = COUPONS.filter((c) => !couponCheck(c, f.sub + f.snack, t.kind));
+  return hdr("Checkout") + holdPill() + `<div class="theatre" style="margin-top:0"><b>${t.title || CITIES[S.q.from][0] + " → " + CITIES[S.q.to][0]}</b><div class="muted">${t.op} · ${dayText(S.q.date)} · ${t.time}</div><div style="margin-top:8px">Seats <b class="lime">${S.seats.join(", ")}</b>${f.snack ? ` · Snacks ${rs(f.snack)}` : ""}</div></div>
+    <div class="pbox"><div class="row"><div class="field" style="flex:1;${e.cpn ? "box-shadow:0 0 0 1.5px var(--red)" : ""}"><small>Coupon code</small><input data-f="cin" value="${esc(S.cin)}" placeholder="TIKKO10" style="text-transform:uppercase"></div><button class="btn-s" data-a="applycpn">Apply</button></div>${e.cpn ? `<div class="err">${e.cpn}</div>` : ""}
+      ${f.c ? `<div class="row between" style="margin-top:10px"><span class="status-chip s-up">${ic("check", 13)} ${f.c.code} applied</span><button class="muted" data-a="rmcpn">Remove</button></div>` : cpn.length ? `<div class="chips tight" style="margin-bottom:0">${cpn.map((c) => `<button data-a="usecpn" data-v="${c.code}">${ic("ticket-percent", 14)}${c.code}</button>`).join("")}</div>` : ""}</div>
+    <div class="pbox"><div class="row between"><span class="row">${ic("wallet", 18, "color:var(--lime)")}<span><b>Tikko Cash</b><div class="muted">Balance ${rs(S.wallet)}</div></span></span><button class="sw ${S.useWallet ? "on" : ""}" data-a="usewallet" aria-label="Use wallet"></button></div></div>
+    <div class="pbox"><div class="row between"><span>Tickets</span><span>${rs(f.sub)}</span></div>${f.snack ? `<div class="row between muted"><span>Snacks</span><span>${rs(f.snack)}</span></div>` : ""}<div class="row between muted"><span>Booking fee</span><span>${rs(f.fee)}</span></div><div class="row between muted"><span>GST 5%</span><span>${rs(f.gst)}</span></div>${f.off ? `<div class="row between lime"><span>Coupon ${f.c.code}</span><span>−${rs(f.off)}</span></div>` : ""}${f.wal ? `<div class="row between lime"><span>Tikko Cash used</span><span>−${rs(f.wal)}</span></div>` : ""}
+      <div class="row between" style="margin-top:8px;font-size:19px"><b>To pay</b><b class="lime">${rs(f.payable)}</b></div>${f.cash ? `<div class="muted">You will get ${rs(f.cash)} cashback after booking.</div>` : ""}</div>
+    ${f.payable > 0 ? `<div class="pbox"><b>Pay with</b>${["UPI", "Card"].map((p) => `<button class="pmrow ${S.pay === p ? "on" : ""}" data-a="paym" data-v="${p}">${ic(p === "UPI" ? "smartphone" : "credit-card", 18)}<span>${p === "UPI" ? "UPI" : "Debit or credit card"}</span><span class="rd"></span></button>`).join("")}
+      ${S.pay === "UPI" ? `<div class="field ${e.upi ? "bad" : ""}" style="margin-top:8px"><small>UPI ID</small><input data-f="upi" value="${esc(S.upi)}" placeholder="name@bank"></div>${e.upi ? `<div class="err">${e.upi}</div>` : ""}` : `<div class="field ${e.cn ? "bad" : ""}" style="margin-top:8px"><small>Card number</small><input data-f="cn" inputmode="numeric" value="${esc(S.card.n)}" placeholder="4111 1111 1111 1111" maxlength="19"></div><div class="grid2" style="margin-top:8px"><div class="field ${e.ce ? "bad" : ""}"><small>Expiry</small><input data-f="ce" value="${esc(S.card.e)}" placeholder="MM/YY" maxlength="5"></div><div class="field ${e.cc ? "bad" : ""}"><small>CVV</small><input data-f="cc" type="password" inputmode="numeric" value="${esc(S.card.c)}" placeholder="•••" maxlength="3"></div></div>${e.cn || e.ce || e.cc ? `<div class="err">${e.cn || e.ce || e.cc}</div>` : ""}`}</div>` : ""}
+    <button class="cta" data-a="paynow">${f.payable > 0 ? `Pay ${rs(f.payable)}` : "Confirm booking"}</button><div class="muted" style="text-align:center;margin-top:8px">Demo only. No payment is taken. Tip: a UPI ID with "fail" shows a failed payment.</div>`;
+}
+const bars = (code) => { const r = seed(code); let h = ""; for (let i = 0; i < 64; i++) h += `<i style="width:${1 + Math.floor(r() * 4)}px;${r() > 0.82 ? "background:transparent" : ""}"></i>`; return `<div class="bars">${h}</div>`; };
+function qr(code) {
+  const r = seed(code), n = 25, cells = [], finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let on = r() > 0.5;
+    if (finder(x, y)) { const fx = x < 7 ? x : x - (n - 7), fy = y < 7 ? y : y - (n - 7); on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx > 1 && fx < 5 && fy > 1 && fy < 5); }
+    if (on) cells.push(`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`);
+  }
+  return `<svg viewBox="0 0 ${n} ${n}" aria-label="Sample QR code">${cells.join("")}</svg>`;
+}
+const hoursTo = (t) => (depAt(t.date, t.dep) - Date.now()) / 36e5;
+const refundOf = (t) => { const h = hoursTo(t), pct = t.kind === "movie" ? (h >= 4 ? 80 : 0) : h >= 24 ? 90 : h >= 12 ? 70 : h >= 4 ? 50 : 0; const base = t.total - t.fee; return { pct, amount: Math.max(0, Math.round(base * pct / 100)), h }; };
+function ticketScr() {
+  const t = S.ticket, mv = t.kind === "movie", m = mv ? MOVIES.find((x) => x.title === t.title) : null, dead = t.status !== "upcoming";
+  const hero = mv ? `background:radial-gradient(circle at 25% 30%,${m ? m.art[1] : "#ff3d57"} 0,transparent 40%),radial-gradient(circle at 75% 25%,${m ? m.art[2] : "#ffa13d"} 0,transparent 36%),${m ? m.art[0] : "#2457d6"}` : `background:linear-gradient(135deg,#1747d3,#6c63ff 55%,#ff7a70)`;
+  const h = hoursTo(t), when = t.status === "cancelled" ? `Cancelled · refund ${rs(t.refund)}` : t.status === "completed" ? "Trip completed" : h < 0 ? "Departed" : h < 48 ? `Departs in ${Math.max(1, Math.round(h))} hour${Math.round(h) === 1 ? "" : "s"}` : `Departs in ${Math.round(h / 24)} days`;
+  return `<div class="row between top"><button class="back" data-a="back" aria-label="Back">${ic("chevron-left", 20)}</button><b>Ticket</b><button class="back" data-a="share" aria-label="Share">${ic("share-2", 17)}</button></div>
+    <div class="tbanner">${ic(t.status === "cancelled" ? "circle-x" : t.status === "completed" ? "circle-check" : "clock", 20)}<span style="flex:1"><b>${when}</b>${t.status === "upcoming" && t.pnr && t.seats[0].startsWith("WL") ? `<div style="font-size:12px;opacity:.85">Waitlisted · confirms if seats free up</div>` : ""}</span></div>
+    <div class="tact"><button data-a="download">${ic("download", 19)}Ticket</button><button data-a="ics">${ic("calendar-plus", 19)}Calendar</button>${mv ? `<button data-a="say" data-v="Directions opened (demo)">${ic("navigation", 19)}Directions</button>` : `<button data-a="track" ${dead ? "disabled" : ""}>${ic("route", 19)}Track</button>`}<button data-a="cancelopen" ${dead ? "disabled" : ""}>${ic("circle-x", 19)}Cancel</button></div>
+    <div class="ticket ${dead && t.status === "cancelled" ? "off" : ""}"><div class="hero" style="${hero}">${mv ? ic("clapperboard", 50) : ic(MODES[t.kind].icon, 54)}</div><h2>${esc(t.title)}</h2><div class="perf"></div>
+      <div class="kv"><div><small>Date</small><b>${dayText(t.date)}</b></div><div><small>Time</small><b>${t.time}</b></div><div><small>${mv ? "Cinema" : "Operator"}</small><b>${esc(t.op)}</b></div><div><small>Seat${t.seats.length > 1 ? "s" : ""}</small><b>${t.seats.join(", ")}</b></div>
+      ${t.board ? `<div><small>Boarding</small><b>${esc(t.board)}</b></div><div><small>${t.pnr ? "PNR" : "Passengers"}</small><b>${t.pnr || t.pax.length}</b></div>` : ""}${mv ? `<div><small>Show</small><b>${esc(t.fmt || "2D")} · ${esc(t.lang || "")}</b></div><div><small>Audi</small><b>${t.audi || 1}</b></div>` : ""}</div>
+      ${t.pax.length && !mv ? `<div class="perf"></div><div style="padding:10px 0 4px">${t.pax.map((p, i) => `<div class="row between" style="font-size:14px;padding:2px 0"><b>${esc(p.name)}</b><span style="color:#777">${p.age} · ${p.gender === "F" ? "Female" : "Male"} · ${esc(t.seats[i] || "")}</span></div>`).join("")}</div>` : ""}
+      ${t.snacks ? `<div class="perf"></div><div style="padding:10px 0 2px;font-size:13px;color:#555">${ic("popcorn", 14, "display:inline;vertical-align:-2px")} ${esc(t.snacks)}</div>` : ""}
+      <div class="perf"></div>${bars(t.code)}<div class="code">${t.code} · Paid ${rs(t.total)}${t.coupon ? ` · ${t.coupon}` : ""}</div></div>
+    ${S.retDate && t.status === "upcoming" && t.leg === "out" ? `<button class="tbanner" data-a="bookreturn">${ic("repeat", 20)}<span style="flex:1"><b>Book your return trip</b><div style="font-size:12px;opacity:.85">${dayText(S.retDate)}</div></span>${ic("chevron-right", 18)}</button>` : ""}
+    ${t.status === "completed" ? `<button class="tbanner" data-a="again" data-v="${t.code}">${ic("rotate-ccw", 20)}<b>Book this trip again</b></button>` : ""}
+    ${t.status === "upcoming" ? `<div class="slide" id="slide"><button class="knob" id="knob" aria-label="Show QR code">${ic("qr-code", 26)}</button><span>Show QR Code ›››</span></div>` : ""}
+    ${S.qr ? `<div class="qr"><div>${qr(t.code)}<b>${t.code}</b><div class="muted" style="margin:6px 0 12px;padding:0;width:auto">Sample code, not scannable</div><button class="cta" style="margin:0" data-a="closeqr">Close</button></div></div>` : ""}`;
+}
+function ticketsList() {
+  const tabs = [["up", "Upcoming"], ["past", "Past"], ["can", "Cancelled"]], match = { up: (t) => t.status === "upcoming", past: (t) => t.status === "completed", can: (t) => t.status === "cancelled" };
+  const l = S.tickets.filter(match[S.tickTab]).slice().reverse();
+  return `<div class="top"><div class="brand"><i></i>My tickets</div></div><div class="seg">${tabs.map(([k, t]) => `<button class="${S.tickTab === k ? "on" : ""}" data-a="ttab" data-v="${k}">${t}</button>`).join("")}</div>` +
+    (l.length ? l.map((t) => `<button class="mini" data-a="open" data-v="${t.code}"><div class="row between"><b>${esc(t.title)}</b><span class="${t.status === "cancelled" ? "red" : "lime"}">${rs(t.status === "cancelled" ? t.refund : t.total)}</span></div><div class="muted" style="margin-top:3px">${dayText(t.date)} · ${t.time} · Seat ${t.seats.join(", ")}</div><div class="row" style="margin-top:8px"><span class="status-chip ${t.status === "upcoming" ? (t.seats[0].startsWith("WL") ? "s-wl" : "s-up") : t.status === "completed" ? "s-done" : "s-can"}">${t.status === "upcoming" ? (t.seats[0].startsWith("WL") ? "Waitlisted" : "Confirmed") : t.status === "completed" ? "Completed" : "Cancelled · refunded"}</span><span class="muted">${esc(t.op)}</span></div></button>`).join("") : `<div class="empty"><div class="big">${ic("ticket", 32)}</div>${S.tickTab === "up" ? "No upcoming trips. Book one from Home." : S.tickTab === "past" ? "No past trips yet." : "No cancelled tickets."}</div>`);
+}
+function offersScr() {
+  return `<div class="top"><div class="brand"><i></i>Offers</div></div>
+    <div class="walletc"><div class="muted">Tikko Cash</div><b class="big">${rs(S.wallet)}</b><div class="row"><button class="btn-s" data-a="addmoney">${ic("plus", 15)}Add money</button><button class="btn-s g" data-a="say" data-v="Transactions: bookings, refunds and cashback (demo)">History</button></div></div>
+    <h2 style="margin-top:18px">Coupons</h2>${COUPONS.map((c) => `<div class="cpn"><div class="ic-b">${ic("ticket-percent", 22)}</div><div style="flex:1"><b>${c.d}</b><div class="muted">Min booking ${rs(c.min)} · ${c.modes.join(", ")}</div><code>${c.code}</code></div><button class="btn-s ${S.savedCoupon === c.code ? "g" : ""}" data-a="savecpn" data-v="${c.code}">${S.savedCoupon === c.code ? "Saved" : "Save"}</button></div>`).join("")}
+    <div class="walletc" style="background:linear-gradient(135deg,#2a1d5c,#12102b);border-color:rgba(108,99,255,.4)"><div class="row">${ic("gift", 22, "color:#b9b4ff")}<b>Refer and earn ₹100</b></div><div class="muted" style="margin:6px 0 12px">Friends get ₹50 off. You get ₹100 Tikko Cash when they travel.</div><button class="btn-s" data-a="copy" data-v="ANJALI100">${ic("copy", 15)}Copy ANJALI100</button></div>`;
+}
+function meScr() {
+  const bk = S.tickets.filter((t) => !t.seed).length;
+  return `<div class="top"><div class="brand"><i></i>Profile</div></div><div class="panel row" style="margin-top:4px"><div class="ava" style="width:56px;height:56px;font-size:22px">${esc(S.name[0])}</div><div style="flex:1"><b>${esc(S.name)}</b><div class="muted">Kozhikode · ${bk} booking${bk === 1 ? "" : "s"}</div></div></div>
+    <div class="walletc" style="margin-top:10px"><div class="row between"><span><div class="muted">Tikko Cash</div><b class="big" style="margin:2px 0 0">${rs(S.wallet)}</b></span><button class="btn-s" data-a="addmoney">${ic("plus", 15)}Add money</button></div></div>
+    <div class="pbox"><div class="row between"><b>Saved passengers</b><button class="lime" style="font-size:13px" data-a="addpax">+ Add</button></div>${S.saved.map((p, i) => `<div class="row between" style="padding:8px 0;border-top:1px solid #2a2a2a;margin-top:8px"><span>${esc(p.name)}<div class="muted">${p.age} · ${p.gender === "F" ? "Female" : "Male"}</div></span><button data-a="delpax" data-v="${i}" aria-label="Remove">${ic("trash-2", 17, "color:var(--muted)")}</button></div>`).join("") || `<div class="muted" style="margin-top:8px">No saved passengers.</div>`}</div>
+    <div class="list"><button class="lrow" data-a="go" data-v="notifs"><span class="i">${ic("bell", 18)}</span><span style="flex:1">Notifications</span>${unreadN() ? `<span class="status-chip s-up">${unreadN()} new</span>` : ""}${ic("chevron-right", 18)}</button><button class="lrow" data-a="go" data-v="faq"><span class="i">${ic("life-buoy", 18)}</span><span style="flex:1">Help and support</span>${ic("chevron-right", 18)}</button><button class="lrow" data-a="go" data-v="policy"><span class="i">${ic("shield-check", 18)}</span><span style="flex:1">Cancellation policy</span>${ic("chevron-right", 18)}</button><button class="lrow" data-a="signout"><span class="i">${ic("log-out", 18)}</span><span style="flex:1">Sign out</span></button></div>`;
+}
+const notifsScr = () => hdr("Notifications", `<button class="lime" data-a="readall" style="font-size:13px">Mark read</button>`) + (S.notifs.map((n) => `<div class="notif ${n.new ? "new" : ""}"><span class="lrow" style="margin:0;padding:0;background:none;width:auto"><span class="i">${ic("bell-ring", 17)}</span></span><div><b>${esc(n.t)}</b><div class="muted">${esc(n.d)}</div></div></div>`).join("") || `<div class="empty">Nothing here.</div>`);
+const faqScr = () => hdr("Help and support") + FAQS.map(([q, a], i) => `<button class="faq" data-a="faq" data-v="${i}"><div class="row between"><b>${q}</b>${ic(S.faq === i ? "minus" : "plus", 16)}</div>${S.faq === i ? `<p>${a}</p>` : ""}</button>`).join("") + `<button class="cta ghost" data-a="say" data-v="Support will call you back in 10 minutes (demo)">${ic("phone", 18)} Request a call back</button>`;
+const policyScr = () => hdr("Cancellation policy") + `<div class="pbox"><b>Bus and train</b>${[["24 hours or more before", "90% refund"], ["12 to 24 hours", "70% refund"], ["4 to 12 hours", "50% refund"], ["Under 4 hours", "No refund"]].map(([a, b]) => `<div class="row between" style="margin-top:10px"><span>${a}</span><b class="lime">${b}</b></div>`).join("")}</div><div class="pbox"><b>Movies</b><div class="row between" style="margin-top:10px"><span>4 hours or more before</span><b class="lime">80% refund</b></div><div class="row between" style="margin-top:10px"><span>Under 4 hours</span><b class="lime">No refund</b></div></div><div class="muted" style="margin-top:12px">The booking fee is never refunded. Refunds to Tikko Cash are instant.</div>`;
+function pnrScr() {
+  const r = S.pnrRes;
+  return hdr("PNR status") + `<div class="panel" style="margin-top:0"><div class="field"><small>10 digit PNR</small><input data-f="pnr" inputmode="numeric" maxlength="10" value="${esc(S.pnr)}" placeholder="e.g. 4521098765"></div><button class="cta" data-a="pnrcheck">Check status</button></div>` +
+    (r ? `<div class="pbox"><div class="row between"><b>${esc(r.title)}</b><span class="status-chip ${r.status === "CNF" ? "s-up" : "s-wl"}">${r.status}</span></div><div class="muted" style="margin-top:4px">${esc(r.op)} · ${dayText(r.date)}</div>${r.pax.map((p) => `<div class="row between" style="margin-top:10px"><span>${esc(p[0])}</span><b class="lime">${p[1]}</b></div>`).join("")}<div class="muted" style="margin-top:12px">Chart: ${r.chart}</div></div>` : `<div class="muted" style="margin-top:12px">Tip: book a train ticket and use its PNR, or try any 10 digit number.</div>`);
+}
+function trackScr() {
+  const t = S.ticket, from = t.from || "CLT", to = t.to || "BLR", names = [CITIES[from][0], "Perinthalmanna", "Palakkad", "Salem", CITIES[to][0]], p = Math.min(1, S.tr), n = names.length, now = Math.min(n - 1, Math.floor(p * (n - 1) + 0.0001));
+  return hdr("Live tracking") + `<div class="pbox"><div class="row between"><b>${esc(t.title)}</b><span class="status-chip s-up">On time</span></div><div class="muted" style="margin-top:4px">${esc(t.op)} · ${Math.round(p * 100)}% of the route</div>
+    <div class="tl"><div class="fill" style="height:calc(${(p * 100).toFixed(1)}% - 12px)"></div>${names.map((nm, i) => `<div class="stop ${p * (n - 1) >= i ? "done" : ""} ${i === now && p < 1 ? "now" : ""}"><i></i><b>${nm}</b><div class="muted">${i === 0 ? "Departed " + t.time : i === n - 1 ? "ETA " + hm((t.dep + 560) % 1440) : "Passes " + hm((t.dep + i * 130) % 1440)}</div></div>`).join("")}</div></div>
+    <div class="pbox row"><div class="ava" style="width:44px;height:44px">R</div><span style="flex:1"><b>Rajan · conductor</b><div class="muted">${esc(t.op)}</div></span><button class="btn-s" data-a="say" data-v="Calling is not part of the demo">${ic("phone", 15)}Call</button></div>
+    <button class="cta ghost" data-a="say" data-v="Live location link copied (demo)">${ic("share-2", 17)} Share live location</button>`;
+}
+function sheetHtml() {
+  const sh = S.sheet; if (!sh) return "";
+  if (sh.type === "cancel") { const t = S.tickets.find((x) => x.code === sh.code), r = refundOf(t); return `<div class="scrim" data-a="closesheet"></div><div class="sheet"><div class="row between"><b style="font-size:20px">Cancel this ticket?</b><button class="back" data-a="closesheet" aria-label="Close">${ic("x", 18)}</button></div>
+    <div class="muted" style="margin:6px 0 12px">${esc(t.title)} · ${dayText(t.date)} · ${t.time}</div><div class="pbox" style="margin-top:0"><div class="row between"><span>Paid</span><span>${rs(t.total)}</span></div><div class="row between muted"><span>Booking fee (not refunded)</span><span>−${rs(t.fee)}</span></div><div class="row between muted"><span>Refund rate</span><span>${r.pct}%</span></div><div class="row between" style="margin-top:8px;font-size:19px"><b>You get back</b><b class="${r.amount ? "lime" : "red"}">${rs(r.amount)}</b></div></div>
+    ${r.amount ? `<div class="pbox"><b>Refund to</b><button class="pmrow ${sh.to === "wallet" ? "on" : ""}" data-a="refundto" data-v="wallet">${ic("wallet", 18)}<span>Tikko Cash<div class="muted">Instant</div></span><span class="rd"></span></button><button class="pmrow ${sh.to === "orig" ? "on" : ""}" data-a="refundto" data-v="orig">${ic("credit-card", 18)}<span>Original method<div class="muted">3 to 5 working days</div></span><span class="rd"></span></button></div>` : `<div class="muted">This trip departs soon, so no refund is available.</div>`}
+    <button class="cta red" data-a="cancelgo">Cancel ticket</button><button class="cta ghost" data-a="closesheet">Keep ticket</button></div>`; }
+  if (sh.type === "money") return `<div class="scrim" data-a="closesheet"></div><div class="sheet"><div class="row between"><b style="font-size:20px">Add money</b><button class="back" data-a="closesheet" aria-label="Close">${ic("x", 18)}</button></div><div class="muted" style="margin:6px 0 12px">Use Tikko Cash on any booking.</div><div class="chips tight">${[100, 500, 1000].map((a) => `<button class="${sh.amt == a ? "on" : ""}" data-a="amt" data-v="${a}">${rs(a)}</button>`).join("")}</div><div class="field"><small>Amount</small><input data-f="amt" type="number" min="1" value="${sh.amt}" placeholder="₹"></div><button class="cta" data-a="moneygo">Add ${rs(sh.amt || 0)}</button></div>`;
+  if (sh.type === "pax") return `<div class="scrim" data-a="closesheet"></div><div class="sheet"><div class="row between"><b style="font-size:20px">Save a passenger</b><button class="back" data-a="closesheet" aria-label="Close">${ic("x", 18)}</button></div><div class="field" style="margin-top:12px"><small>Name</small><input data-f="spn" value="${esc(sh.name)}" placeholder="Full name"></div><div class="field" style="margin-top:8px"><small>Age</small><input data-f="spa" type="number" value="${esc(sh.age)}" placeholder="Age"></div><div class="gchips">${[["M", "Male"], ["F", "Female"]].map(([g, l]) => `<button class="${sh.gender === g ? "on" : ""}" data-a="spg" data-v="${g}">${l}</button>`).join("")}</div><button class="cta" data-a="paxsave">Save passenger</button></div>`;
+  return "";
+}
+function procHtml() {
+  const p = S.proc; if (!p) return "";
+  if (p.s === "work") return `<div class="proc"><div><div class="spin"></div><b style="font-size:20px">Confirming your payment…</b><div class="muted" style="margin-top:6px">Please do not close the app</div></div></div>`;
+  if (p.s === "fail") return `<div class="proc"><div style="padding:0 30px"><div class="okc" style="background:var(--red);color:#fff">${ic("x", 40)}</div><b style="font-size:21px">Payment failed</b><div class="muted" style="margin:6px 0 4px">Your bank declined the payment. No money was taken and your seats are still held.</div><button class="cta" data-a="retry">Try again</button><button class="cta ghost" data-a="procclose">Change payment method</button></div></div>`;
+  return `<div class="proc"><div><div class="okc">${ic("check", 44)}</div><b style="font-size:22px">Booking confirmed</b><div class="muted" style="margin-top:6px">Your ticket is ready</div></div></div>`;
+}
+
+const SCREENS = { home, movie: movieScr, results, seats: seatsScr, snacks: snacksScr, details: detailsScr, pay: payScr, ticket: ticketScr, tickets: ticketsList, offers: offersScr, me: meScr, notifs: notifsScr, faq: faqScr, policy: policyScr, pnr: pnrScr, track: trackScr };
+function render() {
+  const key = S.scr + S.tab, keep = key === render.key ? $(".screen")?.scrollTop : 0; render.key = key;
+  const blue = S.scr === "ticket", main = ROOT[S.scr];
+  const nav = !main ? "" : `<div class="tabbar">${[["home", "house", "Home"], ["tickets", "ticket", "Tickets"], ["offers", "badge-percent", "Offers"], ["me", "user", "Me"]].map(([k, i, t]) => `<button class="${S.tab === k ? "on" : ""}" data-a="tab" data-v="${k}" aria-label="${t}">${ic(i, 22)}<span>${t}</span>${k === "me" && unreadN() ? `<i class="n">${unreadN()}</i>` : ""}</button>`).join("")}</div>`;
+  $("#app").innerHTML = `<div class="phone ${blue ? "blue" : ""}"><div class="status">9:41<span></span><div class="sb">${ic("signal", 15)}${ic("wifi", 15)}${ic("battery-full", 19)}</div></div><div class="screen ${main ? "" : "np"}" ${blue ? 'style="padding-bottom:104px"' : ""}>${SCREENS[S.scr]()}</div>${nav}${sheetHtml()}${procHtml()}</div>`;
+  if (keep) $(".screen").scrollTop = keep;
+  if (S.scr === "ticket" && S.ticket.status === "upcoming") knob();
+}
+setInterval(() => {
+  const held = ["seats", "snacks", "details", "pay"].includes(S.scr);
+  if (held && S.hold > 0 && !S.proc) { S.hold--; const el = $("#hold"); if (el) el.textContent = clock(S.hold); if (S.hold === 0) { S.seats = []; S.scr = "results"; S.hist = ["home"]; S.sheet = null; if (S.q.mode === "movie") S.scr = "results"; render(); toast("Time is up. Seats were released"); } }
+  if (S.scr === "track") { S.tr = Math.min(1, S.tr + 0.012); render(); }
+}, 1000);
+
+function knob() {
+  const k = $("#knob"), bar = $("#slide"); if (!k) return;
+  let x0 = null, dx = 0; const max = () => bar.clientWidth - 62;
+  k.addEventListener("pointerdown", (e) => { x0 = e.clientX; k.setPointerCapture(e.pointerId); k.style.transition = "none"; });
+  k.addEventListener("pointermove", (e) => { if (x0 === null) return; dx = Math.max(0, Math.min(max(), e.clientX - x0)); k.style.translate = dx + "px 0"; });
+  k.addEventListener("pointerup", () => { if (x0 === null) return; const done = dx > max() * 0.6 || dx < 4; x0 = null; if (done) { S.qr = true; render(); } else { k.style.transition = ".3s"; k.style.translate = "0 0"; } dx = 0; });
+}
+function fileOut(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+const ticketText = (t) => ["TIKKO TICKET", "", t.title, `${dayText(t.date)} · ${t.time}`, `${t.op}`, `Seats: ${t.seats.join(", ")}`, t.board ? `Boarding: ${t.board}` : "", t.pnr ? `PNR: ${t.pnr}` : "", `Code: ${t.code}`, `Paid: ${rs(t.total)}`, "", "Prototype ticket. Not valid for travel."].filter((x) => x !== "").join("\n");
+const icsTime = (t) => { const d = new Date(depAt(t.date, t.dep)), z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}T${z(d.getHours())}${z(d.getMinutes())}00`; };
+
+/* ---- booking helpers ---- */
+function beginHold(next) { S.hold = 300; S.seats = []; S.snacks = {}; S.coupon = S.savedCoupon ? COUPONS.find((c) => c.code === S.savedCoupon) : null; S.cin = ""; S.board = 0; S.deck = "L"; S.pax = []; S.scr = next; S.hist.push("results"); S.err = {}; }
+function validateDetails() {
+  const e = {}, t = S.trip;
+  if (t.kind !== "movie") S.seats.forEach((s, i) => { const p = S.pax[i] || {}; if (!p.name || p.name.trim().length < 2) e["n" + i] = "Enter the passenger name"; const a = Number(p.age); if (!(a >= 1 && a <= 99)) e["a" + i] = "Enter a valid age"; if (!p.gender) e["g" + i] = "Choose a gender"; else if (p.gender === "M" && ladies(s.replace(/^[LU]/, S.q.cls > 0 ? "$&" : ""))) e["g" + i] = `Seat ${s} is reserved for women`; });
+  if (!/^[6-9]\d{9}$/.test(S.contact.phone)) e.phone = "Enter a valid 10 digit mobile number";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.contact.email)) e.email = "Enter a valid email";
+  S.err = e; return !Object.keys(e).length;
+}
+function validatePay() {
+  const e = {}, f = fees(); if (f.payable > 0) {
+    if (S.pay === "UPI") { if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(S.upi)) e.upi = "Enter a valid UPI ID like name@bank"; }
+    else { if (S.card.n.replace(/\s/g, "").length !== 16) e.cn = "Enter the 16 digit card number"; else if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(S.card.e)) e.ce = "Expiry should look like 08/28"; else if (S.card.c.length !== 3) e.cc = "Enter the 3 digit CVV"; }
+  }
+  S.err = e; return !Object.keys(e).length;
+}
+function finishBooking() {
+  const t = S.trip, f = fees(), mv = t.kind === "movie", wl = String(S.seats[0]).startsWith("WL"), code = "TK" + String(Math.floor(seed(Date.now() + S.name + S.tickets.length)() * 9e7) + 1e7);
+  const pnr = t.kind === "train" ? String(1000000000 + Math.floor(seed(code)() * 9000) * 1000000 + Math.floor(seed(code + "p")() * 1000000)) : null, snacks = SNACKS.filter((_, i) => S.snacks[i]).map(([n], i) => n).length ? SNACKS.map(([n], i) => (S.snacks[i] ? `${S.snacks[i]} × ${n}` : "")).filter(Boolean).join(", ") : "";
+  S.wallet = S.wallet - f.wal + f.cash;
+  S.ticket = { code, kind: t.kind, title: t.title || `${CITIES[S.q.from][0]} → ${CITIES[S.q.to][0]}`, op: t.op, date: S.q.date, time: t.time, dep: t.dep, seats: S.seats.slice(), total: f.total, fee: f.fee, status: "upcoming", pax: mv ? [] : S.pax.slice(0, S.seats.length).map((p) => ({ ...p })), board: t.kind === "bus" ? pts(S.q.from)[S.board] : t.kind === "train" ? CITIES[S.q.from][0] + " Jn" : "", from: S.q.from, to: S.q.to, pnr, refund: 0, snacks, fmt: t.fmt, lang: t.lang, audi: t.audi, coupon: f.c ? f.c.code : "", leg: S.q.way === "round" && S.q.mode !== "movie" ? "out" : "one" };
+  S.tickets.push(S.ticket); S.qr = false; S.proc = null; S.hist = []; S.scr = "ticket"; S.tab = "tickets"; S.hold = 0; S.coupon = null; S.savedCoupon = null;
+  S.retDate = S.ticket.leg === "out" ? S.q.ret : null;
+  S.notifs.unshift({ t: wl ? "Waitlist joined" : "Booking confirmed", d: `${S.ticket.title} · ${dayText(S.ticket.date)} · ${code}`, new: true });
+  if (f.cash) S.notifs.unshift({ t: "Cashback received", d: `${rs(f.cash)} added to Tikko Cash`, new: true });
+  S.recent = [[S.q.mode, S.q.from, S.q.to], ...S.recent.filter((r) => !(r[0] === S.q.mode && r[1] === S.q.from && r[2] === S.q.to))].slice(0, 3);
+  save(); toast(wl ? "Waitlist joined" : "Booking confirmed");
+}
+
+/* ---- actions ---- */
+const ACT = {
+  mode: (v) => { S.q.mode = v; S.q.cls = 0; if (v === "train") { S.q.from = "CLT"; S.q.to = "KOC"; } if (v === "bus") { S.q.from = "CLT"; S.q.to = "BLR"; } },
+  way: (v) => (S.q.way = v), swap: () => { [S.q.from, S.q.to] = [S.q.to, S.q.from]; }, pax: (v) => (S.q.pax = Math.max(1, Math.min(6, S.q.pax + Number(v)))),
+  route: (v) => { const [a, b] = v.split(":"); S.q.from = a; S.q.to = b; }, recent: (v) => { const [m, a, b] = S.recent[Number(v)]; S.q.mode = m; S.q.from = a; S.q.to = b; S.q.cls = 0; },
+  copy: (v) => { try { navigator.clipboard?.writeText(v); } catch (e) {} toast(`${v} copied`); },
+  search: () => { if (S.q.from === S.q.to) return toast("Pick two different cities"); if (S.q.way === "round" && S.q.ret < S.q.date) return toast("Return date must be after departure"); S.list = trips(); S.front = S.list[S.list.length - 1]?.id ?? 0; go("results"); },
+  movie: (v) => { S.q.mode = "movie"; S.q.movie = Number(v); S.q.date = new Date().getHours() < 19 ? addDays(0) : addDays(1); S.q.lang = "All"; S.q.fmt = "All"; go("movie"); },
+  shows: () => { S.list = trips(); go("results"); },
+  day: (v) => { S.q.date = v; S.list = trips(); S.front = S.list[S.list.length - 1]?.id ?? 0; },
+  lang: (v) => (S.q.lang = v), fmt: (v) => (S.q.fmt = v), sort: (v) => { S.sort = v; S.list = trips(); S.front = S.list[S.list.length - 1]?.id ?? 0; }, ac: () => { S.ac = !S.ac; S.list = trips(); S.front = S.list[S.list.length - 1]?.id ?? 0; },
+  show: (v) => { const [i, m, fmt, lang, audi] = v.split(":"), t = S.list[Number(i)]; S.trip = { ...t, dep: Number(m), time: hm(Number(m)), fmt, lang, audi, sur: SUR[fmt] }; beginHold("seats"); },
+  front: (v) => (S.front = Number(v)),
+  pick: (v) => { const t = S.list.find((x) => x.id === Number(v)); S.trip = { ...t, time: hm(t.dep) }; beginHold("seats"); if (!t.avail) { S.seats = Array.from({ length: S.q.pax }, (_, i) => "WL" + (t.wl + i)); S.hist.push("seats"); S.scr = "details"; } },
+  seat: (v) => { const on = S.seats.indexOf(v); if (on >= 0) S.seats.splice(on, 1); else if (S.seats.length < S.q.pax) S.seats.push(v); else toast(`You are booking for ${S.q.pax}`); },
+  paxset: (v) => { S.q.pax = Number(v); S.seats = S.seats.slice(0, S.q.pax); }, deck: (v) => (S.deck = v),
+  seatsdone: () => { if (S.seats.length !== S.q.pax) return toast(`Pick ${S.q.pax} seat${S.q.pax > 1 ? "s" : ""}`); S.hist.push("seats"); S.scr = S.trip.kind === "movie" ? "snacks" : "details"; S.err = {}; if (S.trip.kind !== "movie") S.pax = S.seats.map((_, i) => S.pax[i] || (i === 0 ? { name: S.name, age: 28, gender: "F" } : {})); },
+  snack: (v) => { const [i, d] = v.split(":").map(Number); S.snacks[i] = Math.max(0, Math.min(10, (S.snacks[i] || 0) + d)); }, snackdone: () => { S.hist.push("snacks"); S.scr = "details"; },
+  gender: (v) => { const [i, g] = v.split(":"); S.pax[i] = { ...(S.pax[i] || {}), gender: g }; }, fill: (v) => { const [i, k] = v.split(":").map(Number); S.pax[i] = { ...S.saved[k] }; }, board: (v) => (S.board = Number(v)),
+  topay: () => { if (!validateDetails()) { toast("Please fix the highlighted fields"); return; } S.hist.push("details"); S.scr = "pay"; S.err = {}; },
+  paym: (v) => (S.pay = v), usewallet: () => (S.useWallet = !S.useWallet),
+  applycpn: () => { const c = COUPONS.find((x) => x.code === S.cin.trim().toUpperCase()), f = fees(), why = !c ? "That code is not valid" : couponCheck(c, f.sub + f.snack, S.trip.kind); if (why) { S.err = { cpn: why }; return; } S.coupon = c; S.err = {}; toast(`${c.code} applied`); },
+  usecpn: (v) => { S.coupon = COUPONS.find((c) => c.code === v); S.err = {}; }, rmcpn: () => { S.coupon = null; S.cin = ""; }, savecpn: (v) => { S.savedCoupon = S.savedCoupon === v ? null : v; toast(S.savedCoupon ? `${v} will be applied at checkout` : "Removed"); },
+  paynow: () => { if (!validatePay()) { toast("Check your payment details"); return; } S.proc = { s: "work" }; setTimeout(() => { if (!S.proc) return; if (fees().payable > 0 && S.pay === "UPI" && /fail/i.test(S.upi)) { S.proc = { s: "fail" }; render(); return; } S.proc = { s: "ok" }; render(); setTimeout(() => { if (S.proc && S.proc.s === "ok") { finishBooking(); render(); } }, 900); }, 1700); },
+  retry: () => { S.upi = "anjali@okbank"; S.proc = null; ACT.paynow(); }, procclose: () => { S.proc = null; },
+  open: (v) => { S.ticket = S.tickets.find((t) => t.code === v); S.qr = false; go("ticket"); }, closeqr: () => (S.qr = false), say: (v) => toast(v),
+  download: () => { fileOut(`tikko-${S.ticket.code}.txt`, ticketText(S.ticket), "text/plain"); toast("Ticket saved"); },
+  ics: () => { const t = S.ticket; fileOut(`tikko-${t.code}.ics`, ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tikko//EN", "BEGIN:VEVENT", `UID:${t.code}@tikko`, `DTSTART:${icsTime(t)}`, `SUMMARY:${t.title}`, `DESCRIPTION:Tikko ${t.code}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n"), "text/calendar"); toast("Added to calendar file"); },
+  share: async () => { const tx = ticketText(S.ticket); try { if (navigator.share) await navigator.share({ text: tx }); else { await navigator.clipboard.writeText(tx); toast("Ticket copied"); } } catch (e) { toast("Ticket copied"); } },
+  track: () => { S.tr = 0; go("track"); },
+  cancelopen: () => { S.sheet = { type: "cancel", code: S.ticket.code, to: "wallet" }; }, refundto: (v) => (S.sheet.to = v), closesheet: () => (S.sheet = null),
+  cancelgo: () => { const t = S.tickets.find((x) => x.code === S.sheet.code), r = refundOf(t); t.status = "cancelled"; t.refund = r.amount; if (r.amount && S.sheet.to === "wallet") S.wallet += r.amount; S.notifs.unshift({ t: "Ticket cancelled", d: r.amount ? `${rs(r.amount)} refunded ${S.sheet.to === "wallet" ? "to Tikko Cash" : "to your original method in 3 to 5 days"}` : "No refund for this trip", new: true }); S.sheet = null; S.retDate = null; save(); toast(r.amount ? `${rs(r.amount)} refunded` : "Ticket cancelled"); },
+  again: (v) => { const t = S.tickets.find((x) => x.code === v); S.q.mode = t.kind; S.q.from = t.from; S.q.to = t.to; S.q.date = addDays(1); S.q.way = "one"; S.tab = "home"; S.scr = "home"; S.hist = []; toast("Trip filled in. Pick a date and search"); },
+  bookreturn: () => { const ret = S.retDate; S.q.from = S.ticket.to; S.q.to = S.ticket.from; S.q.date = ret; S.q.way = "one"; S.retDate = null; S.list = trips(); S.front = S.list[S.list.length - 1]?.id ?? 0; S.hist = ["home"]; S.tab = "home"; S.scr = "results"; toast("Pick your return trip"); },
+  ttab: (v) => (S.tickTab = v), addmoney: () => { S.sheet = { type: "money", amt: 500 }; }, amt: (v) => (S.sheet.amt = Number(v)),
+  moneygo: () => { const a = Math.round(Number(S.sheet.amt)); if (!(a > 0)) return toast("Enter an amount"); S.wallet += a; S.notifs.unshift({ t: "Money added", d: `${rs(a)} added to Tikko Cash`, new: true }); S.sheet = null; save(); toast(`${rs(a)} added`); },
+  addpax: () => { S.sheet = { type: "pax", name: "", age: "", gender: "" }; }, spg: (v) => (S.sheet.gender = v),
+  paxsave: () => { const s = S.sheet; if (s.name.trim().length < 2 || !(Number(s.age) > 0) || !s.gender) return toast("Fill name, age and gender"); S.saved.push({ name: s.name.trim(), age: Number(s.age), gender: s.gender }); S.sheet = null; save(); toast("Passenger saved"); }, delpax: (v) => { S.saved.splice(Number(v), 1); save(); },
+  readall: () => S.notifs.forEach((n) => (n.new = false)), faq: (v) => (S.faq = S.faq === Number(v) ? -1 : Number(v)), signout: () => { if (persist) try { localStorage.removeItem(KEY); } catch (e) {} const d = demo; S = fresh(false); toast("Signed out and data cleared"); },
+  pnrcheck: () => { if (!/^\d{10}$/.test(S.pnr)) return toast("Enter a 10 digit PNR"); const t = S.tickets.find((x) => x.pnr === S.pnr), r = seed(S.pnr); S.pnrRes = t ? { title: t.title, op: t.op, date: t.date, status: t.seats[0].startsWith("WL") ? "WL" : "CNF", pax: t.pax.map((p, i) => [p.name, t.seats[i]]), chart: "Not prepared yet" } : { title: `${CITIES.CLT[0]} → ${CITIES.KOC[0]}`, op: MODES.train.ops[Math.floor(r() * 3)], date: addDays(2), status: r() > 0.5 ? "CNF" : "RAC", pax: [["Passenger 1", r() > 0.5 ? "S4/23" : "RAC 8"]], chart: "Not prepared yet" }; },
+  tab: (v) => { S.tab = v; S.scr = v; S.hist = []; }, go: (v) => go(v), back: () => { S.scr = S.hist.pop() || S.tab; S.err = {}; if (S.scr === "ticket") S.scr = S.tab; },
+};
+const run = (name, value) => { ACT[name](value); render(); };
+
+let demo = 0;
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#play")) return;
+  if (e.isTrusted) stopDemo();
+  const el = e.target.closest("[data-a]"); if (el && ACT[el.dataset.a]) run(el.dataset.a, el.dataset.v);
+});
+document.addEventListener("change", (e) => { const n = e.target.dataset.ch; if (!n) return; stopDemo(); S.q[n] = n === "cls" ? Number(e.target.value) : e.target.value; if (n === "date" && S.q.ret < S.q.date) S.q.ret = S.q.date; render(); });
+document.addEventListener("input", (e) => {
+  const d = e.target.dataset; if (e.isTrusted) stopDemo();
+  if (d.px) { const [i, k] = d.px.split(":"); S.pax[i] = { ...(S.pax[i] || {}), [k]: e.target.value }; }
+  else if (d.ct) S.contact[d.ct] = e.target.value;
+  else if (d.f) { const k = d.f, v = e.target.value; if (k === "cn") { const x = v.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim(); e.target.value = x; S.card.n = x; } else if (k === "ce") { let x = v.replace(/\D/g, "").slice(0, 4); if (x.length > 2) x = x.slice(0, 2) + "/" + x.slice(2); e.target.value = x; S.card.e = x; } else if (k === "cc") S.card.c = v.replace(/\D/g, ""); else if (k === "upi") S.upi = v; else if (k === "cin") S.cin = v; else if (k === "pnr") S.pnr = v.replace(/\D/g, ""); else if (k === "amt" && S.sheet) { S.sheet.amt = v; document.querySelector(".sheet .cta").textContent = `Add ${rs(Number(v) || 0)}`; } else if (S.sheet && k === "spn") S.sheet.name = v; else if (S.sheet && k === "spa") S.sheet.age = v; }
+});
+document.addEventListener("keydown", (e) => { if (e.isTrusted) stopDemo(); if ((e.key === "Enter" || e.key === " ") && e.target.matches(".tk")) { e.preventDefault(); run("front", e.target.dataset.v); } });
+function stopDemo() { if (demo) { demo = 0; $("#play").textContent = "▶ Play demo"; } }
+async function playDemo(loop) {
+  S = fresh(false); S.coupon = null; render();
+  const me = ++playDemo.n; demo = me; $("#play").textContent = "■ Stop demo";
+  const setp = (a) => () => { S.pax = a; };
+  const steps = [
+    [1800, () => run("way", "round")], [1200, () => run("search")], [2200, () => run("front", 0)], [1500, () => run("sort", "cheap")], [1800, () => run("pick", S.list[S.list.length - 1].id)],
+    [1400, () => run("seat", "3A")], [1000, () => run("seat", "3B")], [1500, () => run("seatsdone")], [1500, () => { S.pax = [{ name: "Anjali Nair", age: 28, gender: "F" }, { name: "Arjun Nair", age: 31, gender: "M" }]; render(); }],
+    [1500, () => run("topay")], [1400, () => run("usecpn", "TIKKO10")], [1800, () => run("paynow")], [4200, () => {}], [2600, () => { S.qr = true; render(); }], [2600, () => { S.qr = false; render(); }],
+    [1500, () => run("tab", "offers")], [2200, () => { S.q.mode = "movie"; run("tab", "home"); }], [1400, () => run("movie", 1)], [1600, () => run("shows")], [1600, () => { const th = S.list.find((x) => x.shows.some((s) => s.fill !== "sold")), t = th.shows.find((s) => s.fill !== "sold"); run("show", `${th.id}:${t.t}:${t.fmt}:${t.lang}:${t.audi}`); }],
+    [1400, () => run("seat", "D4")], [900, () => run("seat", "D5")], [1500, () => run("seatsdone")], [1500, () => run("snack", "0:1")], [1500, () => run("snackdone")], [1500, () => run("topay")], [1800, () => run("paynow")], [4200, () => {}], [2500, () => run("tab", "tickets")], [2500, () => {}],
+  ];
+  for (const [wait, step] of steps) { await new Promise((r) => setTimeout(r, wait)); if (demo !== me) return; step(); }
+  if (loop) return playDemo(true);
+  stopDemo();
+}
+playDemo.n = 0;
+$("#play").addEventListener("click", () => (demo ? stopDemo() : playDemo(false)));
+render();
+if (window.self !== window.top) playDemo(true);
+</script>
+</body>
+</html>

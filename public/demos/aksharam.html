@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aksharam: learning app prototype by Project Labs X</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--lav:#dcdcee;--lav2:#cdcfe6;--ink:#0a0a0b;--muted:#6d6e80;--card:#101012;--red:#ff4d4d}
+body{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;background:#8a8ca1;color:var(--ink);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px;color:#0a0a0b}
+.logo{font-size:26px;font-weight:700}.logo small{font-size:12px;font-weight:500;margin-left:10px;opacity:.7}
+.play{background:#0a0a0b;color:#fff;border-radius:99px;padding:10px 20px;font-weight:600}
+main{display:flex;justify-content:center;padding:0 14px 18px}
+.phone{width:min(390px,100%);height:calc(100vh - 96px);min-height:660px;max-height:844px;background:var(--lav);border:10px solid #b4b5c6;border-radius:52px;box-shadow:0 30px 70px rgba(0,0,0,.3);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.phone.dark{background:#0b0b0c;border-color:#2b2b30;color:#fff}
+.status{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 4px;font-size:14px;font-weight:600}
+.status span{width:104px;height:30px;border-radius:20px;background:#000}
+.screen{flex:1;overflow-y:auto;padding:8px 16px 104px;scrollbar-width:none;position:relative}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.muted{color:var(--muted);font-size:12.5px}.dark .muted{color:#8c8c96}
+.circle{width:48px;height:48px;border-radius:99px;background:#000;color:#fff;display:grid;place-items:center;font-size:19px;flex:none}
+.circle.w{background:#fff;color:#000}
+.pillb{background:#000;color:#fff;border-radius:99px;padding:14px 22px;font-size:16px}
+h1{font-size:36px;line-height:1.05;font-weight:700;letter-spacing:-.02em}
+.hl{background:linear-gradient(transparent 68%,#000 68% 92%,transparent 92%);padding-right:4px}
+.dark .hl{background:none}
+.splash{display:flex;flex-direction:column;height:100%}
+.art{flex:1;display:grid;place-items:center;min-height:200px}
+.art svg{width:100%;max-width:290px;height:auto}
+.big{background:#000;color:#fff;border-radius:34px;padding:22px 22px 18px;position:relative}
+.big h1{font-size:40px}.big h1 span{display:block;color:#8d8e9c;font-size:24px;font-weight:500;margin-top:2px}
+.big .arrow{position:absolute;right:20px;bottom:16px;font-size:40px}
+.slide{display:flex;align-items:center;gap:12px;background:var(--lav2);border-radius:99px;padding:6px 20px 6px 6px;margin-top:12px;touch-action:none;position:relative;overflow:hidden}
+.slide .circle{width:62px;height:62px;position:relative;z-index:2;cursor:grab}
+.slide span{flex:1;text-align:center;font-size:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:16px -16px;padding:0 16px;scrollbar-width:none}
+.chips button{flex:none;display:flex;align-items:center;gap:8px;background:var(--lav2);border-radius:99px;padding:12px 18px;font-size:14px}
+.chips button.on{background:#000;color:#fff}
+.course{display:block;width:100%;text-align:left;border-radius:34px;padding:18px;margin-top:12px;position:relative;overflow:hidden;min-height:196px}
+.course.k{background:#000;color:#fff}.course.l{background:var(--lav2)}
+.course h2{font-size:27px;line-height:1.1;margin:18px 0 14px;max-width:230px}
+.course .top{display:flex;align-items:center;gap:10px;font-size:14px}
+.course .ico{width:46px;height:46px;border-radius:99px;display:grid;place-items:center;font-size:18px}
+.k .ico{background:#26262a}.l .ico{background:#000;color:#fff}
+.join{display:inline-block;border-radius:99px;padding:10px 18px;font-size:13px}
+.k .join{background:#e9e9f5;color:#000}.l .join{background:#000;color:#fff}
+.ring{position:absolute;right:18px;top:18px;width:44px;height:44px}
+.ring text{font-size:11px;font-weight:600}
+.course .deco{position:absolute;right:-6px;bottom:2px;font-size:96px;opacity:.12}
+.stats{font-size:13px;margin-top:14px;display:flex;gap:14px}
+.nav{position:absolute;left:16px;right:16px;bottom:16px;background:#000;border-radius:99px;padding:6px;display:flex;justify-content:space-between;z-index:4}
+.nav button{color:#fff;border-radius:99px;height:46px;padding:0 15px;font-size:13px}
+.nav button.on{background:var(--lav);color:#000;font-weight:600}
+.teach{display:flex;gap:10px;margin:12px 0}
+.face{width:68px;height:68px;border-radius:99px;background:radial-gradient(circle at 40% 30%,#bfbfc9,#4a4a52);display:grid;place-items:center;font-size:38px;filter:grayscale(1);flex:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--lav);border-radius:30px;padding:10px;margin:14px -4px 0}
+.tile{background:#000;color:#fff;border-radius:18px;padding:12px 14px;min-height:78px}
+.tile small{color:#9a9aa6;font-size:12px}.tile b{display:block;font-size:30px;font-weight:600}.tile b i{font-size:13px;color:#9a9aa6;font-style:normal;margin-left:4px}
+.cta{width:100%;background:var(--lav);color:#000;border-radius:99px;padding:16px;font-weight:700;font-size:16px;margin-top:12px}
+.cta.k{background:#000;color:#fff}
+.live{background:#16161a;border-radius:22px;padding:14px;margin-top:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:9px;background:var(--red);margin-right:6px;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* call */
+.vid{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#34343b,#0e0e11 70%);aspect-ratio:3/3.4;display:grid;place-items:center}
+.vid .tp{width:78%;max-width:260px}
+.vid .name{position:absolute;left:12px;bottom:10px;background:#000a;border-radius:99px;padding:4px 12px;font-size:12.5px}
+.vid .me{position:absolute;right:10px;top:10px;width:92px;height:122px;border-radius:18px;background:linear-gradient(#3b3b44,#1a1a1f);border:2px solid #2b2b30;overflow:hidden;display:grid;place-items:center;font-size:40px}
+.vid .me video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.strip{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.st{flex:none;width:64px;height:64px;border-radius:16px;background:#1c1c21;display:grid;place-items:center;font-size:12px;position:relative}
+.st.talk{outline:2px solid #fff}
+.controls{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.controls button{width:52px;height:52px;border-radius:99px;background:#26262b;color:#fff;font-size:20px}
+.controls button.off{background:#fff;color:#000}.controls button.end{background:var(--red);width:64px}
+.seg{display:flex;background:#1c1c21;border-radius:99px;padding:4px;margin:10px 0}
+.seg button{flex:1;color:#fff;border-radius:99px;padding:8px;font-size:13px}.seg button.on{background:#fff;color:#000}
+.board{display:block;width:100%;aspect-ratio:3/2;background:#101014;border-radius:20px;touch-action:none;cursor:crosshair}
+.tools{display:flex;gap:8px;margin-top:8px;align-items:center}
+.sw{width:26px;height:26px;border-radius:99px;border:2px solid transparent}.sw.on{border-color:#fff}
+.tools .t{background:#26262b;color:#fff;border-radius:99px;padding:7px 14px;font-size:13px}
+.chat{background:#16161a;border-radius:20px;padding:12px;height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.msg{max-width:84%;padding:8px 12px;border-radius:16px;background:#26262b;font-size:13.5px}.msg b{display:block;font-size:11.5px;color:#9a9aa6;font-weight:500}
+.msg.me{align-self:flex-end;background:#fff;color:#000}.msg.me b{color:#666}
+.say{display:flex;gap:8px;margin-top:8px}.say input{flex:1;background:#1c1c21;border:0;outline:none;border-radius:99px;padding:12px 16px;color:#fff}
+.say button{background:#fff;color:#000;border-radius:99px;padding:0 18px}
+
+/* player / library */
+.sess{display:flex;gap:12px;width:100%;text-align:left;background:var(--lav2);border-radius:24px;padding:10px;margin-top:10px;align-items:center}
+.sess img,.sess .th{width:92px;height:62px;border-radius:14px;object-fit:cover;background:#101014;flex:none}
+.sess b{display:block;font-size:15px;line-height:1.2}
+.rec{display:inline-block;background:#000;color:#fff;border-radius:99px;padding:2px 9px;font-size:11px;margin-top:4px}
+.scrub{width:100%;accent-color:#fff;margin-top:10px}
+.chap{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;background:#16161a;border-radius:14px;margin-top:6px;font-size:14px}
+.chap i{font-style:normal;color:#9a9aa6;font-size:12.5px;width:42px}
+.ai{position:absolute;inset:60px 0 0;background:var(--lav);border-radius:30px 30px 0 0;z-index:6;padding:16px;display:flex;flex-direction:column;animation:up .3s;box-shadow:0 -14px 40px rgba(0,0,0,.35)}
+@keyframes up{from{translate:0 60%}}
+.ai .log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0;scrollbar-width:none}
+.bub{max-width:86%;padding:10px 14px;border-radius:20px;background:#fff;color:#000;font-size:14px}.bub.me{align-self:flex-end;background:#000;color:#fff}
+.sugg{display:flex;gap:6px;flex-wrap:wrap}.sugg button{background:var(--lav2);color:#000;border-radius:99px;padding:7px 12px;font-size:13px}
+.ai .say input{background:#fff;color:#000}.ai .say button{background:#000;color:#fff}
+.empty{text-align:center;color:var(--muted);padding:50px 10px}.empty b{display:block;font-size:48px;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;background:#000;color:#fff;border-radius:99px;padding:11px 22px;font-size:14px;z-index:9;pointer-events:none}
+</style>
+</head>
+<body>
+<header><div class="logo">aksharam<small>Learning app · prototype with sample data</small></div><button class="play" id="play">▶ Play demo</button></header>
+<main id="app"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+let toastTimer;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), 2400); }
+
+const CATS = [["All", "▦"], ["IT & Software", "💻"], ["Business", "💼"], ["Media", "🎬"], ["Languages", "🗣"]];
+const COURSES = [
+  { id: 0, cat: "IT & Software", title: "Flutter Masterclass Dart, APIs", ico: "💻", dark: true, got: 3, of: 5, students: 9530, left: 237, hours: 2.5, articles: 2, res: 3, dev: 2, teachers: [0, 1], live: true, about: "Build real mobile apps from scratch: Dart basics, widgets, state, calling APIs and publishing. Small lessons, big wins." },
+  { id: 1, cat: "Business", title: "Sales Skills for Startups", ico: "💼", dark: false, got: 2, of: 5, students: 4210, left: 112, hours: 4, articles: 6, res: 5, dev: 2, teachers: [2, 3], live: false, about: "Sales Skills for Startups is a practical learning experience designed to help founders and early teams sell with confidence. The course focuses on real-world strategies, from understanding customers to closing deals." },
+  { id: 2, cat: "Languages", title: "Spoken English in 30 Days", ico: "🗣", dark: true, got: 1, of: 5, students: 15880, left: 540, hours: 6, articles: 12, res: 8, dev: 3, teachers: [1, 3], live: false, about: "Speak clearly and confidently with daily speaking practice, pronunciation drills and live conversation circles." },
+  { id: 3, cat: "Media", title: "Video Editing for Reels", ico: "🎬", dark: false, got: 4, of: 5, students: 7320, left: 80, hours: 3.5, articles: 4, res: 6, dev: 2, teachers: [0, 2], live: false, about: "Cut, colour and caption short videos that people watch to the end, using only a phone and free tools." },
+];
+const TEACHERS = [{ n: "Meera Nair", e: "👩‍🏫" }, { n: "Arjun Das", e: "👨‍🏫" }, { n: "Sana Fathima", e: "👩‍💻" }, { n: "Kiran Menon", e: "🧑‍🎨" }];
+const STUDENTS = [["Anu", "👧"], ["Fahad", "👦"], ["Neha", "👩"], ["Joel", "🧑"]];
+
+/* teacher's board script: [start second, colour, points]; one point every 0.06 s */
+const W = 600, H = 400;
+const SCRIPT = [
+  [4, "#fff", [[80, 330], [80, 60]]], [5, "#fff", [[80, 330], [540, 330]]],
+  [7, "#8d8e9c", [[130, 330], [130, 250], [190, 250], [190, 330]]], [9, "#8d8e9c", [[240, 330], [240, 190], [300, 190], [300, 330]]],
+  [11, "#8d8e9c", [[350, 330], [350, 130], [410, 130], [410, 330]]], [13, "#fff", [[150, 230], [270, 170], [380, 110], [470, 70]]],
+  [14.5, "#fff", [[440, 62], [472, 68], [456, 94]]],
+];
+const scriptStrokes = (scale = 1) => SCRIPT.map(([at, color, pts]) => {
+  const pp = [];
+  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 8; k++) pp.push([pts[i][0] + ((pts[i + 1][0] - pts[i][0]) * k) / 8, pts[i][1] + ((pts[i + 1][1] - pts[i][1]) * k) / 8, (at + (i * 8 + k) * 0.06) * scale]);
+  pp.push([...pts[pts.length - 1], (at + (pts.length - 1) * 8 * 0.06) * scale]);
+  return { by: "teacher", color, pts: pp };
+});
+const CHATSCRIPT = [[3, "Meera", "Welcome everyone! Today we look at how a widget tree grows."], [8, "Fahad", "Ma'am, is that the state or the widget?"], [10, "Meera", "Good question. The bars are widgets, the line is our state over time."], [15, "Anu", "That makes it clear, thank you!"]];
+const NOTES = ["A widget tree describes the UI as nested pieces.", "State changes rebuild only the widgets that depend on it.", "Keep widgets small, so changes stay cheap."];
+
+const seedSessions = () => [
+  { id: 1, title: "Flutter Masterclass · Widgets and state", teacher: 0, date: "18 Dec 2026", dur: 2520, strokes: scriptStrokes(1 / 18), chat: CHATSCRIPT.map(([t, w, x]) => ({ u: t / 18, who: w, text: x })), thumb: null, notes: NOTES },
+  { id: 2, title: "Sales Skills · Closing the first deal", teacher: 2, date: "15 Dec 2026", dur: 1860, strokes: scriptStrokes(1 / 18), chat: CHATSCRIPT.map(([t, w, x]) => ({ u: t / 18, who: w, text: x })), thumb: null, notes: ["Start with the customer's problem, not your product.", "Ask for the next step in every call.", "Follow up within a day."] },
+];
+const fresh = () => ({ scr: "splash", tab: "home", cat: "All", course: 0, enrolled: { 0: true }, call: null, sessions: seedSessions(), play: null, ai: false, aiLog: [{ me: false, t: "Hi Anjali! I'm your study assistant. Ask me for a quiz, a summary or a study plan." }], nextId: 3 });
+let S = fresh();
+
+const BOARD_ART = { fg: "#d6d6e4" };
+function paint(ctx, strokes, upTo) {
+  ctx.clearRect(0, 0, W, H); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = 5;
+  ctx.fillStyle = "rgba(255,255,255,.05)"; for (let x = 20; x < W; x += 40) for (let y = 20; y < H; y += 40) ctx.fillRect(x, y, 2, 2);
+  for (const s of strokes) {
+    const pts = s.pts.filter((p) => p[2] <= upTo); if (!pts.length) continue;
+    ctx.strokeStyle = s.color; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (const p of pts) ctx.lineTo(p[0], p[1]); if (pts.length === 1) ctx.lineTo(pts[0][0] + 0.1, pts[0][1]); ctx.stroke();
+  }
+}
+const teacherSvg = (talk) => `<svg class="tp" viewBox="0 0 220 220" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="110" cy="80" r="40" fill="#1a1a1f"/><path d="M70 66q40-44 80 0" fill="#fff" stroke="none"/><circle cx="95" cy="82" r="4" fill="#fff"/><circle cx="125" cy="82" r="4" fill="#fff"/><path d="${talk ? "M98 102q12 14 24 0" : "M98 104q12 6 24 0"}"><animate attributeName="d" dur="${talk ? ".35s" : "0s"}" repeatCount="indefinite" values="M98 102q12 14 24 0;M100 104q10 3 20 0;M98 102q12 14 24 0"/></path><path d="M40 220q0-70 70-70t70 70"/><path d="M110 150v18"/><rect x="150" y="150" width="46" height="30" rx="5" transform="rotate(-16 173 165)" fill="#1a1a1f"/></svg>`;
+const ART = `<svg viewBox="0 0 300 250" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M60 40l55-10 40 24-60 18z" fill="#000"/><path d="M95 62v22q22 10 44 0V62" /><path d="M175 70q20-10 50 6M200 40l25 24" /><path d="M200 24q8-16 24-10" /><path d="M40 120q0 40 20 60h90q-2-60-14-70" /><circle cx="102" cy="120" r="28" fill="#fff"/><path d="M80 112q22-24 44 0" fill="#000"/><circle cx="92" cy="122" r="3" fill="#000"/><circle cx="114" cy="122" r="3" fill="#000"/><path d="M96 134q6 4 12 0"/><rect x="150" y="150" width="110" height="68" rx="8" fill="#000" transform="rotate(-6 205 184)"/><circle cx="205" cy="184" r="9" fill="#fff"/><path d="M20 232h260"/><path d="M230 90l14-18 14 18-14 12z" fill="#000"/></svg>`;
+const COURSE_ART = `<svg viewBox="0 0 300 200" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M150 40v20M120 70l30-12 30 12v40l-30 12-30-12z"/><path d="M60 170q0-50 40-60M240 170q0-50-40-60"/><rect x="190" y="30" width="92" height="64" rx="8" transform="rotate(4 236 62)"/><path d="M206 76v-14M226 76v-26M246 76v-34" /><circle cx="110" cy="120" r="22"/><path d="M40 190h220"/></svg>`;
+
+/* ---- screens ---- */
+const ring = (a, b) => { const r = 18, c = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="${(c * a) / b} ${c}" transform="rotate(-90 22 22)" stroke-linecap="round"/><text x="22" y="26" text-anchor="middle" fill="currentColor">${a}/${b}</text></svg>`; };
+function splash() {
+  return `<div class="splash"><div class="row"><div class="circle">👀</div><button class="pillb" data-a="ai">Ai Assistant</button></div><div class="art">${ART}</div>
+    <div class="big"><h1>Your Brain<span>Called It Wants More.</span></h1><div class="muted" style="color:#999;margin-top:26px;font-size:11px">Small lessons. Big wins. Zero pressure.</div><span class="arrow">↘</span></div>
+    <div class="slide" id="slide"><button class="circle" id="knob" aria-label="Get started">📖</button><span>Get Started</span><span style="flex:none;opacity:.6">›››</span></div></div>`;
+}
+function home() {
+  const list = COURSES.filter((c) => S.cat === "All" || c.cat === S.cat);
+  return `<div class="row between"><div class="row"><div class="circle w" style="background:#9a9aae;width:52px;height:52px">🧑‍🎓</div><div><b>Hello, Anjali</b><div class="muted">Progress: 76%</div></div></div><div class="row"><button class="circle" data-a="ai" aria-label="AI assistant">✦</button><button class="circle" data-a="say" data-v="No new notifications" aria-label="Notifications">🔔</button></div></div>
+    <h1 style="margin-top:22px">Invest in your <span class="hl">Education</span></h1>
+    <div class="chips">${CATS.map(([c, i]) => `<button class="${S.cat === c ? "on" : ""}" data-a="cat" data-v="${c}">${i} ${c === "All" ? "" : c}</button>`).join("")}</div>
+    ${list.map((c) => `<button class="course ${c.dark ? "k" : "l"}" data-a="course" data-v="${c.id}"><div class="top"><span class="ico">${c.ico}</span>${c.cat}</div>${ring(c.got, c.of)}<h2>${c.title}</h2><span class="join">${S.enrolled[c.id] ? "CONTINUE" : "JOIN NOW"}</span>
+      ${c.live ? `<span style="margin-left:10px;font-size:12px"><span class="dot"></span>Live now</span>` : ""}<div class="stats"><span>${c.students.toLocaleString("en-IN")} students</span><span>• ${c.left} left</span></div><span class="deco">${c.ico}</span></button>`).join("")}`;
+}
+function course() {
+  const c = COURSES[S.course];
+  return `<div class="row between"><button class="circle w" data-a="tab" data-v="home" aria-label="Back">←</button><button class="circle w" data-a="say" data-v="Saved to your list" aria-label="Save">▤</button></div>
+    <div style="margin:6px 0">${COURSE_ART}</div><h1 style="font-size:32px">${c.title.split(" ").slice(0, 3).join(" ")}</h1><p class="muted" style="margin-top:10px;line-height:1.5">${c.about}</p>
+    <div class="row between" style="margin-top:22px"><b style="font-size:17px">Available Teachers</b><span class="muted">See all</span></div>
+    <div class="teach">${c.teachers.map((t) => `<div title="${TEACHERS[t].n}"><div class="face">${TEACHERS[t].e}</div></div>`).join("")}</div>
+    ${c.live ? `<div class="live"><div class="row between"><div><span class="dot"></span><b>Live class is on</b><div class="muted">${TEACHERS[c.teachers[0]].n} · 14 students inside</div></div><button class="pillb" style="background:#fff;color:#000;padding:10px 18px" data-a="join">Join live</button></div></div>` : `<div class="live"><span class="muted">Next live class: tomorrow, 6:30 pm</span></div>`}
+    <div class="tiles">${[["Hours", c.hours, "hours"], ["Articles", c.articles, "Page"], ["Resources", c.res, "Page"], ["Access On", c.dev, "Devise"]].map(([a, b, u]) => `<div class="tile"><small>${a}</small><b>${b}<i>${u}</i></b></div>`).join("")}</div>
+    <button class="cta" data-a="enroll">${S.enrolled[c.id] ? "✓ Enrolled · Open lessons" : "Enroll now"}</button>`;
+}
+function library() {
+  return `<h1 style="font-size:30px;margin-top:10px">Saved <span class="hl">sessions</span></h1><div class="muted" style="margin-top:8px">Every live class is recorded with its board and chat, so you can replay it any time.</div>
+    ${S.sessions.map((s) => `<button class="sess" data-a="play" data-v="${s.id}">${s.thumb ? `<img src="${s.thumb}" alt="Board snapshot">` : `<div class="th"></div>`}<div><b>${esc(s.title)}</b><div class="muted">${TEACHERS[s.teacher].n} · ${s.date}</div><span class="rec">▶ ${mmss(s.dur)}</span>${s.fresh ? ' <span class="rec" style="background:#ff4d4d">New</span>' : ""}</div></button>`).join("")}`;
+}
+function me() {
+  const mine = COURSES.filter((c) => S.enrolled[c.id]);
+  return `<div class="row"><div class="circle" style="width:64px;height:64px;font-size:30px;background:#9a9aae">🧑‍🎓</div><div><h1 style="font-size:26px">Anjali</h1><div class="muted">Kozhikode · ${S.sessions.length} saved sessions</div></div></div>
+    <h2 style="margin:22px 0 4px;font-size:18px">My learning</h2>${mine.map((c) => `<button class="sess" data-a="course" data-v="${c.id}"><div class="circle">${c.ico}</div><div><b>${c.title}</b><div class="muted">${c.got} of ${c.of} modules</div></div></button>`).join("") || `<div class="empty">Nothing yet. Join a course from Home.</div>`}`;
+}
+function liveScr() {
+  const k = S.call, c = COURSES[k.course], t = TEACHERS[c.teachers[0]];
+  const panel = k.tab === "board" ? `<canvas class="board" id="board" width="${W}" height="${H}" aria-label="Shared whiteboard"></canvas><div class="tools">${["#fff", "#8d8e9c", "#ff4d4d"].map((x) => `<button class="sw ${k.color === x ? "on" : ""}" style="background:${x}" data-a="color" data-v="${x}" aria-label="Pen colour"></button>`).join("")}<button class="t" data-a="clear">Clear mine</button><span class="muted">Draw with your finger</span></div>`
+    : k.tab === "chat" ? `<div class="chat" id="chatlog">${chatHtml(k)}</div><form class="say" id="sayform"><input id="say" placeholder="Message the class" autocomplete="off"><button>Send</button></form>`
+    : `<div class="vid">${teacherSvg(k.talking)}<span class="name">${t.n}${k.talking ? " · speaking" : ""}</span><div class="me">${k.cam ? '<video id="cam" autoplay muted playsinline></video>' : "🧑‍🎓"}</div></div>
+       <div class="strip">${STUDENTS.map(([n, e], i) => `<div class="st ${k.speak === i ? "talk" : ""}">${e}<small style="position:absolute;bottom:3px">${n}</small></div>`).join("")}<div class="st">+10</div></div>`;
+  return `<div class="row between"><button class="circle" style="background:#26262b" data-a="leave" aria-label="Leave">←</button><div style="text-align:center"><b>${c.title.split(" ").slice(0, 2).join(" ")}</b><div class="muted"><span class="dot"></span>LIVE · <span id="clock">${mmss(elapsed())}</span></div></div><span style="width:48px"></span></div>
+    <div class="seg">${[["video", "Class"], ["board", "Board"], ["chat", "Chat"]].map(([v, t2]) => `<button class="${k.tab === v ? "on" : ""}" data-a="ctab" data-v="${v}">${t2}</button>`).join("")}</div>${panel}
+    <div class="controls"><button class="${k.mic ? "" : "off"}" data-a="mic" aria-label="Microphone">${k.mic ? "🎙" : "🔇"}</button><button class="${k.cam ? "" : "off"}" data-a="cam" aria-label="Camera">📷</button><button class="${k.hand ? "off" : ""}" data-a="hand" aria-label="Raise hand">✋</button><button class="end" data-a="end" aria-label="End call">⏻</button></div>`;
+}
+const chatHtml = (k) => liveChat(k).map((m) => `<div class="msg ${m.me ? "me" : ""}"><b>${esc(m.who)}</b>${esc(m.text)}</div>`).join("") || `<div class="muted">No messages yet.</div>`;
+const elapsed = () => (S.call ? (Date.now() - S.call.t0) / 1000 : 0);
+const liveChat = (k) => [...CHATSCRIPT.filter(([t]) => t <= elapsed()).map(([t, who, text]) => ({ t, who, text })), ...k.mine].sort((a, b) => a.t - b.t);
+function player() {
+  const s = S.sessions.find((x) => x.id === S.play.id);
+  return `<div class="row between"><button class="circle" style="background:#26262b" data-a="tab" data-v="library" aria-label="Back">←</button><b style="font-size:14px;text-align:center;flex:1">${esc(s.title)}</b><span style="width:48px"></span></div>
+    <canvas class="board" id="board" width="${W}" height="${H}" style="margin-top:12px" aria-label="Recorded whiteboard"></canvas>
+    <div class="row" style="margin-top:10px"><button class="circle w" id="pp" data-a="pp" aria-label="Play or pause">${S.play.on ? "❚❚" : "▶"}</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Seek"><span class="muted" id="ptime">00:00 / ${mmss(s.dur)}</span></div>
+    <div class="row" style="margin-top:6px"><span class="muted">Teacher</span><b>${TEACHERS[s.teacher].n}</b><button class="t" style="margin-left:auto;background:#26262b;color:#fff;border-radius:99px;padding:6px 12px" data-a="speed">${S.play.speed}×</button></div>
+    <div class="chat" id="plog" style="height:120px;margin-top:10px"></div>
+    <h2 style="font-size:16px;margin:14px 0 4px">Key moments</h2>${[[0.06, "Axes are drawn"], [0.5, "Bars show growth"], [0.9, "The trend line"]].map(([u, t2]) => `<button class="chap" data-a="seek" data-v="${u}"><i>${mmss(u * s.dur)}</i>${t2}</button>`).join("")}
+    <h2 style="font-size:16px;margin:14px 0 4px">Notes</h2><div class="muted" style="line-height:1.6">${s.notes.map((n) => "• " + esc(n)).join("<br>")}</div>`;
+}
+const aiBox = () => `<div class="ai"><div class="row between"><b style="font-size:20px">✦ Ai Assistant</b><button class="circle" data-a="ai" aria-label="Close">✕</button></div><div class="log" id="ailog">${S.aiLog.map((m) => `<div class="bub ${m.me ? "me" : ""}">${esc(m.t)}</div>`).join("")}</div>
+  <div class="sugg">${["Quiz me", "Summarise today's class", "Study plan"].map((x) => `<button data-a="ask" data-v="${x}">${x}</button>`).join("")}</div><form class="say" id="aiform"><input id="aiq" placeholder="Ask anything" autocomplete="off"><button>Send</button></form></div>`;
+
+function render() {
+  const dark = S.scr === "live" || S.scr === "player" || (S.scr === "main" && S.tab === "course");
+  const body = S.scr === "splash" ? splash() : S.scr === "live" ? liveScr() : S.scr === "player" ? player() : ({ home, course, library, me })[S.tab]();
+  const nav = S.scr === "main" ? `<div class="nav">${[["home", "⌂", "Home"], ["library", "▶", "Saved"], ["me", "◔", "Me"]].map(([k, i, t]) => `<button class="${S.tab === k || (S.tab === "course" && k === "home") ? "on" : ""}" data-a="tab" data-v="${k}" aria-label="${t}">${i} ${S.tab === k ? t : ""}</button>`).join("")}<button data-a="join" style="background:#26262b">● Live</button></div>` : "";
+  const keep = render.k === S.scr + S.tab ? $(".screen")?.scrollTop : 0; render.k = S.scr + S.tab;
+  $("#app").innerHTML = `<div class="phone ${dark ? "dark" : ""}"><div class="status">9:41<span></span>▮▮▮ 🔋</div><div class="screen">${body}</div>${nav}${S.ai ? aiBox() : ""}</div>`;
+  if (keep) $(".screen").scrollTop = keep;
+  after();
+}
+function after() {
+  const b = $("#board");
+  if (S.scr === "live" && b) { drawLive(); wireBoard(b); }
+  if (S.scr === "player" && b) drawPlayer();
+  if (S.call?.cam && $("#cam") && S.call.stream) $("#cam").srcObject = S.call.stream;
+  const sf = $("#sayform"); if (sf) sf.onsubmit = (e) => { e.preventDefault(); const i = $("#say"); if (i.value.trim()) { S.call.mine.push({ t: elapsed(), who: "You", text: i.value.trim(), me: true }); i.value = ""; $("#chatlog").innerHTML = chatHtml(S.call); $("#chatlog").scrollTop = 1e6; } };
+  const af = $("#aiform"); if (af) af.onsubmit = (e) => { e.preventDefault(); const i = $("#aiq"); if (i.value.trim()) ask(i.value.trim()); };
+  const sc = $("#scrub"); if (sc) { sc.oninput = () => { S.play.u = sc.value / 1000; drawPlayer(); }; }
+  knob();
+}
+function myStrokes() { return S.call ? S.call.strokes : []; }
+function drawLive() {
+  const b = $("#board"); if (!b) return; const t = elapsed();
+  paint(b.getContext("2d"), [...scriptStrokes(1), ...myStrokes()], t);
+}
+function wireBoard(b) {
+  let cur = null; const at = (e) => { const r = b.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
+  b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); const [x, y] = at(e); cur = { by: "me", color: S.call.color, pts: [[x, y, elapsed()]] }; S.call.strokes.push(cur); drawLive(); };
+  b.onpointermove = (e) => { if (!cur) return; const [x, y] = at(e); cur.pts.push([x, y, elapsed()]); drawLive(); };
+  b.onpointerup = () => (cur = null);
+}
+function knob() {
+  const k = $("#knob"), bar = $("#slide"); if (!k) return; let x0 = null, dx = 0; const max = () => bar.clientWidth - 90;
+  k.onpointerdown = (e) => { x0 = e.clientX; k.setPointerCapture(e.pointerId); k.style.transition = "none"; };
+  k.onpointermove = (e) => { if (x0 === null) return; dx = Math.max(0, Math.min(max(), e.clientX - x0)); k.style.translate = dx + "px 0"; };
+  k.onpointerup = () => { if (x0 === null) return; const go = dx > max() * 0.6 || dx < 4; x0 = null; dx = 0; if (go) run("start"); else { k.style.transition = ".3s"; k.style.translate = "0 0"; } };
+}
+
+/* ---- live call clock ---- */
+setInterval(() => {
+  const k = S.call; if (!k) return; const t = elapsed();
+  const clock = $("#clock"); if (clock) clock.textContent = mmss(t);
+  const talking = CHATSCRIPT.some(([at, w]) => w === "Meera" && t >= at && t < at + 4), speak = CHATSCRIPT.filter(([at, w]) => w !== "Meera" && t >= at && t < at + 3).length ? 1 : -1;
+  if (talking !== k.talking || speak !== k.speak) { k.talking = talking; k.speak = speak; if (k.tab === "video") render(); }
+  if (k.tab === "board") drawLive();
+  if (k.tab === "chat") { const log = $("#chatlog"), n = liveChat(k).length; if (log && log.dataset.n !== String(n)) { log.dataset.n = n; log.innerHTML = chatHtml(k); log.scrollTop = 1e6; } }
+}, 200);
+
+/* ---- player clock ---- */
+let last = 0;
+function drawPlayer() {
+  const p = S.play, s = S.sessions.find((x) => x.id === p.id), b = $("#board"); if (!b) return;
+  paint(b.getContext("2d"), s.strokes.map((st) => ({ ...st, pts: st.pts.map(([x, y, u]) => [x, y, u]) })), p.u);
+  const sc = $("#scrub"); if (sc && document.activeElement !== sc) sc.value = Math.round(p.u * 1000);
+  const pt = $("#ptime"); if (pt) pt.textContent = `${mmss(p.u * s.dur)} / ${mmss(s.dur)}`;
+  const log = $("#plog"); if (log) { const m = s.chat.filter((c) => c.u <= p.u); if (log.dataset.n !== String(m.length)) { log.dataset.n = m.length; log.innerHTML = m.map((c) => `<div class="msg ${c.who === "You" ? "me" : ""}"><b>${esc(c.who)}</b>${esc(c.text)}</div>`).join("") || `<div class="muted">Chat appears here as the class plays.</div>`; log.scrollTop = 1e6; } }
+}
+setInterval(() => {
+  const p = S.play; if (!p || S.scr !== "player") return; const now = performance.now(), dt = (now - last) / 1000; last = now;
+  if (!p.on) return; const s = S.sessions.find((x) => x.id === p.id), len = Math.min(s.dur, 30);
+  p.u = Math.min(1, p.u + (dt * p.speed) / len); if (p.u >= 1) { p.on = false; const pp = $("#pp"); if (pp) pp.textContent = "▶"; } drawPlayer();
+}, 50);
+
+/* ---- assistant ---- */
+function ask(q) {
+  S.aiLog.push({ me: true, t: q });
+  const l = q.toLowerCase();
+  const a = l.includes("quiz") ? "Quick quiz: 1) What does a widget tree describe? 2) What happens when state changes? Reply with your answers and I'll check them."
+    : l.includes("summar") ? "Today's class: widgets nest like a tree, state changes rebuild only what depends on them, and small widgets keep updates cheap."
+    : l.includes("plan") ? "Plan for this week: Mon and Wed, 30 min of lessons. Fri, join the live class. Sunday, replay your saved session and redo the quiz."
+    : "I'm a demo assistant with a few ready answers. Try asking for a quiz, a summary or a study plan.";
+  S.aiLog.push({ me: false, t: a }); S.ai = true; render(); const lg = $("#ailog"); if (lg) lg.scrollTop = 1e6;
+}
+
+/* ---- actions ---- */
+function stopCam() { S.call?.stream?.getTracks().forEach((t) => t.stop()); }
+function saveSession() {
+  const k = S.call, dur = Math.max(2, Math.round(elapsed())), c = COURSES[k.course];
+  const strokes = [...scriptStrokes(1), ...k.strokes].map((s) => ({ ...s, pts: s.pts.filter((p) => p[2] <= dur).map(([x, y, t]) => [x, y, t / dur]) })).filter((s) => s.pts.length);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").fillStyle = "#101014"; cv.getContext("2d").fillRect(0, 0, W, H);
+  paint(cv.getContext("2d"), strokes, 1); // thumbnail of the final board
+  const th = document.createElement("canvas"); th.width = W; th.height = H; const g = th.getContext("2d"); g.fillStyle = "#101014"; g.fillRect(0, 0, W, H); g.drawImage(cv, 0, 0);
+  const chat = [...CHATSCRIPT.filter(([t]) => t <= dur).map(([t, who, text]) => ({ u: t / dur, who, text })), ...k.mine.map((m) => ({ u: m.t / dur, who: "You", text: m.text }))].sort((a, b) => a.u - b.u);
+  const s = { id: S.nextId++, title: `${c.title.split(" ").slice(0, 3).join(" ")} · Live class`, teacher: c.teachers[0], date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }), dur, strokes, chat, thumb: th.toDataURL("image/jpeg", 0.7), notes: NOTES, fresh: true };
+  S.sessions.unshift(s); return s;
+}
+const ACT = {
+  start: () => { S.scr = "main"; S.tab = "home"; }, say: (v) => toast(v), cat: (v) => (S.cat = v), ai: () => (S.ai = !S.ai), ask: (v) => ask(v),
+  tab: (v) => { S.scr = "main"; S.tab = v; if (v === "library") S.sessions.forEach((s) => (s.fresh = false)); },
+  course: (v) => { S.course = Number(v); S.scr = "main"; S.tab = "course"; },
+  enroll: () => { const c = COURSES[S.course]; if (S.enrolled[c.id]) toast("Opening lessons (not part of the demo)"); else { S.enrolled[c.id] = true; toast("You are enrolled"); } },
+  join: () => { S.course = 0; S.call = { course: 0, t0: Date.now(), tab: "video", mic: true, cam: false, hand: false, color: "#fff", strokes: [], mine: [], stream: null, talking: false, speak: -1 }; S.scr = "live"; S.ai = false; },
+  leave: () => { toast("You can rejoin while the class is on"); stopCam(); S.call = null; S.scr = "main"; S.tab = "home"; },
+  ctab: (v) => (S.call.tab = v), mic: () => (S.call.mic = !S.call.mic), hand: () => { S.call.hand = !S.call.hand; if (S.call.hand) toast("Hand raised"); },
+  color: (v) => (S.call.color = v), clear: () => (S.call.strokes = []),
+  cam: async () => {
+    const k = S.call; if (k.cam) { stopCam(); k.cam = false; k.stream = null; return; }
+    try { k.stream = await navigator.mediaDevices.getUserMedia({ video: true }); k.cam = true; render(); } catch { toast("Camera is not available here"); }
+  },
+  end: () => { stopCam(); const s = saveSession(); S.call = null; S.scr = "main"; S.tab = "library"; toast("Class saved to your library"); },
+  play: (v) => { S.play = { id: Number(v), u: 0, on: true, speed: 1 }; last = performance.now(); S.scr = "player"; },
+  pp: () => { const p = S.play; if (p.u >= 1) p.u = 0; p.on = !p.on; last = performance.now(); }, speed: () => (S.play.speed = S.play.speed === 1 ? 2 : S.play.speed === 2 ? 0.5 : 1),
+  seek: (v) => { S.play.u = Number(v); S.play.on = true; last = performance.now(); },
+};
+const run = async (n, v) => { await ACT[n](v); render(); };
+
+let demo = 0;
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#play")) return; if (e.isTrusted) stopDemo();
+  const el = e.target.closest("[data-a]"); if (el && ACT[el.dataset.a]) run(el.dataset.a, el.dataset.v);
+});
+document.addEventListener("keydown", () => stopDemo());
+function stopDemo() { if (demo) { demo = 0; $("#play").textContent = "▶ Play demo"; } }
+async function playDemo(loop) {
+  S = fresh(); render();
+  const me = ++playDemo.n; demo = me; $("#play").textContent = "■ Stop demo";
+  const step = async (ms, fn) => { await new Promise((r) => setTimeout(r, ms)); if (demo !== me) return false; await fn(); return true; };
+  const seq = [[2000, () => run("start")], [1800, () => run("cat", "IT & Software")], [1800, () => run("course", 0)], [2200, () => run("join")], [3000, () => run("ctab", "board")], [8000, () => run("ctab", "chat")], [4500, () => run("ctab", "video")], [3000, () => run("end")], [2200, () => run("play", S.sessions[0].id)], [9000, () => {}], [800, () => run("tab", "home")]];
+  for (const [ms, fn] of seq) if (!(await step(ms, fn))) return;
+  await new Promise((r) => setTimeout(r, 2000));
+  if (loop && demo === me) return playDemo(true);
+  stopDemo();
+}
+playDemo.n = 0;
+$("#play").addEventListener("click", () => (demo ? stopDemo() : playDemo(false)));
+render();
+if (window.self !== window.top) playDemo(true);
+</script>
+</body>
+</html>

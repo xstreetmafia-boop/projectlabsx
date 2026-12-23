@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vandi: ride booking prototype by Project Labs X</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--yellow:#ffc929;--green:#86ef9b;--bg:#0d0d0e;--card:#1b1b1d;--card2:#262628;--muted:#8f8f94;--red:#ff6a4d}
+body{font-family:Outfit,system-ui,sans-serif;font-weight:500;background:#f6c343;color:#fff;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px;color:#111}
+.logo{font-size:26px;font-weight:700}.logo small{font-size:12px;font-weight:500;margin-left:10px;opacity:.7}
+.tabs{display:flex;gap:4px;background:rgba(0,0,0,.12);padding:4px;border-radius:99px}
+.tabs button{padding:8px 20px;border-radius:99px;font-size:14px;color:#111;position:relative}
+.tabs button.on{background:#111;color:#fff}
+.tabs i{position:absolute;top:3px;right:5px;width:9px;height:9px;border-radius:9px;background:var(--red)}
+.play{background:#111;color:var(--yellow);border-radius:99px;padding:10px 20px;font-weight:600}
+main{display:flex;justify-content:center;padding:0 14px 18px}
+.phone{width:min(390px,100%);height:calc(100vh - 96px);min-height:660px;max-height:844px;background:var(--bg);border:10px solid #1d1d1f;border-radius:52px;box-shadow:0 30px 70px rgba(0,0,0,.35),0 0 0 2px #7a6a3a;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 4px;font-size:14px;font-weight:600}
+.status span{width:104px;height:30px;border-radius:20px;background:#000}
+.screen{flex:1;overflow-y:auto;padding:8px 16px 18px;scrollbar-width:none;position:relative}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.muted{color:var(--muted);font-size:13px}
+h1{font-size:22px;font-weight:600}
+.ava{width:40px;height:40px;border-radius:99px;background:linear-gradient(135deg,var(--yellow),var(--red));display:grid;place-items:center;font-size:20px}
+.map{position:relative;border-radius:22px;overflow:hidden;background:#161618;aspect-ratio:4/3;margin-top:12px}
+.map svg{width:100%;height:100%;display:block}
+.map.small{aspect-ratio:auto;height:128px}
+.tag{position:absolute;translate:-22% -170%;background:#fff;color:#111;border-radius:99px;padding:3px 10px 3px 8px;font-size:12px;font-weight:600;white-space:nowrap;display:flex;gap:5px;align-items:center}
+.tag::before{content:"";width:9px;height:9px;border-radius:9px;background:var(--yellow)}
+.tiles{display:grid;gap:10px;margin-top:10px}
+.t{border-radius:22px;padding:14px;text-align:left;color:#111;min-height:92px;position:relative;overflow:hidden}
+.t b{display:block;font-size:19px;font-weight:600}.t small{display:block;font-size:12.5px;opacity:.75;max-width:110px}
+.t .em{position:absolute;right:8px;bottom:4px;font-size:44px}
+.t.w{background:#fff}.t.y{background:var(--yellow)}.t.g{background:var(--green)}
+.r1{grid-template-columns:1fr 1.35fr}.r2{grid-template-columns:1.35fr 1fr}
+.sec{margin:16px 0 4px;font-size:18px;font-weight:600}
+.hist{background:var(--card);border-radius:20px;padding:12px 14px;margin-top:10px;position:relative;overflow:hidden}
+.chip{background:var(--card2);color:var(--green);border-radius:12px;padding:5px 12px;font-size:12.5px}
+.hist .em{position:absolute;right:10px;bottom:6px;font-size:32px}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:4px 0}
+.bar .x{color:var(--red)}
+.back{width:34px;height:34px;border-radius:99px;background:var(--card)}
+.search{width:100%;background:var(--card);border:0;outline:none;border-radius:16px;padding:14px 16px;margin:12px 0 6px}
+.place{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:12px 14px;margin-top:8px}
+.place i{font-style:normal;width:34px;height:34px;border-radius:99px;background:var(--card2);display:grid;place-items:center}
+.list{background:var(--card);border-radius:22px;padding:6px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:16px;border:1.5px solid transparent}
+.opt.on{border-color:var(--green);background:var(--card2)}
+.opt .em{font-size:28px;width:38px;text-align:center}
+.opt div{flex:1}.opt small{display:block;color:var(--muted);font-size:12px}
+.cash{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border-radius:16px;padding:13px 14px;margin-top:10px}
+.cash i{font-style:normal;background:var(--green);color:#111;border-radius:6px;padding:0 5px}
+.foot{display:flex;gap:8px;margin-top:12px}
+.go{flex:1;background:var(--green);color:#111;border-radius:16px;padding:15px;font-weight:700;font-size:16px}
+.sq{width:54px;border-radius:16px;background:#fff;color:#111;font-size:20px}
+.sheet{background:var(--card);border-radius:24px;padding:14px;margin-top:12px}
+.pulse{width:64px;height:64px;border-radius:99px;background:var(--yellow);margin:12px auto;position:relative;display:grid;place-items:center;font-size:28px;color:#111}
+.pulse::before,.pulse::after{content:"";position:absolute;inset:0;border-radius:99px;border:2px solid var(--yellow);animation:ping 1.8s infinite}
+.pulse::after{animation-delay:.9s}
+@keyframes ping{to{scale:2.6;opacity:0}}
+.otp{background:var(--yellow);color:#111;border-radius:12px;padding:4px 12px;font-weight:700;letter-spacing:.2em}
+.progress{height:6px;background:var(--card2);border-radius:99px;margin-top:12px;overflow:hidden}.progress i{display:block;height:100%;background:var(--green);border-radius:99px}
+.stars{display:flex;justify-content:center;gap:6px;font-size:34px;margin:10px 0}
+.stars button{filter:grayscale(1);opacity:.5}.stars button.on{filter:none;opacity:1}
+.empty{text-align:center;color:var(--muted);padding:60px 10px}.empty b{display:block;font-size:50px;margin-bottom:8px}
+.toggle{width:46px;height:26px;border-radius:99px;background:#444;position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:99px;background:#fff;transition:.2s}
+.toggle.on{background:var(--green)}.toggle.on::after{left:23px}
+.toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;background:#111;color:#fff;border-radius:99px;padding:11px 22px;font-size:14px;z-index:9;pointer-events:none}
+</style>
+</head>
+<body>
+<header><div class="logo">vandi<small>Ride booking · prototype with sample data</small></div><nav class="tabs" id="tabs"></nav><button class="play" id="play">▶ Play demo</button></header>
+<main id="app"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// places sit on the road grid of the map: [column, row]
+const PLACES = { "Home, Nadakkavu": [1, 5], "Mananchira Square": [4, 2], "Kozhikode Beach": [7, 1], "Medical College": [7, 5], "Calicut Airport": [1, 1], "Railway Station": [5, 4], "Office, Mavoor Road": [6, 3] };
+const HOME = "Home, Nadakkavu", OFFICE = "Office, Mavoor Road";
+const OPTS = {
+  ride: [
+    { id: "bike", icon: "🛵", name: "Scooter", sub: "Affordable rides", base: 20, per: 9, speed: 2.6 },
+    { id: "auto", icon: "🛺", name: "3 Wheeler", sub: "Quick auto rides", base: 30, per: 13, speed: 3 },
+    { id: "mini", icon: "🚗", name: "Mini cab", sub: "AC, up to 4 people", base: 50, per: 17, speed: 3.2 },
+    { id: "sedan", icon: "🚕", name: "Sedan", sub: "Comfort ride", base: 70, per: 22, speed: 3.2 },
+  ],
+  ship: [
+    { id: "tempo", icon: "🛻", name: "Tempo", sub: "Up to 750 kg", base: 120, per: 26, speed: 3.6 },
+    { id: "mtruck", icon: "🚚", name: "Mini truck", sub: "Up to 1.5 tonnes", base: 180, per: 34, speed: 3.8 },
+    { id: "lorry", icon: "🚛", name: "Lorry", sub: "Up to 6 tonnes", base: 320, per: 58, speed: 4 },
+  ],
+};
+const BOTS = [["Suresh K", "4.8"], ["Faisal M", "4.9"], ["Dinesh P", "4.7"]];
+const ME = { name: "Rashid", rating: "4.9" };
+const PAYS = ["Cash", "UPI", "Wallet"];
+
+const $ = (s) => document.querySelector(s);
+const rs = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let toastTimer;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), 2200); }
+const seed = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; };
+
+const fresh = () => ({
+  view: "rider", scr: "home", kind: "ride", drop: null, opt: "bike", pay: "Cash", q: "", R: null, rating: 0, next: 7,
+  hist: [{ id: "PO123RT", who: "Steve Paimin", from: HOME, to: "Mananchira Square", em: "🚗" }, { id: "RO213KS", who: "Tianna Moore", from: "Railway Station", to: "Kozhikode Beach", em: "🚕" }],
+  me: { online: true, earned: 1240, trips: 11 },
+});
+let S = fresh();
+
+/* ---- map ---- */
+const dist = (a, b) => 0.6 + (Math.abs(PLACES[a][0] - PLACES[b][0]) + Math.abs(PLACES[a][1] - PLACES[b][1])) * 0.55;
+const pt = ([c, r]) => [c * 50, r * 50];
+function cube(x, y, s, col) {
+  return `<g><polygon points="${x},${y - s} ${x + s},${y - s / 2} ${x},${y} ${x - s},${y - s / 2}" fill="${col}"/><polygon points="${x - s},${y - s / 2} ${x},${y} ${x},${y + s} ${x - s},${y + s / 2}" fill="#b78d10"/><polygon points="${x + s},${y - s / 2} ${x},${y} ${x},${y + s} ${x + s},${y + s / 2}" fill="#d9a914"/></g>`;
+}
+const cityBlocks = (() => {
+  const r = seed("vandi-map"); let b = [];
+  for (let c = 0; c < 8; c++) for (let row = 0; row < 6; row++) {
+    const x = c * 50 + 56 - 50 + 6, y = row * 50 + 6, d = 6 + Math.floor(r() * 26);
+    b.push({ x: c * 50 + 6 + 0, y: row * 50 + 6, w: 38, h: 38, d });
+  }
+  return b.map(({ x, y, w, h, d }) => { const o = d * 0.35, v = d * 0.7;
+    return `<polygon points="${x + w},${y} ${x + w - o},${y - v} ${x + w - o},${y + h - v} ${x + w},${y + h}" fill="#202023"/><polygon points="${x},${y + h} ${x - o},${y + h - v} ${x + w - o},${y + h - v} ${x + w},${y + h}" fill="#2a2a2e"/><rect x="${x - o}" y="${y - v}" width="${w}" height="${h}" fill="#38383d"/>`; }).join("");
+})();
+const routeD = (a, b) => { const [x1, y1] = pt(PLACES[a]), [x2, y2] = pt(PLACES[b]); return `M${x1} ${y1} H${x2} V${y2}`; };
+function approachD(a) { const [c, r] = PLACES[a], sc = c > 4 ? c - 3 : c + 3, sr = r > 2 ? r - 1 : r + 1; return `M${sc * 50} ${sr * 50} V${r * 50} H${c * 50}`; }
+function map(from, to, opts = {}) {
+  const [fx, fy] = pt(PLACES[from]), [tx, ty] = to ? pt(PLACES[to]) : [0, 0], R = S.R;
+  const view = opts.view || "0 0 400 300";
+  return `<div class="map ${opts.small ? "small" : ""}"><svg viewBox="${view}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#141416"/>${cityBlocks}
+    ${R && (R.status === "accepted" || R.status === "arrived") ? `<path id="approach" d="${approachD(from)}" fill="none" stroke="#666" stroke-width="3" stroke-dasharray="4 5"/>` : ""}
+    ${to ? `<path id="route" d="${routeD(from, to)}" fill="none" stroke="#ffc929" stroke-width="4" stroke-linejoin="round" style="filter:drop-shadow(0 0 5px #ffc92988)"/>${cube(tx, ty, 9, "#86ef9b")}` : ""}
+    ${cube(fx, fy, 10, "#ffc929")}
+    <g id="veh" style="display:none"><circle r="13" fill="#fff"/><text id="vemo" y="6" text-anchor="middle" font-size="17">🚗</text></g></svg>
+    ${opts.tag ? `<span class="tag" style="left:${(fx / 400) * 100}%;top:${(fy / 300) * 100}%">${opts.tag}</span>` : ""}</div>`;
+}
+function vehicle() {
+  const R = S.R, veh = $("#veh"); if (!veh || !R) return;
+  const path = R.status === "started" || R.status === "completed" ? $("#route") : $("#approach");
+  if (!path) { veh.style.display = "none"; return; }
+  const p = path.getPointAtLength(path.getTotalLength() * Math.min(1, R.prog));
+  veh.style.display = ""; veh.setAttribute("transform", `translate(${p.x} ${p.y})`); $("#vemo").textContent = optOf(R).icon;
+  const bar = $("#pbar"); if (bar) bar.style.width = Math.round(R.prog * 100) + "%";
+}
+
+/* ---- helpers ---- */
+const optOf = (R) => [...OPTS.ride, ...OPTS.ship].find((o) => o.id === R.opt);
+const fareOf = (o, a, b) => Math.round((o.base + dist(a, b) * o.per) / 5) * 5;
+const eta = (o, a, b) => Math.max(2, Math.round(dist(a, b) * o.speed));
+
+/* ---- rider ---- */
+function riderHome() {
+  return `<div class="row between"><div><h1>Hello, Anjali</h1><div class="muted">Where do you want to go?</div></div><div class="ava">🧑</div></div>
+    ${map(HOME, null, { view: "0 150 280 130", small: true })}
+    <div class="tiles r1"><button class="t w" data-a="new" data-v="ride"><b>📍 New Trip</b></button><button class="t y" data-a="new" data-v="bike"><b>Scooter</b><small>Get a fantasy ride</small><span class="em">🛵</span></button></div>
+    <div class="tiles r2"><button class="t g" data-a="new" data-v="ship"><b>Shipment</b><small>Hire trucks safely</small><span class="em">🚚</span></button><button class="t w" data-a="office"><b>💼 Office</b></button></div>
+    <div class="row between sec"><span>Onboard</span><span class="muted" style="color:var(--yellow)">View History</span></div>
+    ${S.hist.map((h, i) => `<div class="hist"><div class="row"><div class="ava" style="width:34px;height:34px;font-size:16px">🧑</div><div style="flex:1"><b>${h.id}</b><div class="muted">${esc(h.who)}</div></div><button class="chip" data-a="again" data-v="${i}">Order again</button></div>
+      <div class="row between" style="margin-top:10px"><div><div class="muted">Pick-up</div>${esc(h.from)}</div><div style="text-align:right;margin-right:46px"><div class="muted">Destination</div>${esc(h.to)}</div></div><span class="em">${h.em}</span></div>`).join("")}`;
+}
+function dest() {
+  const q = S.q.trim().toLowerCase(), list = Object.keys(PLACES).filter((p) => p !== HOME && (!q || p.toLowerCase().includes(q)));
+  return `<div class="bar"><button class="back" data-a="home" aria-label="Back">‹</button><b>${S.kind === "ship" ? "Where should we deliver?" : "Where to?"}</b><span style="width:34px"></span></div>
+    <div class="muted">📍 Pick-up: ${HOME}</div><input class="search" id="q" placeholder="Search destination" value="${esc(S.q)}" autocomplete="off">
+    <div id="plist">${list.map((p) => `<button class="place" data-a="pick" data-v="${p}"><i>📍</i><div style="flex:1">${p}<div class="muted">${dist(HOME, p).toFixed(1)} km</div></div></button>`).join("") || `<div class="empty">No place found.</div>`}</div>`;
+}
+function rides() {
+  const list = OPTS[S.kind], cur = list.find((o) => o.id === S.opt) || list[0];
+  return `<div class="bar"><button class="back" data-a="dest" aria-label="Back">‹</button><b>Available rides</b><button class="x" data-a="home">Cancel</button></div>
+    ${map(HOME, S.drop, { tag: "Your location" })}
+    <button class="cash" data-a="payc"><i>₹</i><span style="flex:1;text-align:left">${S.pay} payment</span>›</button>
+    <div class="list">${list.map((o) => `<button class="opt ${cur.id === o.id ? "on" : ""}" data-a="opt" data-v="${o.id}"><span class="em">${o.icon}</span><div><b>${o.name}</b><small>${o.sub} · ${eta(o, HOME, S.drop)} min away</small></div><b>${rs(fareOf(o, HOME, S.drop))}</b></button>`).join("")}</div>
+    <div class="foot"><button class="go" data-a="confirm">Confirm ${cur.name}</button><button class="sq" data-a="say" data-v="Scheduling is not in the demo" aria-label="Schedule">🗓</button></div>`;
+}
+function live() {
+  const R = S.R, o = optOf(R), status = R.status;
+  const head = `<div class="bar"><span style="width:34px"></span><b>${{ searching: "Finding your driver", accepted: "Driver on the way", arrived: "Driver has arrived", started: "On your trip", completed: "Trip finished" }[status]}</b><span style="width:34px"></span></div>`;
+  const m = map(R.from, R.to, { tag: status === "started" ? "Heading to " + R.to.split(",")[0] : "Pick-up" });
+  if (status === "searching") return head + m + `<div class="sheet" style="text-align:center"><div class="pulse">${o.icon}</div><b>Looking for a ${o.name.toLowerCase()} near you…</b><div class="muted">${rs(R.fare)} · ${R.pay}</div><button class="go" style="margin-top:14px;width:100%;background:var(--card2);color:#fff" data-a="cancel">Cancel request</button></div>`;
+  if (status === "completed") return `<div class="empty" style="padding-top:20px"><b>✅</b><h1>You have arrived</h1><div class="muted">${esc(R.to)}</div></div>
+    <div class="sheet"><div class="row between"><span>Fare (${R.pay})</span><b>${rs(R.fare)}</b></div><div class="row between muted" style="margin-top:6px"><span>Distance</span><span>${R.km.toFixed(1)} km</span></div></div>
+    <div class="sheet" style="text-align:center">Rate ${esc(R.driver.name)}<div class="stars">${[1, 2, 3, 4, 5].map((n) => `<button class="${S.rating >= n ? "on" : ""}" data-a="rate" data-v="${n}" aria-label="${n} stars">⭐</button>`).join("")}</div></div><button class="go" style="width:100%;margin-top:12px" data-a="done">Done</button>`;
+  return head + m + `<div class="sheet"><div class="row"><div class="ava">🧔</div><div style="flex:1"><b>${esc(R.driver.name)}</b> ⭐ ${R.driver.rating}<div class="muted">${o.name} · ${R.plate}</div></div><div style="text-align:right">${status === "started" ? `<b>${rs(R.fare)}</b>` : `<div class="muted">Your OTP</div><span class="otp">${R.otp}</span>`}</div></div>
+    ${status === "started" ? `<div class="progress"><i id="pbar" style="width:${Math.round(R.prog * 100)}%"></i></div>` : `<div class="progress"><i id="pbar" style="width:${Math.round(R.prog * 100)}%"></i></div><div class="muted" style="margin-top:8px">${status === "arrived" ? "Share the OTP with your driver to start." : "Arriving in about " + Math.max(1, Math.ceil((1 - R.prog) * 5)) + " min"}</div>`}
+    <div class="foot"><button class="go" style="background:var(--card2);color:#fff" data-a="say" data-v="Calling is not in the demo">📞 Call</button><button class="go" style="background:var(--card2);color:#fff" data-a="say" data-v="Chat is not in the demo">💬 Chat</button>${status !== "started" ? `<button class="go" style="background:var(--card2);color:var(--red)" data-a="cancel">Cancel</button>` : ""}</div></div>`;
+}
+
+/* ---- driver ---- */
+function driver() {
+  const R = S.R, me = S.me, mine = R && R.driver && R.driver.me;
+  const top = `<div class="row between"><div><h1>Hi ${ME.name} 🛵</h1><div class="muted">${me.online ? "You are online" : "You are offline"}</div></div><button class="toggle ${me.online ? "on" : ""}" data-a="online" role="switch" aria-checked="${me.online}" aria-label="Go online"></button></div>
+    <div class="tiles r1"><div class="t y"><small>Today's earnings</small><b>${rs(me.earned)}</b></div><div class="t w"><small>Trips today</small><b>${me.trips}</b></div></div>`;
+  if (!me.online) return top + `<div class="empty"><b>😴</b>Go online to get ride requests.</div>`;
+  if (R && R.status === "searching" && !R.declined) return top + `<div class="sheet" style="border:2px solid var(--yellow)"><div class="row between"><b>New ride request</b><span class="otp" style="letter-spacing:0">${rs(R.fare * 0.8)}</span></div>
+    <div style="margin-top:10px">🟡 ${esc(R.from)}<div class="muted">Pick-up · ${eta(optOf(R), HOME, HOME)} min away</div></div><div style="margin-top:8px">🟢 ${esc(R.to)}<div class="muted">${R.km.toFixed(1)} km · ${optOf(R).name} · ${R.pay}</div></div>
+    <div class="foot"><button class="go" data-a="accept">Accept</button><button class="go" style="background:var(--card2);color:#fff" data-a="decline">Decline</button></div></div>`;
+  if (mine && R.status !== "completed") {
+    const label = { accepted: "Driving to pick-up…", arrived: "Waiting for the rider", started: R.prog >= 1 ? "Drop-off reached" : "Trip in progress…" }[R.status];
+    return top + map(R.from, R.to) + `<div class="sheet"><b>${label}</b><div class="muted">Rider Anjali · OTP ${R.otp}</div><div class="progress"><i id="pbar" style="width:${Math.round(R.prog * 100)}%"></i></div>
+      ${R.status === "arrived" ? `<button class="go" style="width:100%;margin-top:12px" data-a="start">Start trip (OTP ${R.otp})</button>` : ""}
+      ${R.status === "started" ? `<button class="go" style="width:100%;margin-top:12px" data-a="complete" ${R.prog >= 1 ? "" : "disabled"}>Complete trip · ${rs(R.fare * 0.8)}</button>` : ""}</div>`;
+  }
+  return top + `<div class="empty"><b>⏳</b>Waiting for ride requests…<div class="muted" style="margin-top:6px">Request one from the Rider tab.</div></div>`;
+}
+
+function render() {
+  const R = S.R, pending = !!(R && R.status === "searching" && S.me.online && !R.declined);
+  $("#tabs").innerHTML = [["rider", "Rider"], ["driver", "Driver"]].map(([k, t]) => `<button class="${S.view === k ? "on" : ""}" data-a="view" data-v="${k}">${t}${k === "driver" && pending && S.view !== "driver" ? "<i></i>" : ""}</button>`).join("");
+  const key = S.view + S.scr + (R ? R.status : ""), top = key === render.key ? $(".screen")?.scrollTop : 0; render.key = key;
+  const body = S.view === "driver" ? driver() : R && !R.cancelled ? live() : S.scr === "dest" ? dest() : S.scr === "rides" ? rides() : riderHome();
+  $("#app").innerHTML = `<div class="phone"><div class="status">9:41<span></span>▮▮▮ 🔋</div><div class="screen">${body}</div></div>`;
+  if (top) $(".screen").scrollTop = top;
+  vehicle();
+}
+
+/* ---- ride life cycle ---- */
+const ids = () => "VD" + (S.next++) + "KL";
+function assign(by) {
+  const R = S.R; if (!R || R.status !== "searching") return;
+  const bot = BOTS[S.next % BOTS.length];
+  R.driver = by ? { name: ME.name, rating: ME.rating, me: true } : { name: bot[0], rating: bot[1], bot: true };
+  R.plate = by ? "KL 11 AB 2231" : `KL ${10 + (S.next % 10)} ${"CD"[S.next % 2]}${"EF"[S.next % 2]} ${1000 + S.next * 37}`;
+  R.status = "accepted"; R.prog = 0; render();
+}
+setInterval(() => {
+  const R = S.R; if (!R) return;
+  if (R.status === "searching" && Date.now() - R.at > 5500) return assign(false);
+  if (R.status === "accepted") { R.prog += 80 / 5000; if (R.prog >= 1) { R.prog = 1; R.status = "arrived"; R.at = Date.now(); render(); } else vehicle(); }
+  else if (R.status === "arrived" && R.driver.bot && Date.now() - R.at > 2200) { R.status = "started"; R.prog = 0; render(); }
+  else if (R.status === "started") {
+    if (R.prog < 1) { R.prog = Math.min(1, R.prog + 80 / 8000); if (R.prog >= 1 && !R.driver.me) return ACT.complete(); if (R.prog >= 1) render(); else vehicle(); }
+  }
+}, 80);
+
+const ACT = {
+  view: (v) => (S.view = v), home: () => { S.scr = "home"; S.q = ""; }, say: (v) => toast(v),
+  new: (v) => { S.kind = v === "ship" ? "ship" : "ride"; S.opt = v === "bike" ? "bike" : OPTS[S.kind][0].id; S.scr = "dest"; S.q = ""; },
+  dest: () => { S.scr = "dest"; },
+  office: () => { S.kind = "ride"; S.opt = "auto"; S.drop = OFFICE; S.scr = "rides"; },
+  pick: (v) => { S.drop = v; S.scr = "rides"; },
+  again: (v) => { const h = S.hist[Number(v)]; S.kind = "ride"; S.opt = "mini"; S.drop = h.to; S.scr = "rides"; },
+  opt: (v) => (S.opt = v), payc: () => { S.pay = PAYS[(PAYS.indexOf(S.pay) + 1) % PAYS.length]; },
+  confirm: () => {
+    const o = OPTS[S.kind].find((x) => x.id === S.opt) || OPTS[S.kind][0];
+    S.R = { id: ids(), from: HOME, to: S.drop, opt: o.id, fare: fareOf(o, HOME, S.drop), km: dist(HOME, S.drop), pay: S.pay, status: "searching", at: Date.now(), prog: 0, otp: String(1000 + ((S.next * 7919) % 9000)) };
+  },
+  cancel: () => { S.R = null; S.scr = "rides"; toast("Ride cancelled"); },
+  accept: () => assign(true), decline: () => { S.R.declined = true; },
+  online: () => { if (S.R && S.R.driver && S.R.driver.me && S.R.status !== "completed") return toast("Finish your current trip first"); S.me.online = !S.me.online; },
+  start: () => { S.R.status = "started"; S.R.prog = 0; },
+  complete: () => {
+    const R = S.R; if (!R || R.status !== "started") return;
+    R.status = "completed"; S.rating = 0;
+    if (R.driver.me) { S.me.earned += Math.round(R.fare * 0.8); S.me.trips++; toast(`Trip complete. ${rs(R.fare * 0.8)} earned`); }
+    render();
+  },
+  rate: (v) => (S.rating = Number(v)),
+  done: () => { const R = S.R; S.hist.unshift({ id: R.id, who: R.driver.name, from: R.from, to: R.to, em: optOf(R).icon }); S.hist.length = Math.min(S.hist.length, 4); S.R = null; S.scr = "home"; S.drop = null; toast("Thanks for riding with vandi"); },
+};
+const run = (n, v) => { ACT[n](v); render(); };
+
+let demo = 0;
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#play")) return;
+  if (e.isTrusted) stopDemo();
+  const el = e.target.closest("[data-a]"); if (el && ACT[el.dataset.a]) run(el.dataset.a, el.dataset.v);
+});
+document.addEventListener("input", (e) => { if (e.target.id === "q") { stopDemo(); S.q = e.target.value; const q = S.q.trim().toLowerCase(); $("#plist").innerHTML = Object.keys(PLACES).filter((p) => p !== HOME && (!q || p.toLowerCase().includes(q))).map((p) => `<button class="place" data-a="pick" data-v="${p}"><i>📍</i><div style="flex:1">${p}<div class="muted">${dist(HOME, p).toFixed(1)} km</div></div></button>`).join("") || `<div class="empty">No place found.</div>`; } });
+document.addEventListener("keydown", () => stopDemo());
+function stopDemo() { if (demo) { demo = 0; $("#play").textContent = "▶ Play demo"; } }
+async function playDemo(loop) {
+  S = fresh(); render();
+  const me = ++playDemo.n; demo = me; $("#play").textContent = "■ Stop demo";
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const until = async (f) => { while (demo === me && !f()) await wait(120); };
+  const step = async (ms, fn) => { await wait(ms); if (demo !== me) return false; fn(); return true; };
+  const seq = [
+    [1500, () => run("new", "ride")], [1500, () => run("pick", "Mananchira Square")], [1800, () => run("opt", "auto")], [1500, () => run("payc")], [1500, () => run("confirm")],
+    [1800, () => run("view", "driver")], [2200, () => run("accept")], [1000, () => run("view", "rider")],
+  ];
+  for (const [ms, fn] of seq) if (!(await step(ms, fn))) return;
+  await until(() => S.R.status === "arrived"); if (demo !== me) return;
+  if (!(await step(1800, () => run("view", "driver")))) return;
+  if (!(await step(1600, () => run("start")))) return;
+  if (!(await step(1200, () => run("view", "rider")))) return;
+  await until(() => S.R.status === "started" && S.R.prog >= 1); if (demo !== me) return;
+  if (!(await step(500, () => run("view", "driver")))) return;
+  if (!(await step(1200, () => run("complete")))) return;
+  if (!(await step(1400, () => run("view", "rider")))) return;
+  if (!(await step(1200, () => run("rate", 5)))) return;
+  if (!(await step(1600, () => run("done")))) return;
+  await wait(2600);
+  if (loop && demo === me) return playDemo(true);
+  stopDemo();
+}
+playDemo.n = 0;
+$("#play").addEventListener("click", () => (demo ? stopDemo() : playDemo(false)));
+render();
+if (window.self !== window.top) playDemo(true);
+</script>
+</body>
+</html>

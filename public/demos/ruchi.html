@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ruchi: food delivery prototype by Project Labs X</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--orange:#fc4c12;--cream:#f9f4f1;--black:#100c0b;--yellow:#ffd20c;--line:#eee3dd;--muted:#857a75}
+body{font-family:Quicksand,system-ui,sans-serif;font-weight:600;color:var(--black);min-height:100vh;background:#0a0a0a}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px;color:#fff}
+.logo{font-size:24px;font-weight:700}.logo b{color:var(--orange)}
+.logo small{font-size:11px;opacity:.7;margin-left:10px}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.12);padding:4px;border-radius:99px}
+.tabs button{color:#fff;padding:8px 18px;border-radius:99px;font-size:14px;position:relative}
+.tabs button.on{background:var(--cream);color:var(--black)}
+.tabs i{position:absolute;top:2px;right:4px;width:9px;height:9px;border-radius:9px;background:var(--yellow)}
+.play{background:var(--orange);color:#fff;border-radius:99px;padding:10px 20px}
+main{padding:0 14px 18px;display:flex;justify-content:center}
+
+/* phone */
+.phone{width:min(390px,100%);height:calc(100vh - 96px);min-height:640px;max-height:844px;background:var(--cream);border:10px solid #000;border-radius:52px;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 2px #6b5f66;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.status{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 6px;font-size:14px;font-weight:700}
+.status span{width:104px;height:30px;border-radius:20px;background:#000}
+.screen{flex:1;overflow-y:auto;padding:10px 18px 96px;scrollbar-width:none}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+h2{font-size:18px}h3{font-size:16px}
+.muted{color:var(--muted);font-size:12.5px}
+.accent{color:var(--orange);font-size:12.5px}
+.search{width:100%;margin:12px 0;border:1px solid var(--line);background:#fff;border-radius:99px;padding:13px 18px;outline:none}
+.banner{position:relative;overflow:hidden;background:var(--orange);color:#fff;border-radius:22px;padding:16px;min-height:140px}
+.banner h2{font-size:23px;line-height:1.15;margin:8px 0 10px;max-width:220px}
+.banner .art{position:absolute;right:6px;top:22px;font-size:84px;rotate:8deg}
+.code{background:#fff;color:var(--orange);border-radius:99px;padding:2px 9px;font-weight:700}
+.dark{background:var(--black);color:var(--yellow);border-radius:99px;padding:9px 18px;font-size:13px}
+.cats{display:flex;gap:10px;overflow-x:auto;margin:16px -18px;padding:0 18px;scrollbar-width:none}
+.cat{flex:none;text-align:center;font-size:13px}
+.cat span{display:grid;place-items:center;width:66px;height:66px;border-radius:20px;background:var(--black);font-size:34px;margin-bottom:5px}
+.cat.on{color:var(--orange)}.cat.on span{background:var(--orange)}
+.pill{background:var(--yellow);border-radius:99px;padding:5px 14px;font-size:12.5px}
+.food{display:grid;place-items:center;background:radial-gradient(circle at 50% 55%,#4a2a1c,#0c0807 72%);overflow:hidden}
+.food img{width:100%;height:100%;object-fit:cover}
+.card{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:12px;position:relative}
+.card .food{height:150px;font-size:84px}
+.card .body{padding:11px 14px 13px}
+.time{position:absolute;left:12px;top:112px;background:#fff;border-radius:99px;padding:3px 10px;font-size:12px}
+.price{background:var(--black);color:#fff;border-radius:99px;padding:4px 12px;font-size:13px}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.thumb{width:58px;height:58px;border-radius:14px;font-size:32px;flex:none}
+.qty button{width:28px;height:28px;border-radius:99px;background:var(--cream)}
+.big{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--orange);color:#fff;border-radius:99px;padding:15px 22px;margin-top:14px;font-weight:700}
+.ghost{width:100%;border:1.5px solid var(--black);border-radius:99px;padding:12px;margin-top:8px}
+.nav{position:absolute;left:14px;right:14px;bottom:14px;background:var(--black);color:#fff;border-radius:99px;padding:6px;display:flex;justify-content:space-between}
+.nav button{color:#fff;border-radius:99px;padding:11px 14px;font-size:12.5px}
+.nav button.on{background:var(--orange)}
+.sheet{position:absolute;inset:44px 0 0;background:var(--cream);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35);padding:16px 18px 20px;overflow-y:auto;z-index:3;animation:up .3s ease-out}
+@keyframes up{from{translate:0 60%}}
+.sheet .food{height:230px;border-radius:20px;font-size:130px;margin-top:8px}
+label.opt{display:flex;justify-content:space-between;padding:7px 0}
+input[type=radio]{accent-color:var(--orange);width:17px;height:17px}
+.steps{list-style:none;margin-top:6px}
+.steps li{display:flex;gap:12px;align-items:center;padding:8px 0;color:var(--muted);font-size:14px}
+.steps li::before{content:"";width:14px;height:14px;border-radius:99px;background:var(--line);flex:none}
+.steps li.done{color:var(--black)}.steps li.done::before{background:var(--orange)}
+.steps li.now::before{box-shadow:0 0 0 5px rgba(252,76,18,.25);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(252,76,18,0)}}
+.map{height:150px;border-radius:18px;margin-top:12px;position:relative;overflow:hidden;background:repeating-linear-gradient(0deg,transparent 0 34px,#fff 34px 40px),repeating-linear-gradient(90deg,transparent 0 56px,#fff 56px 62px),#e9dfd8}
+.map .route{position:absolute;left:12%;right:12%;top:50%;border-top:4px dashed var(--orange)}
+.map em{position:absolute;top:50%;translate:-50% -55%;font-style:normal;font-size:28px;transition:left 1.2s ease}
+.toggle{width:46px;height:26px;border-radius:99px;background:#cfc4be;position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:99px;background:#fff;transition:.2s}
+.toggle.on{background:var(--orange)}.toggle.on::after{left:23px}
+.alert{border:2px solid var(--orange);animation:pop .35s}
+@keyframes pop{from{scale:.92;opacity:0}}
+.empty{text-align:center;color:var(--muted);padding:50px 10px}
+.empty b{display:block;font-size:52px;margin-bottom:8px}
+
+/* admin */
+.admin{width:min(1240px,100%);min-height:calc(100vh - 96px);background:var(--cream);border-radius:24px;box-shadow:0 30px 70px rgba(0,0,0,.45);display:flex;overflow:hidden}
+aside{width:210px;background:var(--black);color:#fff;padding:20px 12px;flex:none}
+aside h3{padding:0 10px 16px}
+aside button{display:block;width:100%;text-align:left;color:#fff;padding:11px 12px;border-radius:12px;font-size:14px;margin-bottom:3px}
+aside button.on{background:var(--orange)}
+.work{flex:1;padding:22px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.tile b{display:block;font-size:27px;margin-top:4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:12px}
+.tag{border-radius:99px;padding:3px 10px;font-size:12px;background:var(--cream)}
+.tag.placed{background:var(--yellow)}.tag.picked,.tag.accepted,.tag.assigned{background:var(--black);color:#fff}
+.tag.preparing{background:#ffe0d3}.tag.delivered{background:#e2f3df}.tag.cancelled{background:#eee;color:var(--muted)}
+.act{background:var(--orange);color:#fff;border-radius:99px;padding:6px 14px;font-size:12.5px}
+select,.num{border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff}
+.num{width:86px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:12px}
+.bars div{flex:1;text-align:center;font-size:11px;color:var(--muted);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars i{display:block;background:var(--orange);border-radius:6px 6px 0 0;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;background:var(--black);color:#fff;border-radius:99px;padding:11px 22px;font-size:13.5px;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4);pointer-events:none}
+@media(max-width:760px){
+  .admin{flex-direction:column}
+  aside{width:100%;display:flex;overflow-x:auto;padding:8px;gap:4px}
+  aside h3{display:none}aside button{width:auto;white-space:nowrap;margin:0}
+  .work{padding:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ru<b>chi</b><small>Prototype with sample data</small></div>
+  <nav class="tabs" id="tabs"></nav>
+  <button class="play" id="play">▶ Play demo</button>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const PLACES = {
+  mbc: { name: "Malabar Burger Co", area: "Mavoor Road", open: true },
+  brb: { name: "Beach Road Biryani", area: "Beach Road", open: true },
+  kk:  { name: "Kadal Kitchen", area: "Palayam", open: true },
+  mt:  { name: "Mittai Treats", area: "SM Street", open: true },
+};
+// add img: "/demos/ruchi/<file>.jpg" to any dish to show a photo instead of the icon
+const MENU = [
+  { id: 1, place: "mbc", cat: "Burger", icon: "🍔", name: "Cheese Burger", price: 189, mins: 31, rating: 4.8, about: ["Juicy chicken patty", "Cheddar slice", "Toasted bun", "Fresh lettuce", "Tomato", "Pickles"] },
+  { id: 2, place: "mbc", cat: "Burger", icon: "🍔", name: "BBQ Chicken Burger", price: 229, mins: 27, rating: 4.7, about: ["Grilled chicken", "Smoky BBQ sauce", "Caramelised onion", "Cheese", "Bun"] },
+  { id: 3, place: "brb", cat: "Biryani", icon: "🍛", name: "Kozhikode Chicken Biryani", price: 220, mins: 35, rating: 4.9, about: ["Kaima rice", "Chicken", "Fried onion", "Ghee", "Raita", "Date pickle"] },
+  { id: 4, place: "brb", cat: "Biryani", icon: "🍛", name: "Beef Biryani", price: 240, mins: 38, rating: 4.8, about: ["Kaima rice", "Slow cooked beef", "Malabar masala", "Raita"] },
+  { id: 5, place: "kk", cat: "Pizza", icon: "🍕", name: "Margherita Pizza", price: 249, mins: 30, rating: 4.5, about: ["Tomato sauce", "Mozzarella", "Basil"] },
+  { id: 6, place: "kk", cat: "Shawarma", icon: "🌯", name: "Chicken Shawarma Roll", price: 120, mins: 22, rating: 4.6, about: ["Roast chicken", "Garlic mayo", "Pickled vegetables", "Kuboos"] },
+  { id: 7, place: "kk", cat: "Salad", icon: "🥗", name: "Garden Salad", price: 149, mins: 18, rating: 4.3, about: ["Lettuce", "Cucumber", "Tomato", "Lemon dressing"] },
+  { id: 8, place: "mt", cat: "Dessert", icon: "🍮", name: "Kozhikodan Halwa", price: 160, mins: 20, rating: 4.9, about: ["Coconut oil", "Jaggery", "Wheat", "Cashew"] },
+];
+const ICONS = { Burger: "🍔", Biryani: "🍛", Pizza: "🍕", Shawarma: "🌯", Salad: "🥗", Dessert: "🍮" };
+const SIZES = [["Regular", 0], ["Large", 60], ["Family", 160]];
+const STAGE = ["placed", "preparing", "assigned", "accepted", "picked", "delivered"];
+const LABEL = { placed: "New", preparing: "Preparing", assigned: "Waiting for partner", accepted: "Partner accepted", picked: "On the way", delivered: "Delivered", cancelled: "Cancelled" };
+const ME = "Shafeeq"; // the delivery boy shown in the rider app
+const ME_CUSTOMER = "Anjali";
+
+const fresh = () => ({
+  view: "customer", tab: "home", admin: "Dashboard", cat: "Burger", q: "", sheet: null, size: 0, cart: [], fav: {}, track: null, pay: "UPI", code: false, filter: "All",
+  offer: { on: true, percent: 50, cap: 120 },
+  places: JSON.parse(JSON.stringify(PLACES)),
+  menu: MENU.map((m) => ({ ...m, on: true })),
+  riders: [{ name: ME, online: true, done: 6, earned: 420 }, { name: "Arun", online: true, done: 9, earned: 610 }, { name: "Nihal", online: true, done: 4, earned: 260 }, { name: "Vishnu", online: false, done: 0, earned: 0 }],
+  customers: [{ name: ME_CUSTOMER, area: "Nadakkavu", orders: 12, spent: 3480 }, { name: "Fahad", area: "Ramanattukara", orders: 7, spent: 2115 }, { name: "Rahul", area: "Medical College", orders: 3, spent: 690 }, { name: "Nimisha", area: "Kuttichira", orders: 19, spent: 6020 }],
+  orders: [
+    { id: 1041, who: "Nimisha", place: "brb", items: "2 × Chicken Biryani", total: 470, status: "delivered", rider: "Arun" },
+    { id: 1042, who: "Fahad", place: "mbc", items: "1 × Cheese Burger", total: 219, status: "picked", rider: "Nihal" },
+    { id: 1043, who: "Rahul", place: "mt", items: "1 × Kozhikodan Halwa", total: 190, status: "preparing", rider: null },
+  ],
+  next: 1044,
+});
+let S = fresh();
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const rs = (n) => "₹" + n.toLocaleString("en-IN");
+const dish = (id) => S.menu.find((m) => m.id === id);
+const art = (m, cls = "") => `<div class="food ${cls}">${m.img ? `<img src="${m.img}" alt="${m.name}">` : m.icon}</div>`;
+const toggle = (on, act, arg, label) => `<button class="toggle ${on ? "on" : ""}" data-a="${act}" data-v="${arg}" role="switch" aria-checked="${on}" aria-label="${label}"></button>`;
+let toastTimer;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), 2200); }
+
+function bill() {
+  const items = S.cart.reduce((n, c) => n + c.price * c.qty, 0);
+  const off = S.code && S.offer.on ? Math.min(S.offer.cap, Math.round((items * S.offer.percent) / 100)) : 0;
+  const fee = items === 0 || items >= 399 ? 0 : 30;
+  return { items, off, fee, total: items - off + fee };
+}
+
+/* ---------- customer ---------- */
+function cards() {
+  const q = S.q.trim().toLowerCase();
+  const list = S.menu.filter((m) => m.on && S.places[m.place].open && (q ? (m.name + S.places[m.place].name).toLowerCase().includes(q) : m.cat === S.cat));
+  return list.map((m) => `<div class="card" data-a="open" data-v="${m.id}" role="button" tabindex="0">${art(m)}<span class="time">⏱ ${m.mins} min</span>
+    <div class="body"><div class="row between"><h3>${m.name}</h3><button data-a="fav" data-v="${m.id}" aria-label="Favourite">${S.fav[m.id] ? "❤️" : "🤍"}</button></div>
+    <div class="row between muted"><span>${S.places[m.place].name}</span><span>⭐ ${m.rating}</span></div>
+    <div class="row between" style="margin-top:8px"><span class="accent">Free delivery over ₹399</span><span class="price">${rs(m.price)}</span></div></div></div>`).join("")
+    || `<div class="empty"><b>🍽️</b>Nothing here right now.</div>`;
+}
+const SCREENS = {
+  home: () => `<div class="row between"><div><h3>📍 Nadakkavu, Kozhikode</h3><div class="muted">Hi ${ME_CUSTOMER}, hungry?</div></div><span style="font-size:22px">🔔</span></div>
+    <input class="search" id="q" placeholder="Search ruchi" value="${esc(S.q)}" autocomplete="off">
+    ${S.offer.on ? `<div class="banner"><div>Use code <span class="code">FIRST${S.offer.percent}</span></div><h2>Get ${S.offer.percent}% off your first order!</h2><button class="dark" data-a="code">${S.code ? "Code applied ✓" : "Order now"}</button><span class="art">🍟</span></div>` : ""}
+    <div class="cats">${Object.entries(ICONS).map(([c, i]) => `<button class="cat ${S.cat === c ? "on" : ""}" data-a="cat" data-v="${c}"><span>${i}</span>${c}</button>`).join("")}</div>
+    <div class="row between"><h2>Top picks on ruchi</h2><span class="pill">${S.cat}</span></div><div id="list">${cards()}</div>`,
+  cart: () => {
+    if (!S.cart.length) return `<h2>Your cart</h2><div class="empty"><b>🛒</b>Your cart is empty.<button class="ghost" data-a="tab" data-v="home">Browse food</button></div>`;
+    const b = bill();
+    return `<h2>Your cart</h2>${S.cart.map((c, i) => `<div class="box row">${art(dish(c.id), "thumb")}<div style="flex:1"><h3>${dish(c.id).name}</h3><div class="muted">${c.size} · ${rs(c.price)}</div></div><div class="row qty"><button data-a="qty" data-v="${i}:-1">−</button>${c.qty}<button data-a="qty" data-v="${i}:1">+</button></div></div>`).join("")}
+    <div class="box"><div class="row between"><span>📍 Deliver to</span><b>Home, Nadakkavu</b></div>
+      <label class="opt">Pay with UPI <input type="radio" name="pay" data-a="pay" data-v="UPI" ${S.pay === "UPI" ? "checked" : ""}></label>
+      <label class="opt">Cash on delivery <input type="radio" name="pay" data-a="pay" data-v="Cash" ${S.pay === "Cash" ? "checked" : ""}></label></div>
+    <div class="box"><div class="row between"><span>Items</span><span>${rs(b.items)}</span></div>
+      ${b.off ? `<div class="row between accent"><span>Offer</span><span>− ${rs(b.off)}</span></div>` : ""}
+      <div class="row between"><span>Delivery fee</span><span>${b.fee ? rs(b.fee) : "Free"}</span></div>
+      ${S.offer.on && !S.code ? `<button class="ghost" data-a="code">Apply FIRST${S.offer.percent}</button>` : ""}</div>
+    <button class="big" data-a="place"><span>Place order</span><span>${rs(b.total)}</span></button><div class="muted" style="text-align:center;margin-top:8px">Demo only. No payment is taken.</div>`;
+  },
+  orders: () => {
+    const mine = S.orders.filter((o) => o.who === ME_CUSTOMER).reverse(), o = mine.find((x) => x.id === S.track) || mine[0];
+    if (!o) return `<h2>Your orders</h2><div class="empty"><b>🧾</b>No orders yet.</div>`;
+    const at = STAGE.indexOf(o.status), step = at >= 4 ? (at === 5 ? 4 : 3) : at >= 2 ? 2 : at;
+    const left = o.status === "delivered" ? 88 : o.status === "picked" ? 52 : 12;
+    return `<h2>Order #${o.id}</h2><div class="muted">${S.places[o.place].name} · ${o.items} · ${rs(o.total)}</div>
+      ${o.status === "cancelled" ? `<div class="empty"><b>✖️</b>This order was cancelled.</div>` : `
+      <div class="map"><span class="route"></span><em style="left:8%">🏪</em><em style="left:92%">🏠</em><em style="left:${left}%">🛵</em></div>
+      <div class="box"><ul class="steps">${["Order placed", "Restaurant is preparing", "Delivery partner assigned", "On the way", "Delivered. Enjoy!"].map((t, i) => `<li class="${i <= step ? "done" : ""} ${i === step && step < 4 ? "now" : ""}">${t}</li>`).join("")}</ul></div>
+      ${o.rider ? `<div class="box row between"><span>🧑 ${o.rider}<div class="muted">Your delivery partner</div></span><button class="dark" data-a="say" data-v="Calling is not part of the demo">Call</button></div>` : ""}`}`;
+  },
+  profile: () => `<h2>${ME_CUSTOMER}</h2><div class="muted">Nadakkavu, Kozhikode</div>
+    <div class="box row between"><span>Orders placed</span><b>${S.customers[0].orders}</b></div><div class="box row between"><span>Total spent</span><b>${rs(S.customers[0].spent)}</b></div>
+    <div class="box row between"><span>Favourites</span><b>${Object.values(S.fav).filter(Boolean).length}</b></div>`,
+};
+function customer() {
+  const count = S.cart.reduce((n, c) => n + c.qty, 0), m = S.sheet && dish(S.sheet);
+  return `<div class="screen" id="screen">${SCREENS[S.tab]()}</div>
+    <div class="nav">${[["home", "🍴 Explore"], ["orders", "🧾 Orders"], ["cart", `🛒 Cart${count ? " " + count : ""}`], ["profile", "👤 Me"]].map(([k, t]) => `<button class="${S.tab === k ? "on" : ""}" data-a="tab" data-v="${k}">${t}</button>`).join("")}</div>
+    ${m ? `<div class="sheet"><button data-a="close" aria-label="Close" style="font-size:20px">✕</button>${art(m)}
+      <h2 style="margin-top:12px">${m.name}</h2><div class="accent">${S.places[m.place].name} · ⭐ ${m.rating} · ${m.mins} min</div>
+      <h3 style="margin-top:12px">Ingredients</h3><div class="muted">${m.about.map((a) => "• " + a).join("  ")}</div>
+      <div class="box"><h3>Size</h3>${SIZES.map(([n, add], i) => `<label class="opt"><span>${n}</span><span class="row">${rs(m.price + add)}<input type="radio" name="size" data-a="size" data-v="${i}" ${S.size === i ? "checked" : ""}></span></label>`).join("")}</div>
+      <button class="big" data-a="add"><span>Add to cart</span><span>${rs(m.price + SIZES[S.size][1])}</span></button></div>` : ""}`;
+}
+
+/* ---------- delivery boy ---------- */
+function rider() {
+  const me = S.riders[0];
+  const offer = S.orders.find((o) => o.rider === ME && o.status === "assigned");
+  const job = S.orders.find((o) => o.rider === ME && (o.status === "accepted" || o.status === "picked"));
+  const info = (o) => `<div class="row between"><h3>Order #${o.id}</h3><b>${rs(o.total)}</b></div>
+    <div style="margin-top:8px">🏪 ${S.places[o.place].name}<div class="muted">${S.places[o.place].area}</div></div>
+    <div style="margin-top:8px">🏠 ${o.who}<div class="muted">${S.customers.find((c) => c.name === o.who).area} · ${o.items}</div></div>`;
+  return `<div class="screen" id="screen">
+    <div class="row between"><div><h2>Hi ${ME} 🛵</h2><div class="muted">${me.online ? "You are online" : "You are offline"}</div></div>${toggle(me.online, "online", 0, "Go online")}</div>
+    <div class="banner" style="margin-top:14px;min-height:0"><div>Today's earnings</div><h2>${rs(me.earned)}</h2><div>${me.done} deliveries</div><span class="art">💰</span></div>
+    ${offer ? `<div class="box alert"><div class="accent">NEW DELIVERY · you earn ₹45</div>${info(offer)}<button class="big" data-a="accept" data-v="${offer.id}"><span>Accept</span><span>→</span></button><button class="ghost" data-a="reject" data-v="${offer.id}">Reject</button></div>` : ""}
+    ${job ? `<div class="box">${info(job)}<div class="map"><span class="route"></span><em style="left:8%">🏪</em><em style="left:92%">🏠</em><em style="left:${job.status === "picked" ? 55 : 12}%">🛵</em></div>
+      ${job.status === "accepted" ? `<button class="big" data-a="picked" data-v="${job.id}"><span>I picked up the food</span><span>→</span></button>` : `<button class="big" data-a="delivered" data-v="${job.id}"><span>Mark delivered</span><span>✓</span></button>`}</div>` : ""}
+    ${!offer && !job ? `<div class="empty"><b>⏳</b>${me.online ? "Waiting for the admin to send you an order." : "Go online to receive orders."}</div>` : ""}
+  </div>`;
+}
+
+/* ---------- admin ---------- */
+function actions(o) {
+  if (o.status === "placed") return `<button class="act" data-a="prep" data-v="${o.id}">Accept</button> <button data-a="cancel" data-v="${o.id}">Cancel</button>`;
+  if (o.status === "preparing") return `<select data-assign="${o.id}" aria-label="Assign delivery boy"><option value="">Assign delivery boy…</option>${S.riders.filter((r) => r.online).map((r) => `<option>${r.name}</option>`).join("")}</select>`;
+  return o.rider ? `<span class="muted">${o.rider}</span>` : "—";
+}
+const table = (heads, rows) => `<div class="box scroll"><table><tr>${heads.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.join("") || `<tr><td colspan="${heads.length}" class="muted">Nothing to show.</td></tr>`}</table></div>`;
+const orderTable = (list) => table(["Order", "Customer", "Restaurant", "Items", "Total", "Status", "Action"], list.map((o) => `<tr><td>#${o.id}</td><td>${o.who}</td><td>${S.places[o.place].name}</td><td>${o.items}</td><td>${rs(o.total)}</td><td><span class="tag ${o.status}">${LABEL[o.status]}</span></td><td>${actions(o)}</td></tr>`));
+const PAGES = {
+  Dashboard: () => {
+    const good = S.orders.filter((o) => o.status !== "cancelled"), active = good.filter((o) => o.status !== "delivered");
+    const hours = [["11am", 4], ["12pm", 9], ["1pm", 14], ["2pm", 8], ["5pm", 6], ["7pm", 12], ["8pm", 15], ["Now", good.length]];
+    return `<div class="tiles">${[["Orders today", 75 + good.length], ["Sales today", rs(18240 + good.reduce((n, o) => n + o.total, 0))], ["Active orders", active.length], ["Delivery boys online", S.riders.filter((r) => r.online).length]].map(([t, v]) => `<div class="tile"><span class="muted">${t}</span><b>${v}</b></div>`).join("")}</div>
+      <h3 style="margin-top:20px">Live orders</h3>${orderTable(active.slice().reverse())}
+      <div class="box"><h3>Orders by hour (sample)</h3><div class="bars">${hours.map(([h, n]) => `<div>${n}<i style="height:${n * 6}px"></i>${h}</div>`).join("")}</div></div>`;
+  },
+  Orders: () => `<div class="row" style="margin-top:12px;flex-wrap:wrap">${["All", "placed", "preparing", "picked", "delivered", "cancelled"].map((f) => `<button class="${S.filter === f ? "act" : "tag"}" data-a="filter" data-v="${f}">${LABEL[f] || f}</button>`).join("")}</div>${orderTable(S.orders.filter((o) => S.filter === "All" || o.status === S.filter).slice().reverse())}`,
+  "Delivery boys": () => table(["Name", "Status", "Deliveries today", "Earned", "Online"], S.riders.map((r, i) => `<tr><td>🛵 ${r.name}</td><td>${!r.online ? "Offline" : S.orders.some((o) => o.rider === r.name && !["delivered", "cancelled"].includes(o.status)) ? "On a delivery" : "Free"}</td><td>${r.done}</td><td>${rs(r.earned)}</td><td>${toggle(r.online, "online", i, r.name + " online")}</td></tr>`)),
+  Customers: () => table(["Name", "Area", "Orders", "Spent"], S.customers.map((c) => `<tr><td>${c.name}</td><td>${c.area}</td><td>${c.orders}</td><td>${rs(c.spent)}</td></tr>`)),
+  "Restaurants & menu": () => table(["Restaurant", "Area", "Open"], Object.entries(S.places).map(([k, p]) => `<tr><td>${p.name}</td><td>${p.area}</td><td>${toggle(p.open, "open-place", k, p.name + " open")}</td></tr>`)) +
+    table(["Dish", "Restaurant", "Price (₹)", "Available"], S.menu.map((m) => `<tr><td>${m.icon} ${m.name}</td><td>${S.places[m.place].name}</td><td><input class="num" type="number" min="1" data-price="${m.id}" value="${m.price}" aria-label="Price of ${m.name}"></td><td>${toggle(m.on, "stock", m.id, m.name + " available")}</td></tr>`)),
+  Offers: () => `<div class="box row between"><div><h3>FIRST${S.offer.percent}</h3><div class="muted">${S.offer.percent}% off, up to ${rs(S.offer.cap)}</div></div>${toggle(S.offer.on, "offer", 0, "Offer live")}</div>
+    <div class="box row between"><span>Discount percent</span><input class="num" type="number" min="5" max="90" data-offer="percent" value="${S.offer.percent}"></div>
+    <div class="box row between"><span>Maximum discount (₹)</span><input class="num" type="number" min="1" data-offer="cap" value="${S.offer.cap}"></div>`,
+};
+const admin = () => `<div class="admin"><aside><h3>ruchi admin</h3>${Object.keys(PAGES).map((p) => `<button class="${S.admin === p ? "on" : ""}" data-a="page" data-v="${p}">${p}</button>`).join("")}</aside><section class="work" id="screen"><h2>${S.admin}</h2>${PAGES[S.admin]()}</section></div>`;
+
+/* ---------- render and actions ---------- */
+let lastKey = "";
+function render() {
+  const key = [S.view, S.tab, S.admin].join(), top = key === lastKey ? $("#screen")?.scrollTop : 0, sheetTop = $(".sheet")?.scrollTop, hadSheet = !!$(".sheet");
+  lastKey = key;
+  const news = { customer: false, rider: S.orders.some((o) => o.rider === ME && o.status === "assigned"), admin: S.orders.some((o) => o.status === "placed") };
+  $("#tabs").innerHTML = [["customer", "Customer"], ["rider", "Delivery boy"], ["admin", "Admin"]].map(([k, t]) => `<button class="${S.view === k ? "on" : ""}" data-a="view" data-v="${k}">${t}${news[k] && S.view !== k ? "<i></i>" : ""}</button>`).join("");
+  $("#app").innerHTML = S.view === "admin" ? admin() : `<div class="phone"><div class="status">9:41<span></span>▮▮▮ 🔋</div>${S.view === "rider" ? rider() : customer()}</div>`;
+  if ($("#screen")) $("#screen").scrollTop = top || 0;
+  const sheet = $(".sheet");
+  if (sheet && hadSheet) { sheet.style.animation = "none"; sheet.scrollTop = sheetTop; }
+}
+const order = (id) => S.orders.find((o) => o.id === Number(id));
+function finish(o) {
+  o.status = "delivered";
+  const r = S.riders.find((x) => x.name === o.rider); r.done++; r.earned += 45;
+}
+// riders other than the one in the rider app move by themselves
+function drive(o) {
+  const state = S;
+  setTimeout(() => { if (S === state && o.status === "assigned") { o.status = "picked"; render(); } }, 5000);
+  setTimeout(() => { if (S === state && o.status === "picked") { finish(o); render(); } }, 11000);
+}
+function assign(id, name) {
+  const o = order(id); o.rider = name; o.status = "assigned";
+  toast(`Sent to ${name}`); if (name !== ME) drive(o); render();
+}
+const ACT = {
+  view: (v) => (S.view = v), tab: (v) => { S.tab = v; S.sheet = null; }, page: (v) => (S.admin = v), cat: (v) => { S.cat = v; S.q = ""; }, filter: (v) => (S.filter = v),
+  open: (v) => { S.sheet = Number(v); S.size = 0; }, close: () => (S.sheet = null), size: (v) => (S.size = Number(v)), pay: (v) => (S.pay = v),
+  fav: (v) => (S.fav[v] = !S.fav[v]), say: (v) => toast(v),
+  code: () => { S.code = true; toast("Offer applied to your cart"); },
+  add: () => {
+    const m = dish(S.sheet), [size, extra] = SIZES[S.size], same = S.cart.find((c) => c.id === m.id && c.size === size);
+    if (S.cart.length && dish(S.cart[0].id).place !== m.place) { S.cart = []; toast("Cart restarted: one restaurant per order"); } else toast("Added to cart");
+    same && S.cart.includes(same) ? same.qty++ : S.cart.push({ id: m.id, size, price: m.price + extra, qty: 1 });
+    S.sheet = null;
+  },
+  qty: (v) => { const [i, d] = v.split(":").map(Number); S.cart[i].qty += d; if (S.cart[i].qty < 1) S.cart.splice(i, 1); },
+  place: () => {
+    const gone = S.cart.some((c) => !dish(c.id).on || !S.places[dish(c.id).place].open);
+    if (gone) return toast("Something in your cart is no longer available");
+    const b = bill(), o = { id: S.next++, who: ME_CUSTOMER, place: dish(S.cart[0].id).place, items: S.cart.map((c) => `${c.qty} × ${dish(c.id).name}`).join(", "), total: b.total, status: "placed", rider: null };
+    S.orders.push(o); S.customers[0].orders++; S.customers[0].spent += o.total; S.track = o.id; S.cart = []; S.code = false; S.tab = "orders"; toast("Order placed. See it in Admin.");
+  },
+  prep: (v) => (order(v).status = "preparing"), cancel: (v) => (order(v).status = "cancelled"),
+  accept: (v) => (order(v).status = "accepted"), reject: (v) => { const o = order(v); o.status = "preparing"; o.rider = null; toast("Sent back to admin"); },
+  picked: (v) => (order(v).status = "picked"), delivered: (v) => { finish(order(v)); toast("Delivered. ₹45 added."); },
+  online: (v) => {
+    const r = S.riders[v];
+    if (r.online && S.orders.some((o) => o.rider === r.name && !["delivered", "cancelled"].includes(o.status))) return toast(`${r.name} has a delivery to finish first`);
+    r.online = !r.online;
+  },
+  "open-place": (v) => (S.places[v].open = !S.places[v].open), stock: (v) => (dish(Number(v)).on = !dish(Number(v)).on), offer: () => { S.offer.on = !S.offer.on; if (!S.offer.on) S.code = false; },
+};
+const run = (name, value) => { ACT[name](value); render(); };
+
+let demo = 0; // id of the running demo; any real click or key press stops it
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#play")) return;
+  if (e.isTrusted) stopDemo();
+  const el = e.target.closest("[data-a]");
+  if (el) run(el.dataset.a, el.dataset.v);
+});
+document.addEventListener("input", (e) => { if (e.target.id === "q") { stopDemo(); S.q = e.target.value; $("#list").innerHTML = cards(); } });
+document.addEventListener("change", (e) => {
+  const d = e.target.dataset, n = Math.round(Number(e.target.value));
+  if (d.assign && e.target.value) return assign(d.assign, e.target.value);
+  if (d.price) { if (n > 0) dish(Number(d.price)).price = n; render(); }
+  if (d.offer) { if (n > 0) S.offer[d.offer] = d.offer === "percent" ? Math.min(90, n) : n; render(); }
+});
+document.addEventListener("keydown", (e) => {
+  stopDemo();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches(".card")) { e.preventDefault(); run("open", e.target.dataset.v); }
+});
+
+function stopDemo() { if (demo) { demo = 0; $("#play").textContent = "▶ Play demo"; } }
+async function playDemo(loop) {
+  S = fresh(); render();
+  const me = ++playDemo.count; demo = me; $("#play").textContent = "■ Stop demo";
+  const id = S.next;
+  const steps = [
+    [1600, () => run("code")], [1400, () => run("open", 1)], [1600, () => run("size", 1)], [1200, () => run("add")], [1200, () => run("tab", "cart")],
+    [2200, () => run("place")], [2200, () => run("view", "admin")], [2000, () => run("prep", id)], [1800, () => assign(id, ME)], [1600, () => run("view", "rider")],
+    [2200, () => run("accept", id)], [1800, () => run("picked", id)], [1600, () => { S.tab = "orders"; run("view", "customer"); }], [2600, () => run("view", "rider")],
+    [1200, () => run("delivered", id)], [1800, () => run("view", "customer")], [3000, () => {}],
+  ];
+  for (const [wait, step] of steps) {
+    await new Promise((r) => setTimeout(r, wait));
+    if (demo !== me) return;
+    step();
+  }
+  if (loop) return playDemo(true);
+  stopDemo();
+}
+playDemo.count = 0;
+$("#play").addEventListener("click", () => (demo ? stopDemo() : playDemo(false)));
+
+render();
+// inside the preview box on the Work page, play on a loop
+if (window.self !== window.top) playDemo(true);
+</script>
+</body>
+</html>
