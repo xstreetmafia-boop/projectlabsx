@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Angadi: local marketplace prototype by Project Labs X</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0&icon_names=apartment,auto_awesome,chair,checkroom,directions_car,menu_book,smartphone,tv,two_wheeler&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* three colours only: forest green, cream, orange. Everything else is a tint of these. */
+:root{--g:#0F3D2E;--g2:#1B5A44;--g3:#DCE8E0;--c:#F6F1E7;--c2:#EBE3D2;--o:#FF7A1A;--o2:#FFE2CB;--mut:color-mix(in srgb,#0F3D2E 58%,#F6F1E7);--line:color-mix(in srgb,#0F3D2E 11%,#F6F1E7)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;background:radial-gradient(900px 600px at 15% -10%,var(--g2),transparent 60%),var(--g);color:var(--g);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+svg{display:block}
+.h,h1,h2{font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;font-weight:800;letter-spacing:-.02em}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px;color:var(--c)}
+.logo{font-family:"Bricolage Grotesque",sans-serif;font-size:28px;font-weight:800;letter-spacing:-.03em}.logo i{color:var(--o);font-style:normal}.logo small{font:600 12px "Plus Jakarta Sans";margin-left:10px;opacity:.7;letter-spacing:0}
+.play{background:var(--o);color:var(--g);border-radius:99px;padding:11px 20px;font-weight:700}
+main{display:flex;justify-content:center;padding:0 14px 18px}
+.phone{width:min(390px,100%);height:calc(100vh - 96px);min-height:660px;max-height:844px;background:var(--c);border:10px solid #0a2a20;border-radius:54px;box-shadow:0 34px 80px rgba(0,0,0,.45),0 0 0 2px #1d5a45;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 4px;font-size:14px;font-weight:700}
+.status span{width:104px;height:30px;border-radius:20px;background:#0a2a20}
+.screen{flex:1;overflow-y:auto;padding:6px 16px 104px;scrollbar-width:none}
+.screen.np{padding-bottom:18px}.screen.dk{padding-bottom:120px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.mut{color:var(--mut);font-size:12.5px}
+.ms{font-family:'Material Symbols Rounded';font-weight:500;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;width:1em;height:1em;overflow:hidden;flex:none;visibility:hidden}.msok .ms{visibility:visible}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.round{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;border:1px solid var(--line);position:relative;flex:none}
+.dot{position:absolute;right:11px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--o);border:2px solid #fff}
+.loc{display:flex;align-items:center;gap:6px;background:var(--g);color:var(--c);border-radius:99px;padding:0 6px 0 14px;height:42px}
+.loc select{appearance:none;background:none;border:0;outline:none;color:var(--c);font-weight:700;padding:0 12px 0 0;cursor:pointer}
+.loc select option{color:var(--g)}
+.hero{font-size:41px;line-height:.98;margin:20px 0 14px}.hero em{font-style:normal;color:var(--o)}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--g);border-radius:20px;padding:0 16px;height:54px}
+.search input{flex:1;border:0;outline:none;background:none;min-width:0}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px;margin:16px 0 4px}
+.ct{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:700}
+.ct .ci{width:100%;aspect-ratio:1;border-radius:22px;display:grid;place-items:center;background:var(--c2);transition:transform .15s}.ct:active .ci{transform:scale(.94)}
+.ct:nth-child(3n+1) .ci{background:var(--o2)}.ct:nth-child(3n+2) .ci{background:var(--g3)}
+.ct.on .ci{background:var(--g);color:var(--c)}
+.clear{font-size:12.5px;color:var(--o);font-weight:800;display:flex;align-items:center;gap:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 4px;padding:0 16px;scrollbar-width:none}
+.chips button{flex:none;display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:9px 15px 9px 12px;font-size:13.5px}
+.chips button.on{background:var(--g);color:var(--c);border-color:var(--g)}
+.promo{position:relative;overflow:hidden;background:var(--g);color:var(--c);border-radius:28px;padding:20px;margin:14px 0 4px}
+.promo:before{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:var(--o)}
+.promo:after{content:"";position:absolute;right:46px;bottom:-34px;width:84px;height:84px;border-radius:50%;background:var(--c);opacity:.14}
+.promo h2{font-size:24px;line-height:1.05;position:relative;max-width:190px}.promo p{font-size:13px;opacity:.75;margin:6px 0 14px;position:relative;max-width:190px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--g);color:var(--c);border-radius:18px;padding:15px 20px;font-weight:700;min-height:52px}
+.btn.o{background:var(--o);color:var(--g)}.btn.ln{background:#fff;color:var(--g);border:1.5px solid var(--g)}.btn.w{width:100%}.btn.sm{padding:10px 16px;min-height:0;border-radius:14px;position:relative}
+.secthead{display:flex;align-items:end;justify-content:space-between;margin:20px 0 12px}.secthead h2{font-size:22px}
+.sort{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--mut)}.sort select{appearance:none;background:none;border:0;outline:none;font-weight:700;color:var(--g);cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ad{background:#fff;border:1px solid var(--line);border-radius:26px;padding:6px 6px 12px;text-align:left;position:relative;display:block;width:100%;cursor:pointer;transition:transform .2s}
+.ad:hover{transform:translateY(-3px)}
+.pic{border-radius:20px;aspect-ratio:4/3.4;position:relative;overflow:hidden;display:grid;place-items:center}
+.pic svg{width:100%;height:100%}.pic img{width:100%;height:100%;object-fit:cover}
+.t0{background:var(--c2)}.t1{background:var(--g3)}.t2{background:var(--o2)}
+.heart{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(246,241,231,.85);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:2}
+.heart .ic{width:17px;height:17px}.heart.on{background:var(--o)}.heart.on .ic{fill:var(--g)}
+.tag{position:absolute;left:12px;top:12px;background:var(--g);color:var(--c);border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;z-index:2}.tag.o{background:var(--o);color:var(--g)}
+.ad .b{padding:10px 8px 0}.ad .tt{font-size:14px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.ad .mt{display:flex;align-items:center;gap:4px;margin-top:8px;color:var(--mut);font-size:12px}.ad .mt .ic{width:13px;height:13px}
+.dhero{position:relative;border-radius:32px;overflow:hidden;aspect-ratio:1/.92}.dhero .pic{border-radius:0;height:100%;aspect-ratio:auto}
+.dhero .top{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;z-index:3}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:30px;padding:20px;margin-top:-26px;position:relative;z-index:2}
+.price{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:36px;letter-spacing:-.03em;line-height:1}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.pills span{display:inline-flex;align-items:center;gap:5px;background:var(--c);border-radius:99px;padding:6px 12px;font-size:12.5px}.pills .ic{width:13px;height:13px}
+.sec{background:#fff;border:1px solid var(--line);border-radius:26px;padding:16px;margin-top:12px}.sec p{line-height:1.55;color:var(--mut);font-size:13.5px;margin-top:6px;font-weight:500}
+.av{width:46px;height:46px;border-radius:50%;background:var(--g);color:var(--c);display:grid;place-items:center;font:800 18px "Bricolage Grotesque";flex:none}.av.o{background:var(--o);color:var(--g)}
+.dock{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 20px;background:linear-gradient(transparent,var(--c) 38%);display:flex;gap:8px;z-index:4}
+.dock .btn{flex:1}
+.nav{position:absolute;left:14px;right:14px;bottom:16px;background:var(--g);border-radius:30px;display:flex;justify-content:space-between;align-items:center;padding:7px 10px;z-index:4;box-shadow:0 14px 30px rgba(15,61,46,.4)}
+.nav button{display:flex;align-items:center;gap:6px;color:var(--c);opacity:.65;height:44px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:700;position:relative}
+.nav button.on{opacity:1;background:var(--c);color:var(--g)}.nav button span{display:none}.nav button.on span{display:inline}
+.nav .sell{opacity:1;background:var(--o);color:var(--g);width:52px;height:52px;padding:0;justify-content:center;margin-top:-22px;border:4px solid var(--c)}
+.nav .n{position:absolute;right:3px;top:2px;background:var(--o);color:var(--g);border-radius:99px;font-size:10px;padding:1px 6px;font-weight:800;font-style:normal}
+.chead{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:8px 8px 8px 8px;margin-bottom:6px}
+.chat{display:flex;flex-direction:column;gap:8px;padding:8px 0}
+.m{max-width:80%;padding:10px 14px;border-radius:20px 20px 20px 6px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:500;line-height:1.35}
+.m.me{align-self:flex-end;background:var(--g);color:var(--c);border-color:var(--g);border-radius:20px 20px 6px 20px}
+.m.offer{background:var(--o2);border:1.5px solid var(--o);color:var(--g);padding:12px 14px;min-width:170px;font-weight:600}
+.m.offer b{display:block;font:800 26px "Bricolage Grotesque";letter-spacing:-.02em}.m.offer .lab{font-size:12px;opacity:.7}
+.m.offer.me{border-radius:20px 20px 6px 20px}
+.deal{background:var(--g3);border-radius:22px;padding:14px;text-align:center;margin:4px 0}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none}.quick button{flex:none;background:#fff;border:1px solid var(--g);border-radius:99px;padding:8px 13px;font-size:13px}
+.compose{display:flex;gap:8px;position:sticky;bottom:0;background:var(--c);padding:6px 0 2px}
+.compose input{flex:1;background:#fff;border:1px solid var(--line);border-radius:99px;padding:0 18px;height:50px;outline:none;min-width:0}
+.compose button{background:var(--o);color:var(--g);border-radius:50%;width:50px;height:50px;display:grid;place-items:center}
+.typing{align-self:flex-start;color:var(--mut);font-size:13px;padding-left:6px}
+.inbox{display:flex;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:24px;padding:8px;margin-top:10px;align-items:center}
+.inbox .p{width:62px;height:62px;border-radius:18px;overflow:hidden;flex:none}
+.badge{background:var(--o);color:var(--g);border-radius:99px;font-size:11px;padding:2px 8px;font-weight:800}
+.form label{display:block;font-size:12.5px;margin:16px 0 6px;color:var(--mut)}
+.form input,.form select,.form textarea{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;outline:none;font-weight:600}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--g)}
+.photo{border:2px dashed color-mix(in srgb,var(--g) 30%,var(--c));border-radius:26px;height:150px;display:grid;place-items:center;text-align:center;color:var(--mut);overflow:hidden;position:relative;background:#fff}
+.photo img{width:100%;height:100%;object-fit:cover}.photo input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.photo .cam{width:48px;height:48px;border-radius:50%;background:var(--o);color:var(--g);display:grid;place-items:center;margin:0 auto 8px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}.fchips button{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 13px;font-size:13px}.fchips button.on{background:var(--g);color:var(--c);border-color:var(--g)}
+.empty{text-align:center;color:var(--mut);padding:44px 10px}.empty .big{width:72px;height:72px;border-radius:50%;background:var(--g3);color:var(--g);display:grid;place-items:center;margin:0 auto 12px}
+.stat{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-top:10px}.stat b{font:800 24px "Bricolage Grotesque"}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--c);border-radius:32px 32px 0 0;padding:20px 16px 26px;z-index:7;box-shadow:0 -16px 50px rgba(15,61,46,.45);animation:up .25s}
+@keyframes up{from{translate:0 60%}}
+.scrim{position:absolute;inset:0;background:rgba(15,61,46,.45);z-index:6}
+.livepill{display:inline-flex;align-items:center;gap:6px;background:var(--o);color:var(--g);border-radius:99px;padding:4px 11px;font-size:11.5px;font-weight:800;letter-spacing:.06em}
+.livepill i{width:8px;height:8px;border-radius:50%;background:var(--g);animation:blink 1.1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.livecard{display:block;width:100%;text-align:left;position:relative;overflow:hidden;background:var(--g);color:var(--c);border-radius:30px;padding:18px;margin:14px 0 4px}
+.livecard:before{content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border-radius:50%;border:2px solid rgba(246,241,231,.18);box-shadow:0 0 0 28px rgba(246,241,231,.06),0 0 0 56px rgba(246,241,231,.04)}
+.livecard:after{content:"";position:absolute;right:38px;top:38px;width:12px;height:12px;border-radius:50%;background:var(--o);box-shadow:0 0 0 0 var(--o);animation:ring 1.8s infinite}
+@keyframes ring{to{box-shadow:0 0 0 26px rgba(255,122,26,0)}}
+.livecard h2{font-size:27px;margin:10px 0 4px;position:relative}.livecard p{font-size:13px;opacity:.75;max-width:230px;position:relative}
+.livecard .chipsrow{display:flex;gap:6px;margin-top:12px;position:relative;flex-wrap:wrap}.livecard .chipsrow span{background:rgba(246,241,231,.12);border-radius:99px;padding:5px 11px;font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tiles div{background:#fff;border:1px solid var(--line);border-radius:20px;padding:10px 12px}.tiles b{display:block;font:800 19px "Bricolage Grotesque";letter-spacing:-.02em}.tiles small{font-size:11px;color:var(--mut)}
+.radar{background:var(--g);border-radius:30px;padding:6px;position:relative;overflow:hidden}
+.radar svg{width:100%;height:auto}
+.sweep{transform-origin:170px 100px;animation:sw 4s linear infinite}@keyframes sw{to{transform:rotate(360deg)}}
+.ping{transform-box:fill-box;transform-origin:center;animation:pg 1.6s ease-out 2}@keyframes pg{from{transform:scale(.5);opacity:1}to{transform:scale(4.5);opacity:0}}
+.radar .cap{position:absolute;left:16px;bottom:12px;color:var(--c);font-size:11.5px;opacity:.75}
+.ev{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}.ev div{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mut)}.ev div:first-child{color:var(--g)}.ev i{width:7px;height:7px;border-radius:50%;background:var(--o);flex:none}
+.li{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:26px;padding:8px;margin-top:10px;animation:drop .35s}
+@keyframes drop{from{opacity:0;translate:0 -14px}}
+.li.mine{border:1.5px solid var(--o);background:var(--o2)}
+.li .pic{width:92px;aspect-ratio:auto;flex:none;border-radius:20px;height:auto;min-height:104px}
+.li .lb{flex:1;min-width:0;padding:2px 4px 2px 0;display:flex;flex-direction:column;gap:5px}
+.li .where{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:4px}.li .where b{background:var(--g);color:var(--c);border-radius:6px;padding:1px 6px;font-size:10px}
+.li .lt{display:inline-flex;align-items:center;gap:4px;font:800 13px "Bricolage Grotesque";background:var(--g);color:var(--c);border-radius:99px;padding:2px 9px}.li .lt.hot{background:var(--o);color:var(--g)}
+.li .tt{font-size:13.5px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lbar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}.lbar i{display:block;height:100%;background:var(--o);transition:width 1s linear}
+.li .top small{font-size:10.5px;color:var(--mut);display:block}.li .top b{font:800 18px "Bricolage Grotesque";letter-spacing:-.02em}.li .top em{font-style:normal;font-size:11px;color:var(--mut);margin-left:4px}
+.li .acts{display:flex;gap:6px}.li .acts button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;border-radius:13px;padding:8px 6px;font-size:12.5px;font-weight:700}
+.li .acts .bid{background:var(--o);color:var(--g)}.li .acts .buy{background:var(--g);color:var(--c)}
+.li .youtop{font-size:11.5px;color:var(--g);font-weight:800}
+.tr{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px 14px;margin-top:8px;font-size:13px}.tr b{font-family:"Bricolage Grotesque";font-size:15px}
+.sw{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:12px 14px;width:100%;text-align:left;margin-top:16px}
+.sw .k{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:.2s}.sw .k:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{border-color:var(--o);background:var(--o2)}.sw.on .k{background:var(--o)}.sw.on .k:after{left:21px;background:var(--g)}
+.strip{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--o2);border:1.5px solid var(--o);border-radius:18px;padding:10px 14px;font-size:13px;margin:0 0 12px}
+.strip b{margin-left:auto;background:var(--g);color:var(--c);border-radius:99px;padding:5px 12px;font-size:12px;white-space:nowrap}
+.strip.on{background:var(--g3);border-color:transparent;cursor:default}
+.adbox{grid-column:1/-1;display:flex;gap:12px;align-items:center;background:var(--c2);border:1px dashed color-mix(in srgb,#0F3D2E 30%,#F6F1E7);border-radius:24px;padding:12px;margin-top:10px}.grid .adbox{margin-top:0}
+.adbox .art{width:52px;height:52px;border-radius:16px;background:var(--o2);display:grid;place-items:center;flex:none}
+.adbox small{font-size:10.5px;color:var(--mut);display:block;letter-spacing:.04em}.adbox b{font-size:13.5px;line-height:1.2;display:block}.adbox button{font-size:11.5px;color:var(--g);text-decoration:underline;margin-top:3px;font-weight:700}
+.locked{position:relative;margin-top:10px}.locked .blur{filter:blur(5px);opacity:.7;pointer-events:none;max-height:200px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}.locked .li{margin-top:0}
+.unl{position:absolute;left:50%;top:42%;translate:-50% -50%;display:flex;align-items:center;gap:8px;background:var(--g);color:var(--c);border-radius:99px;padding:13px 20px;font-weight:700;box-shadow:0 10px 24px rgba(15,61,46,.35);white-space:nowrap}
+.pw{max-height:93%;overflow-y:auto;scrollbar-width:none}
+.pw h2{font-size:29px;line-height:1.02;margin:12px 0 4px}
+.perk{display:flex;align-items:center;gap:12px;font-size:14px;margin-top:10px}.perk i{width:34px;height:34px;border-radius:12px;background:var(--o2);color:var(--g);display:grid;place-items:center;flex:none}
+.plans{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin:20px 0 12px}
+.plan{position:relative;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:14px 12px}
+.plan.on{border-color:var(--g);background:var(--g);color:var(--c)}
+.plan b{display:block;font:800 26px "Bricolage Grotesque"}.plan s{opacity:.55;font-size:13px;margin-left:4px;font-weight:600}.plan small{display:block;font-size:11.5px;opacity:.8;margin-top:2px}
+.plan .best{position:absolute;right:10px;top:-10px;background:var(--o);color:var(--g);border-radius:99px;padding:3px 10px;font-size:10.5px;font-weight:800}
+.later{display:block;width:100%;text-align:center;padding:12px 0 4px;color:var(--mut);font-weight:700;font-size:13.5px}
+.fine{font-size:11px;color:var(--mut);text-align:center;line-height:1.45;margin-top:8px}
+.proof{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-top:14px}
+.pm{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-top:8px}.pm.on{border-color:var(--o);background:var(--o2)}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--o);animation:rot .8s linear infinite;margin:34px auto 16px}@keyframes rot{to{transform:rotate(360deg)}}
+.done{text-align:center}.done .big{width:84px;height:84px;border-radius:50%;background:var(--o);color:var(--g);display:grid;place-items:center;margin:8px auto 14px;animation:pop .5s}@keyframes pop{from{scale:.3;opacity:0}}
+.sum{display:flex;justify-content:space-between;align-items:center;background:var(--c2);border-radius:18px;padding:14px;margin:12px 0}
+.passcard{background:var(--o);color:var(--g);border-radius:26px;padding:18px;margin:12px 0}.passcard.on{background:var(--g);color:var(--c)}
+.toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;background:var(--g);color:var(--c);border:1px solid var(--g2);border-radius:99px;padding:11px 22px;font-size:14px;z-index:9;pointer-events:none}
+</style>
+</head>
+<body>
+<header><div class="logo">angadi<i>.</i><small>Local marketplace · prototype with sample data</small></div><button class="play" id="play">▶ Play demo</button></header>
+<main id="app"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const rs = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+let toastTimer;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), 2300); }
+
+/* ---- icons ---- */
+/* Icons: Lucide (ISC licence, lucide.dev) for UI, Google Material Symbols for category glyphs */
+const P = {
+ "pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />",
+ "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />",
+ "heart": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" />",
+ "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
+ "chat": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />",
+ "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />",
+ "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /> <circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />",
+ "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />",
+ "back": "<path d=\"m15 18-6-6 6-6\" />",
+ "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />",
+ "close": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />",
+ "send": "<path d=\"M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z\" /> <path d=\"M20.7 3.3 9.34 14.66\" />",
+ "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />",
+ "cam": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />",
+ "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />",
+ "live": "<path d=\"M16.247 7.761a6 6 0 0 1 0 8.478\" /> <path d=\"M19.075 4.933a10 10 0 0 1 0 14.134\" /> <path d=\"M4.925 19.067a10 10 0 0 1 0-14.134\" /> <path d=\"M7.753 16.239a6 6 0 0 1 0-8.478\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />",
+ "gavel": "<path d=\"m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381\" /> <path d=\"m16 16 6-6\" /> <path d=\"m21.5 10.5-8-8\" /> <path d=\"m8 8 6-6\" /> <path d=\"m8.5 7.5 8 8\" />",
+ "zap": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />",
+ "timer": "<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />",
+ "flame": "<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />",
+ "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />",
+ "badge": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76\" /> <path d=\"m16 9-5.5 5.5L8 12\" />",
+ "share": "<circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />"
+};
+Object.assign(P, {"lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "eyeoff": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\" /> <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /> <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /> <path d=\"m2 2 20 20\" />"});
+const MS = { All: "auto_awesome", Mobiles: "smartphone", Cars: "directions_car", Bikes: "two_wheeler", Furniture: "chair", Electronics: "tv", Fashion: "checkroom", Property: "apartment", Books: "menu_book" };
+const ic = (n, s) => MS[n] ? `<span class="ms" style="font-size:${s || 20}px" aria-hidden="true">${MS[n]}</span>` : `<svg class="ic" viewBox="0 0 24 24" ${s ? `style="width:${s}px;height:${s}px"` : ""} aria-hidden="true">${P[n]}</svg>`;
+
+/* ---- product renders: flat shapes in the three brand colours and their tints ---- */
+const G = "#0F3D2E", G2 = "#1B5A44", G3 = "#DCE8E0", O = "#FF7A1A", O2 = "#FFB574", C = "#F6F1E7", C2 = "#EBE3D2";
+const REN = {
+  phoneA: `<g transform="rotate(-8 120 92)"><rect x="84" y="20" width="72" height="144" rx="16" fill="${G}"/><rect x="89" y="25" width="62" height="134" rx="12" fill="${G2}"/><circle cx="120" cy="104" r="26" fill="${O}"/><circle cx="132" cy="92" r="9" fill="${O2}"/><path d="M89 140q31-30 62 0v7a12 12 0 0 1-12 12H101a12 12 0 0 1-12-12z" fill="${G}" opacity=".55"/><rect x="108" y="30" width="24" height="7" rx="3.5" fill="${G}"/><text x="120" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="${C}" font-family="Bricolage Grotesque,sans-serif">9:41</text></g>`,
+  phoneB: `<rect x="56" y="24" width="68" height="132" rx="15" fill="${C}" stroke="${G}" stroke-width="3"/><rect x="62" y="30" width="30" height="32" rx="9" fill="${G}"/><circle cx="71" cy="40" r="5.5" fill="${G2}" stroke="${C}" stroke-width="1.5"/><circle cx="84" cy="40" r="5.5" fill="${G2}" stroke="${C}" stroke-width="1.5"/><circle cx="77" cy="53" r="5.5" fill="${G2}" stroke="${C}" stroke-width="1.5"/><circle cx="108" cy="38" r="4" fill="${O}"/><rect x="124" y="38" width="66" height="132" rx="15" fill="${G}"/><rect x="129" y="43" width="56" height="122" rx="11" fill="${O}"/>${[0, 1, 2].flatMap((j) => [0, 1, 2].map((i) => `<rect x="${136 + i * 16}" y="${78 + j * 20}" width="12" height="12" rx="4" fill="${C}"/>`)).join("")}<rect x="146" y="47" width="16" height="5" rx="2.5" fill="${G}"/>`,
+  bike: `<circle cx="62" cy="118" r="30" fill="none" stroke="${G}" stroke-width="6"/><circle cx="62" cy="118" r="22" fill="none" stroke="${G3}" stroke-width="1.6"/><circle cx="178" cy="118" r="30" fill="none" stroke="${G}" stroke-width="6"/><circle cx="178" cy="118" r="22" fill="none" stroke="${G3}" stroke-width="1.6"/><circle cx="62" cy="118" r="5" fill="${G}"/><circle cx="178" cy="118" r="5" fill="${G}"/><path d="M62 118l40-30M178 118l-18-48" stroke="${G}" stroke-width="5" stroke-linecap="round"/><rect x="96" y="98" width="42" height="28" rx="7" fill="${G2}"/><rect x="104" y="104" width="26" height="6" rx="3" fill="${G3}" opacity=".5"/><path d="M96 70q28-20 58-2l-6 20q-24 8-50 0z" fill="${O}"/><rect x="74" y="78" width="38" height="9" rx="4.5" fill="${G}"/><path d="M160 70l-8-10h14" stroke="${G}" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="170" cy="78" r="8" fill="${C}" stroke="${G}" stroke-width="3"/><path d="M98 126L56 128" stroke="${G3}" stroke-width="7" stroke-linecap="round"/>`,
+  sofa: `<rect x="40" y="58" width="160" height="62" rx="24" fill="${G}"/><rect x="26" y="86" width="34" height="56" rx="16" fill="${G2}"/><rect x="180" y="86" width="34" height="56" rx="16" fill="${G2}"/><rect x="52" y="98" width="136" height="42" rx="16" fill="${G2}"/><rect x="58" y="88" width="62" height="38" rx="14" fill="${C}"/><rect x="122" y="88" width="62" height="38" rx="14" fill="${C2}"/><rect x="150" y="66" width="30" height="30" rx="9" fill="${O}" transform="rotate(10 165 81)"/><rect x="40" y="142" width="7" height="12" rx="3" fill="${G}"/><rect x="193" y="142" width="7" height="12" rx="3" fill="${G}"/>`,
+  tv: `<rect x="30" y="26" width="180" height="108" rx="10" fill="${G}"/><rect x="36" y="32" width="168" height="96" rx="6" fill="${G2}"/><circle cx="156" cy="66" r="16" fill="${O}"/><path d="M36 128V98q30-30 62-6t52-8q30-12 54 10v34z" fill="${G}" opacity=".7"/><path d="M36 128v-14q40-22 80-4t88-6v24z" fill="${G3}" opacity=".35"/><path d="M104 134h32l6 16H98z" fill="${G}"/><rect x="78" y="150" width="84" height="7" rx="3.5" fill="${G}"/>`,
+  car: `<path d="M24 126v-22q0-12 14-14l32-6 24-26q4-5 12-5h46q9 0 14 7l20 26 20 5q12 3 12 16v19z" fill="${O}"/><path d="M96 62l-18 24h50V58h-22q-6 0-10 4zM138 58v28h46l-18-22q-4-6-10-6z" fill="${C}"/><path d="M96 62l-18 24h14l16-22z" fill="${G3}" opacity=".7"/><path d="M24 118h192v8H24z" fill="${G}" opacity=".18"/><rect x="208" y="102" width="10" height="9" rx="4" fill="${C}"/><circle cx="66" cy="126" r="22" fill="${G}"/><circle cx="66" cy="126" r="10" fill="${C2}"/><circle cx="178" cy="126" r="22" fill="${G}"/><circle cx="178" cy="126" r="10" fill="${C2}"/>`,
+  coat: `<path d="M120 28q-2-14 10-14a8 8 0 1 1-8 9" stroke="${G}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M60 50l60-18 60 18 12 30-26 8-4 62H78l-4-62-26-8z" fill="${G}"/><path d="M60 50l-12 30 26 8M180 50l12 30-26 8" fill="none" stroke="${G2}" stroke-width="3"/><rect x="115" y="38" width="10" height="112" fill="${O}"/>${[58, 80, 102, 124].map((y) => `<circle cx="120" cy="${y}" r="4" fill="${C}"/>`).join("")}<path d="M104 36l16 22 16-22-8-6-8 8-8-8z" fill="${C2}"/><path d="M84 110h20M136 110h20M84 120h14M142 120h14" stroke="${O2}" stroke-width="3" stroke-linecap="round"/>`,
+  house: `<rect x="56" y="30" width="128" height="116" rx="10" fill="${G}"/><rect x="56" y="30" width="128" height="14" rx="7" fill="${G2}"/>${[0, 1, 2].flatMap((j) => [0, 1, 2].map((i) => `<rect x="${72 + i * 36}" y="${54 + j * 26}" width="24" height="18" rx="4" fill="${(i + j * 3) % 4 === 1 || (i + j * 3) === 6 ? O : G3}"/>`)).join("")}<rect x="108" y="116" width="24" height="30" rx="5" fill="${C}"/><circle cx="127" cy="132" r="1.8" fill="${G}"/><circle cx="36" cy="124" r="20" fill="${G2}"/><rect x="33" y="130" width="6" height="18" fill="${G}"/><circle cx="208" cy="130" r="14" fill="${G2}"/><rect x="205" y="134" width="6" height="14" fill="${G}"/>`,
+  books: `<rect x="48" y="122" width="144" height="26" rx="6" fill="${G}"/><rect x="56" y="130" width="128" height="3" rx="1.5" fill="${G3}" opacity=".6"/><rect x="58" y="96" width="124" height="26" rx="6" fill="${O}"/><rect x="66" y="104" width="30" height="4" rx="2" fill="${C}"/><rect x="42" y="70" width="136" height="26" rx="6" fill="${G2}"/><rect x="50" y="78" width="12" height="10" rx="2" fill="${C}"/><rect x="66" y="48" width="108" height="22" rx="6" fill="${C}" stroke="${G}" stroke-width="3"/><path d="M160 48v24l6-5 6 5V48" fill="${O}"/>`,
+  washer: `<rect x="60" y="20" width="120" height="136" rx="16" fill="#fff" stroke="${G}" stroke-width="4"/><path d="M60 58h120" stroke="${G}" stroke-width="4"/><circle cx="82" cy="39" r="7" fill="${O}"/><rect x="104" y="33" width="54" height="12" rx="6" fill="${G3}"/><circle cx="120" cy="108" r="40" fill="${G}"/><circle cx="120" cy="108" r="31" fill="${G2}"/><path d="M89 112q15-12 31 0t31 0v6a31 31 0 0 1-62 0z" fill="${G3}" opacity=".55"/><path d="M98 90a28 28 0 0 1 20-10" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".6"/><rect x="72" y="156" width="14" height="6" rx="3" fill="${G}"/><rect x="154" y="156" width="14" height="6" rx="3" fill="${G}"/>`,
+  laptop: `<rect x="52" y="36" width="136" height="88" rx="9" fill="${G}"/><rect x="58" y="42" width="124" height="76" rx="5" fill="${G2}"/><circle cx="132" cy="72" r="15" fill="${O}"/><path d="M58 118V96q26-24 54-6t70-8v36z" fill="${G}" opacity=".65"/><path d="M34 128h172l-10 16a8 8 0 0 1-7 4H51a8 8 0 0 1-7-4z" fill="${C}" stroke="${G}" stroke-width="3"/><rect x="104" y="131" width="32" height="5" rx="2.5" fill="${G3}"/>`,
+  cycle: `<circle cx="60" cy="118" r="34" fill="none" stroke="${G}" stroke-width="5"/><circle cx="180" cy="118" r="34" fill="none" stroke="${G}" stroke-width="5"/><path d="M60 118L88 72M60 118h52M112 118L88 72M88 72h58M112 118l34-46M146 72l34 46" stroke="${O}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M78 64h22" stroke="${G}" stroke-width="7" stroke-linecap="round"/><path d="M146 72l-4-16h16" stroke="${G}" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="112" cy="118" r="11" fill="none" stroke="${G}" stroke-width="4"/><circle cx="60" cy="118" r="5" fill="${G}"/><circle cx="180" cy="118" r="5" fill="${G}"/>`,
+  desk: `<rect x="26" y="88" width="132" height="10" rx="4" fill="${G}"/><rect x="36" y="98" width="7" height="52" rx="3" fill="${G}"/><rect x="141" y="98" width="7" height="52" rx="3" fill="${G}"/><rect x="98" y="98" width="43" height="38" rx="5" fill="${G2}"/><rect x="108" y="108" width="23" height="5" rx="2.5" fill="${C}"/><rect x="108" y="120" width="23" height="5" rx="2.5" fill="${C}"/><rect x="44" y="72" width="26" height="16" rx="3" fill="${O}"/><rect x="48" y="62" width="30" height="10" rx="3" fill="${C}" stroke="${G}" stroke-width="2.5"/><path d="M130 88l8-34 26-8" stroke="${O}" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M158 42l22 8-12 14z" fill="${O}"/><rect x="170" y="112" width="48" height="11" rx="5" fill="${G2}"/><rect x="204" y="68" width="11" height="52" rx="5" fill="${G}"/><path d="M194 123v26M210 123v26M180 150h40" stroke="${G}" stroke-width="5" stroke-linecap="round"/>`,
+};
+const CATART = { Mobiles: "phoneA", Cars: "car", Bikes: "bike", Furniture: "sofa", Electronics: "tv", Fashion: "coat", Property: "house", Books: "books" };
+const CATTINT = { Mobiles: 2, Cars: 0, Bikes: 1, Furniture: 2, Electronics: 1, Fashion: 0, Property: 1, Books: 2 };
+const svgFor = (a) => `<svg viewBox="0 0 240 180" role="img" aria-label="${esc(a.title)}"><circle cx="120" cy="94" r="70" fill="#fff" opacity=".45"/><ellipse cx="120" cy="160" rx="82" ry="8" fill="${G}" opacity=".13"/>${REN[a.k || CATART[a.cat]]}</svg>`;
+const art = (a) => `<div class="pic t${a.t ?? CATTINT[a.cat]}">${a.img ? `<img src="${a.img}" alt="${esc(a.title)}">` : svgFor(a)}</div>`;
+
+const CATS = ["All", "Mobiles", "Cars", "Bikes", "Furniture", "Electronics", "Fashion", "Property", "Books"];
+const CITIES = { Kozhikode: ["Nadakkavu", "Mavoor Road", "Palayam", "Beach Road", "Medical College"], Kochi: ["Edappally", "Kaloor", "Marine Drive"], Thrissur: ["Round South", "Ayyanthole"] };
+const SEED = [
+  { id: 1, cat: "Mobiles", k: "phoneA", t: 2, title: "iPhone 12, 128 GB, with box", price: 32000, city: "Kozhikode", area: "Nadakkavu", days: 1, seller: "Rahul S", about: "Single owner, battery health 88%, no scratches. Charger and box included." },
+  { id: 2, cat: "Bikes", k: "bike", t: 1, title: "Royal Enfield Classic 350, 2019", price: 135000, city: "Kozhikode", area: "Mavoor Road", days: 2, seller: "Fahad K", about: "28,000 km, all service records, new tyres. Insurance valid till next year." },
+  { id: 3, cat: "Furniture", k: "sofa", t: 2, title: "Teak wood sofa set, 3+1+1", price: 18500, city: "Kozhikode", area: "Palayam", days: 3, seller: "Nimisha P", about: "Solid teak frame with cushions in good shape. Moving house, need it gone this week." },
+  { id: 4, cat: "Electronics", k: "tv", t: 1, title: "Sony 43 inch smart TV", price: 21000, city: "Kozhikode", area: "Beach Road", days: 1, seller: "Anoop M", about: "2 years old, remote and wall mount included, works perfectly." },
+  { id: 5, cat: "Cars", k: "car", t: 0, title: "Maruti Swift VXi, 2017, 42,000 km", price: 460000, city: "Kozhikode", area: "Medical College", days: 4, seller: "Dinesh R", about: "Petrol, second owner, regular service, two new tyres." },
+  { id: 6, cat: "Fashion", k: "coat", t: 0, title: "Wedding sherwani, size M", price: 3500, city: "Kozhikode", area: "Palayam", days: 6, seller: "Shifa T", about: "Worn once. Dry-cleaned and ready to use." },
+  { id: 7, cat: "Property", k: "house", t: 1, title: "2 BHK flat for rent, Nadakkavu", price: 14000, city: "Kozhikode", area: "Nadakkavu", days: 2, seller: "Jose A", about: "Per month. Semi furnished, covered parking, near the bus stop." },
+  { id: 8, cat: "Books", k: "books", t: 2, title: "Class 12 textbook set, Kerala board", price: 900, city: "Kozhikode", area: "Mavoor Road", days: 5, seller: "Hari V", about: "All subjects, light notes in pencil." },
+  { id: 9, cat: "Mobiles", k: "phoneB", t: 0, title: "Redmi Note 11, 6/128", price: 9500, city: "Kozhikode", area: "Medical College", days: 1, seller: "Safna M", about: "Good condition, fast charger included, bill available." },
+  { id: 10, cat: "Electronics", k: "washer", t: 2, title: "Front-load washing machine, 7 kg", price: 12000, city: "Kochi", area: "Edappally", days: 3, seller: "Teena J", about: "3 years old, serviced last month." },
+  { id: 11, cat: "Bikes", k: "cycle", t: 0, title: "Hero cycle, 21 gear", price: 4200, city: "Kozhikode", area: "Beach Road", days: 7, seller: "Mohan P", about: "Hardly used, new seat and brakes." },
+  { id: 12, cat: "Furniture", k: "desk", t: 1, title: "Study table with chair", price: 2800, city: "Thrissur", area: "Round South", days: 2, seller: "Aswin N", about: "Sturdy, with two drawers." },
+];
+const roundTo = (n, to = 100) => Math.round(n / to) * to;
+/* ---- LIVE MARKET: every ad posted anywhere reaches one global floor, with a 30 second flash window ---- */
+const CITY = { Kozhikode: [0, "IN", 200], Kochi: [1, "IN", 112], Thrissur: [1, "IN", 292], Bengaluru: [2, "IN", 28], Mumbai: [2, "IN", 338], Delhi: [2, "IN", 262], Chennai: [2, "IN", 152], Dubai: [3, "UAE", 322], Doha: [3, "QAT", 62], Singapore: [3, "SG", 118], London: [3, "UK", 232], "New York": [3, "US", 188] };
+const RING = [26, 49, 71, 93], SCOPES = ["District", "Kerala", "India", "World"], REGN = ["Your district", "Kerala", "India", "Abroad"];
+const POOL = [["Honda Activa 6G, 2021", "bike", "Bikes", "Bengaluru", 58000], ["Leather 3 seater sofa", "sofa", "Furniture", "Mumbai", 24000], ["Hyundai i20 Sportz, 2019", "car", "Cars", "Delhi", 520000], ["MacBook Air M1, 8/256", "laptop", "Electronics", "Singapore", 54000], ["Royal Enfield Himalayan", "bike", "Bikes", "Doha", 185000], ["Oak study desk", "desk", "Furniture", "London", 9000], ["iPhone 14 Pro, 256 GB", "phoneA", "Mobiles", "New York", 78000], ["Road cycle, carbon frame", "cycle", "Bikes", "Dubai", 32000], ["LG front-load washer 8 kg", "washer", "Electronics", "Kochi", 17500], ["Silk sherwani, size L", "coat", "Fashion", "Dubai", 7800], ["2 BHK flat, Whitefield", "house", "Property", "Bengaluru", 32000], ["Engineering textbook set", "books", "Books", "Chennai", 1800], ["Redmi Note 12, 6/128", "phoneB", "Mobiles", "Kozhikode", 11500], ["Teak dining table", "desk", "Furniture", "Kozhikode", 15500], ["Samsung 55 inch QLED", "tv", "Electronics", "Dubai", 46000], ["Maruti Baleno Delta", "car", "Cars", "Thrissur", 610000], ["Gaming laptop, RTX 3050", "laptop", "Electronics", "Kochi", 62000], ["Kids cycle, 16 inch", "cycle", "Bikes", "Kozhikode", 2600]];
+const BOTS = ["Marco", "Aisha", "Vikram", "Sana", "Liam", "Meera", "Omar", "Priya", "Chen", "Noah"];
+const MINE_BIDS = [25, 20, 14, 9, 4];
+const regOf = (city) => (CITY[city] ? CITY[city][0] : 2);
+function makeLive() {
+  const L = { items: [], events: [], trades: [], scope: 3, online: 1284, deals: 8420, value: 38.2e6, nid: 1, blips: [], spawnIn: 4 };
+  for (let i = 0; i < 6; i++) spawnLive(L, true); return L;
+}
+function spawnLive(L, seed) {
+  const p = POOL[Math.floor(Math.random() * POOL.length)], start = p[4], left = seed ? 10 + Math.floor(Math.random() * 22) : 30;
+  const it = { id: L.nid++, title: p[0], k: p[1], cat: p[2], city: p[3], start, top: roundTo(start * 0.82, 50), by: null, bids: 0, step: Math.max(50, roundTo(start * 0.03, 50)), buy: roundTo(start * 1.2, 100), left, max: 30, you: false };
+  L.items.unshift(it); if (!seed) { addBlip(L, it); }
+}
+function addBlip(L, it) { const [r, , a] = CITY[it.city] || [2, "IN", 0], rad = RING[r] * (0.92 + (it.id % 3) * 0.04), th = a * Math.PI / 180; L.blips.push({ x: 170 + rad * Math.cos(th), y: 100 + rad * Math.sin(th), id: it.id, city: it.city }); if (L.blips.length > 7) L.blips.shift(); }
+const ccOf = (c) => (CITY[c] ? CITY[c][1] : "IN");
+function goLive(a) {
+  const L = S.live, it = { id: L.nid++, adId: a.id, mine: true, title: a.title, k: a.k, cat: a.cat, img: a.img, city: a.city, start: a.price, top: roundTo(a.price * 0.8, 50), by: null, bids: 0, step: Math.max(50, roundTo(a.price * 0.03, 50)), buy: 0, left: 30, max: 30, you: false };
+  L.items.unshift(it); addBlip(L, it); L.events.unshift(`${a.city} · your ${a.title} went live`); L.events.length = Math.min(L.events.length, 4);
+}
+function endItem(L, it) {
+  L.items = L.items.filter((x) => x !== it);
+  if (!it.bids) { if (it.mine) { toast("Nobody bid on your live ad"); const ad_ = ad(it.adId); if (ad_) ad_.live = false; } return; }
+  L.deals++; L.value += it.top;
+  if (it.mine) { L.trades.unshift({ t: "sold", title: it.title, price: it.top, who: it.by }); const a = ad(it.adId); if (a) { a.sold = true; a.price = it.top; } toast(`Sold ${it.title} for ${rs(it.top)}`); L.events.unshift(`${it.city} · your ${it.title} sold ${rs(it.top)}`); }
+  else if (it.you) { L.trades.unshift({ t: "won", title: it.title, price: it.top, who: it.city }); toast(`You won ${it.title} for ${rs(it.top)}`); L.events.unshift(`You won ${it.title} · ${rs(it.top)}`); }
+  else L.events.unshift(`${it.city} · ${it.title} sold ${rs(it.top)}`);
+  L.events.length = Math.min(L.events.length, 4);
+}
+function tickLive() {
+  const L = S.live; if (!L) return; let dirty = false;
+  L.online = Math.max(1100, L.online + Math.round((Math.random() - 0.48) * 12));
+  for (const it of [...L.items]) {
+    it.left--;
+    const bot = it.mine ? MINE_BIDS.includes(it.left) : it.left > 2 && Math.random() < 0.11;
+    if (bot) { if (it.you) toast(`Outbid on ${it.title}`); it.top += it.step; it.bids++; it.you = false; it.by = BOTS[Math.floor(Math.random() * BOTS.length)] + ", " + Object.keys(CITY)[Math.floor(Math.random() * 12)]; dirty = true; }
+    if (it.left <= 0) { endItem(L, it); dirty = true; }
+  }
+  L.spawnIn--; if (L.spawnIn <= 0 || L.items.length < 4) { spawnLive(L); L.spawnIn = 4 + Math.floor(Math.random() * 3); dirty = true; }
+  if (S.scr !== "main") return;
+  if (S.tab === "live") dirty ? paintLive() : paintTimers(); else if (S.tab === "home") paintBanner();
+}
+const crore = (v) => "₹" + (v / 1e7).toFixed(2) + " Cr";
+const mmss = (n) => "0:" + String(Math.max(0, n)).padStart(2, "0");
+function liHtml(it) {
+  const shown = !it.mine ? "" : "";
+  return `<div class="li ${it.mine ? "mine" : ""}">${art(it).replace('class="pic', 'class="pic')}<div class="lb"><div class="row between"><span class="where"><b>${ccOf(it.city)}</b>${esc(it.city)} · ${REGN[regOf(it.city)]}</span><span class="lt ${it.left <= 8 ? "hot" : ""}">${ic("timer", 13)}<span data-t="${it.id}">${mmss(it.left)}</span></span></div>
+    <div class="tt">${it.mine ? "Your ad · " : ""}${esc(it.title)}</div><div class="lbar"><i data-bar="${it.id}" style="width:${Math.max(0, it.left / it.max * 100)}%"></i></div>
+    <div class="top"><small data-lab="${it.id}">${it.bids ? "Top bid" : "Starting bid"}${it.mine ? " · asking " + rs(it.start) : ""}</small><b>${rs(it.top)}</b><em>${it.bids ? esc(it.by) + " · " + it.bids + " bid" + (it.bids > 1 ? "s" : "") : "no bids yet"}</em></div>
+    ${it.mine ? `<div class="mut">Global buyers are bidding live…</div>` : it.you ? `<div class="youtop">You are the top bidder</div>` : ""}
+    ${it.mine ? "" : `<div class="acts"><button class="bid" data-a="lbid" data-v="${it.id}">${ic("gavel", 14)}${rs(it.top + it.step)}</button><button class="buy" data-a="lbuy" data-v="${it.id}">${ic("zap", 14)}${rs(it.buy)}</button></div>`}</div></div>`;
+}
+const visibleLive = () => S.live.items.filter((it) => regOf(it.city) <= S.live.scope);
+const liveAd = () => `<div class="adbox" style="margin-top:10px"><div class="art">${ic("tag", 22)}</div><div style="flex:1"><small>SPONSORED · SAMPLE AD</small><b>Moving house? Cheap packers in Kozhikode</b><button data-a="pwopen">Remove ads with Live Pass</button></div></div>`;
+const listHtml = () => {
+  const v = visibleLive(), none = `<div class="empty">Nothing in this range right now. Widen the scope.</div>`;
+  if (S.pass || v.length <= 3) return v.map(liHtml).join("") || none;
+  const open = v.slice(0, 3).map(liHtml); open.splice(1, 0, liveAd());
+  return open.join("") + `<div class="locked"><div class="blur">${v.slice(3, 5).map(liHtml).join("")}</div><button class="unl" data-a="pwopen">${ic("lock", 18)} Unlock ${v.length - 3} more live ads</button></div>`;
+};
+const blipsHtml = () => S.live.blips.map((b, i, a) => `<g><circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="3.4" fill="#FF7A1A"/>${i >= a.length - 2 ? `<circle class="ping" cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="5" fill="none" stroke="#FF7A1A" stroke-width="1.5"/>` : ""}</g>`).join("");
+const evHtml = () => S.live.events.map((e) => `<div><i></i>${esc(e)}</div>`).join("") || `<div><i></i>Waiting for the next deal…</div>`;
+function radar() {
+  const L = S.live;
+  return `<div class="radar"><svg viewBox="0 0 340 200" role="img" aria-label="Market radar: new ads appearing around you"><g fill="none" stroke="#F6F1E7" stroke-opacity=".2">${RING.map((r) => `<circle cx="170" cy="100" r="${r}"/>`).join("")}<path d="M170 4v192M74 100h192" stroke-opacity=".1"/></g>
+    <g class="sweep"><path d="M170 100L170 6A94 94 0 0 1 236 33z" fill="#FF7A1A" fill-opacity=".22"/><path d="M170 100V6" stroke="#FF7A1A" stroke-width="1.4"/></g>
+    ${Object.entries(CITY).map(([n, [r, , a]]) => { const th = a * Math.PI / 180, x = 170 + RING[r] * Math.cos(th), y = 100 + RING[r] * Math.sin(th); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="#F6F1E7" opacity="${r <= L.scope ? .75 : .22}"/><text x="${(x + (Math.cos(th) < 0 ? -5 : 5)).toFixed(1)}" y="${(y + 3).toFixed(1)}" font-size="7.5" fill="#F6F1E7" opacity="${r <= L.scope ? .65 : .18}" text-anchor="${Math.cos(th) < 0 ? "end" : "start"}">${n}</text>`; }).join("")}
+    <circle cx="170" cy="100" r="6" fill="#FF7A1A"/><circle cx="170" cy="100" r="11" fill="none" stroke="#FF7A1A" stroke-opacity=".5"/><text x="170" y="123" font-size="8" fill="#F6F1E7" text-anchor="middle" font-weight="700">You</text><g id="blips">${blipsHtml()}</g></svg></div>`;
+}
+function liveTab() {
+  const L = S.live;
+  return `<div class="row between" style="margin-top:8px"><h1 class="h" style="font-size:32px">Live market</h1><span class="livepill"><i></i>LIVE</span></div><div class="mut" style="margin-top:2px">Every ad posted anywhere lands here instantly. Bid for 30 seconds or buy now.</div>
+    <div class="tiles"><div><b id="st-on">${L.online.toLocaleString("en-IN")}</b><small>trading now</small></div><div><b id="st-deals">${L.deals.toLocaleString("en-IN")}</b><small>deals today</small></div><div><b id="st-val">${crore(L.value)}</b><small>traded today</small></div></div>
+    ${passStrip()}<div class="chips" style="margin-top:0">${SCOPES.map((n, i) => `<button class="${L.scope === i ? "on" : ""}" data-a="lscope" data-v="${i}">${n}</button>`).join("")}</div>
+    ${radar()}<div class="ev" id="lev">${evHtml()}</div>
+    <div class="secthead"><h2>On the floor</h2><span class="mut" id="lcount">${visibleLive().length} live</span></div><div id="lflist">${listHtml()}</div>
+    ${L.trades.length ? `<div class="secthead"><h2>Your trades</h2></div>${L.trades.map((t) => `<div class="tr"><div><b>${t.t === "sold" ? "Sold" : "Bought"}</b> · ${esc(t.title)}<div class="mut">${t.t === "sold" ? "to " : "from "}${esc(t.who)}</div></div><b>${rs(t.price)}</b></div>`).join("")}` : ""}`;
+}
+function paintLive() {
+  const l = $("#lflist"); if (!l) return; l.innerHTML = listHtml(); $("#blips").innerHTML = blipsHtml(); $("#lev").innerHTML = evHtml(); const c = $("#lcount"); if (c) c.textContent = visibleLive().length + " live"; paintTimers();
+  const tr = S.live.trades.length, have = document.querySelectorAll(".tr").length; if (tr !== have) render();
+}
+function paintTimers() {
+  const L = S.live;
+  for (const it of L.items) { const t = document.querySelector(`[data-t="${it.id}"]`); if (t) { t.textContent = mmss(it.left); t.parentElement.classList.toggle("hot", it.left <= 8); } const b = document.querySelector(`[data-bar="${it.id}"]`); if (b) b.style.width = Math.max(0, it.left / it.max * 100) + "%"; }
+  const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+  set("#st-on", L.online.toLocaleString("en-IN")); set("#st-deals", L.deals.toLocaleString("en-IN")); set("#st-val", crore(L.value));
+}
+function paintBanner() { const e = $("#lb-on"); if (e) e.textContent = S.live.online.toLocaleString("en-IN"); const n = $("#lb-new"); if (n) n.innerHTML = S.live.items.slice(0, 3).map((i) => `<span>${esc(i.city)} · ${rs(i.top)}</span>`).join(""); }
+const liveBanner = () => `<button class="livecard" data-a="tab" data-v="live"><span class="livepill"><i></i>LIVE NOW</span><h2>Live Market</h2><p><b id="lb-on">${S.live.online.toLocaleString("en-IN")}</b> people trading. Ads from every district and abroad, sold in 30 seconds.</p><div class="chipsrow" id="lb-new">${S.live.items.slice(0, 3).map((i) => `<span>${esc(i.city)} · ${rs(i.top)}</span>`).join("")}</div></button>`;
+
+/* ---- Live Pass: one-time payment, no auto-renew ---- */
+const PLANS = { "1m": { label: "1 month", price: 19, days: 30 }, "2m": { label: "2 months", price: 29, days: 60 } };
+const daysLeft = () => (S.pass ? Math.max(0, Math.ceil((S.pass.until - Date.now()) / 864e5)) : 0);
+const fmtDate = (t) => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+function gate(a, v) { if (S.pass) return false; S.paywall = { pend: [a, v], plan: "2m", step: "plans", pay: "UPI" }; return true; }
+const adCard = () => `<div class="adbox"><div class="art">${ic("tag", 22)}</div><div style="flex:1"><small>SPONSORED · SAMPLE AD</small><b>Free delivery on sofas and beds this week</b><button data-a="pwopen">Remove ads with Live Pass</button></div></div>`;
+const passStrip = () => S.pass ? `<div class="strip on">${ic("badge", 18)} Live Pass active · ${daysLeft()} days left</div>` : `<button class="strip" data-a="pwopen">${ic("zap", 18)}<span>Free plan · ${S.freeBids ? S.freeBids + " free bid left" : "bidding is locked"}</span><b>Get Pass ₹29</b></button>`;
+function paywallHtml() {
+  const w = S.paywall, pl = PLANS[w.plan], perks = [["gavel", "Bid and buy on the whole floor"], ["live", "Post your ads live to buyers worldwide"], ["zap", "See every ad the second it lands"], ["eyeoff", "No ads, anywhere in the app"]];
+  let body;
+  if (w.step === "plans") body = `<div class="row between"><span class="livepill"><i></i>LIVE PASS</span><button class="round" data-a="pwclose" aria-label="Close">${ic("close")}</button></div>
+    <h2 class="h">Trade the whole world, from ₹29.</h2><div class="mut">One payment. It never renews by itself.</div>
+    ${perks.map(([i, t]) => `<div class="perk"><i>${ic(i, 18)}</i>${t}</div>`).join("")}
+    <div class="plans"><button class="plan ${w.plan === "1m" ? "on" : ""}" data-a="pwplan" data-v="1m"><b>₹19</b>1 month<small>₹19 a month</small></button><button class="plan ${w.plan === "2m" ? "on" : ""}" data-a="pwplan" data-v="2m"><span class="best">BEST VALUE</span><b>₹29<s>₹38</s></b>2 months<small>₹14.50 a month · save ₹9</small></button></div>
+    <button class="btn o w" data-a="pwpay">Get ${pl.label} for ₹${pl.price}</button><button class="later" data-a="pwclose">Not now, keep browsing free</button>
+    <div class="proof">${ic("users", 16)} 3,412 people joined this month</div><div class="fine">Pay once with UPI or card. Your pass ends on ${fmtDate(Date.now() + pl.days * 864e5)} and nothing renews. Demo payment: no real money moves.</div>`;
+  else if (w.step === "pay") body = `<div class="row between"><button class="round" data-a="pwback" aria-label="Back">${ic("back")}</button><b class="h" style="font-size:20px">Confirm payment</b><span style="width:42px"></span></div>
+    <div class="sum"><div><b>Angadi Live Pass</b><div class="mut">${pl.label} · one-time</div></div><b class="h" style="font-size:26px">₹${pl.price}</b></div>
+    ${["UPI", "Card", "Google Play balance"].map((m) => `<button class="pm ${w.pay === m ? "on" : ""}" data-a="pwmethod" data-v="${m}"><b style="flex:1">${m}</b>${w.pay === m ? ic("check", 18) : ""}</button>`).join("")}
+    <button class="btn o w" style="margin-top:16px" data-a="pwconfirm">Pay ₹${pl.price}</button><div class="fine">Demo payment. A real app would use Google Play billing.</div>`;
+  else if (w.step === "proc") body = `<div class="done"><div class="spin"></div><b class="h" style="font-size:22px">Confirming…</b><div class="mut">Just a moment</div></div>`;
+  else body = `<div class="done"><div class="big">${ic("check", 44)}</div><h2 class="h" style="font-size:28px;margin:0">You're in, Anjali.</h2><div class="mut" style="margin:6px 0 14px">Live Pass active until ${fmtDate(S.pass.until)}</div>
+    <div class="sum" style="text-align:left;flex-direction:column;align-items:flex-start;gap:6px">${["Bid and buy on the whole floor", "Post your ads worldwide", "Ads removed"].map((t) => `<div class="row" style="gap:8px">${ic("check", 16)}${t}</div>`).join("")}</div>
+    <button class="btn w" data-a="pwdone">Start trading</button></div>`;
+  return `<div class="scrim" ${w.step === "plans" ? 'data-a="pwclose"' : ""}></div><div class="sheet pw">${body}</div>`;
+}
+
+const fresh = () => ({
+  scr: "main", tab: "home", city: "Kozhikode", cat: "All", q: "", sort: "new", open: null, chat: null, fav: {},
+  ads: SEED.map((a) => ({ ...a, mine: false, sold: false })), chats: [], form: { cat: "Furniture", title: "", price: "", about: "", area: "Nadakkavu", img: null, live: false }, nextAd: 100, typing: false, live: makeLive(), pass: null, freeBids: 1, paywall: null,
+});
+let S = fresh();
+const ad = (id) => S.ads.find((a) => a.id === id);
+
+/* ---- negotiation bot (plays the other side) ---- */
+function reply(chat, text, offer) {
+  const a = ad(chat.ad), p = a.price, l = text.toLowerCase();
+  if (offer) {
+    if (offer >= p * 0.92) return { text: `Deal! ${rs(offer)} works. When can you come?`, accept: true };
+    if (offer >= p * 0.78) { const c = roundTo((offer + p) / 2); return { text: `I can do ${rs(c)}. That's close to my lowest.`, counter: c }; }
+    return { text: `Sorry, ${rs(offer)} is too low for me. The lowest I can do is ${rs(roundTo(p * 0.88))}.` };
+  }
+  if (/available|still/.test(l)) return { text: "Yes, it's still available." };
+  if (/last|final|lowest|best price|negotiab/.test(l)) return { text: `The lowest I can do is ${rs(roundTo(p * 0.88))}.` };
+  if (/where|location|address|area/.test(l)) return { text: `I'm in ${a.area}, ${a.city}.` };
+  if (/hi|hello|hey/.test(l)) return { text: "Hello! Yes, tell me what you need." };
+  return { text: "Please make an offer, or come and see it." };
+}
+function say(chat, from, text, extra = {}) { chat.msgs.push({ from, text, ...extra }); if (from === "them" && !(S.scr === "chat" && S.chat === chat.id)) chat.unread = (chat.unread || 0) + 1; }
+function ensureChat(adId, role = "buyer", who) {
+  const a = ad(adId); let c = S.chats.find((x) => x.ad === adId && x.role === role && (!who || x.who === who));
+  if (!c) { c = { id: S.chats.length + 1, ad: adId, role, who: who || a.seller, msgs: [] }; S.chats.push(c); }
+  return c;
+}
+function openChat(adId, role = "buyer", who) { const c = ensureChat(adId, role, who); c.unread = 0; S.chat = c.id; S.scr = "chat"; return c; }
+function botReply(chat, text, offer) {
+  S.typing = true; render();
+  setTimeout(() => {
+    S.typing = false; const r = reply(chat, text, offer);
+    say(chat, "them", r.text, r.counter ? { offer: r.counter, status: "open" } : {});
+    if (r.accept) { const o = [...chat.msgs].reverse().find((m) => m.from === "me" && m.offer); if (o) o.status = "accepted"; chat.deal = offer; }
+    render(); const lg = $(".screen"); if (lg && S.scr === "chat") lg.scrollTop = 1e6;
+  }, 1100);
+}
+
+/* ---- screens ---- */
+function visible() {
+  const q = S.q.trim().toLowerCase();
+  const l = S.ads.filter((a) => a.city === S.city && (S.cat === "All" || a.cat === S.cat) && (!q || (a.title + a.cat + a.area).toLowerCase().includes(q)));
+  return l.sort((a, b) => S.sort === "low" ? a.price - b.price : S.sort === "high" ? b.price - a.price : a.days - b.days);
+}
+const when = (d) => (d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago");
+const card = (a) => `<div class="ad" data-a="open" data-v="${a.id}" role="button" tabindex="0">${art(a)}${a.mine ? '<span class="tag o">Your ad</span>' : a.sold ? '<span class="tag">Sold</span>' : ""}<button class="heart ${S.fav[a.id] ? "on" : ""}" data-a="fav" data-v="${a.id}" aria-label="Favourite">${ic("heart")}</button><div class="b"><div class="tt">${esc(a.title)}</div><b class="h" style="font-size:18px;display:block;margin-top:6px">${rs(a.price)}${a.cat === "Property" ? "<small style='font:600 11px Plus Jakarta Sans'> /mo</small>" : ""}</b><div class="mt">${ic("pin")}${a.area} · ${when(a.days)}</div></div></div>`;
+function home() {
+  const list = visible();
+  return `<div class="row between"><label class="loc">${ic("pin", 18)}<select data-ch="city" aria-label="City">${Object.keys(CITIES).map((c) => `<option ${c === S.city ? "selected" : ""}>${c}</option>`).join("")}</select></label><button class="round" data-a="say" data-v="No new alerts" aria-label="Alerts">${ic("bell")}<i class="dot"></i></button></div>
+    <h1 class="hero">Find it<br><em>near you.</em></h1>
+    <div class="search">${ic("search")}<input id="q" placeholder="Search phones, cars, furniture" value="${esc(S.q)}" autocomplete="off"></div>
+    <div class="cgrid">${CATS.slice(1).map((c) => `<button class="ct ${S.cat === c ? "on" : ""}" data-a="cat" data-v="${c}"><span class="ci">${ic(c, 28)}</span>${c}</button>`).join("")}</div>
+    ${S.cat === "All" && !S.q ? liveBanner() : ""}
+    ${S.cat === "All" && !S.q ? `<div class="promo"><h2>Declutter.<br>Earn.</h2><p>Post an ad in under a minute.</p><button class="btn o sm" data-a="tab" data-v="sell">Sell now ${ic("plus", 16)}</button></div>` : ""}
+    <div class="secthead"><h2>${S.cat === "All" ? "Fresh near you" : S.cat}</h2>${S.cat !== "All" ? `<button class="clear" data-a="cat" data-v="All">Clear ${ic("close", 14)}</button>` : ""}<label class="sort">${list.length} ads ·<select data-ch="sort" aria-label="Sort"><option value="new" ${S.sort === "new" ? "selected" : ""}>Newest</option><option value="low" ${S.sort === "low" ? "selected" : ""}>Price ↑</option><option value="high" ${S.sort === "high" ? "selected" : ""}>Price ↓</option></select></label></div>
+    <div class="grid" id="grid">${(() => { const cells = list.map(card); if (!S.pass && cells.length > 4) cells.splice(4, 0, adCard()); return cells.join(""); })()}</div>${list.length ? "" : `<div class="empty"><div class="big">${ic("search", 30)}</div>No ads match. Try another city or category.</div>`}`;
+}
+function detail() {
+  const a = ad(S.open), mine = a.mine;
+  return `<div class="dhero">${art(a)}<div class="top"><button class="round" data-a="back" aria-label="Back">${ic("back")}</button><span class="row" style="gap:8px"><button class="round" data-a="say" data-v="Link copied (demo)" aria-label="Share">${ic("share")}</button><button class="round" data-a="fav" data-v="${a.id}" aria-label="Favourite" style="${S.fav[a.id] ? "background:var(--o)" : ""}">${ic("heart")}</button></span></div></div>
+    <div class="dcard"><div class="price">${rs(a.price)}${a.cat === "Property" ? '<small style="font-size:14px;font-weight:600"> / month</small>' : ""}</div><h1 style="font-size:20px;margin-top:8px;line-height:1.15">${esc(a.title)}</h1>
+      <div class="pills"><span>${ic("pin")}${a.area}, ${a.city}</span><span>${ic("clock")}${when(a.days)}</span><span>${ic(a.cat, 15)}${a.cat}</span></div></div>
+    <div class="sec"><b>About this item</b><p>${esc(a.about)}</p></div>
+    <div class="sec row"><div class="av ${mine ? "o" : ""}">${esc(mine ? "Y" : a.seller[0])}</div><div style="flex:1"><b>${mine ? "You" : esc(a.seller)}</b><div class="mut row" style="gap:5px">${ic("badge", 14)} Verified · member since 2023 · ★ 4.${a.id % 4 + 5}</div></div></div>
+    <div class="sec row" style="background:var(--g3);border-color:transparent;align-items:flex-start">${ic("shield", 24)}<div><b>Meet safely</b><div class="mut" style="margin-top:2px">Meet in a public place and check the item before you pay.</div></div></div>
+    <div class="dock">${mine ? `<button class="btn ln" data-a="inbox">${S.chats.filter((x) => x.ad === a.id).length || "No"} chats</button><button class="btn o" data-a="sold" data-v="${a.id}">${a.sold ? "Mark available" : "Mark as sold"}</button>`
+      : a.sold ? `<div class="btn ln" style="cursor:default">This item is sold</div>` : `<button class="btn ln" data-a="offerbox" data-v="${a.id}" style="flex:.9">Make offer</button><button class="btn" data-a="chat" data-v="${a.id}">${ic("chat", 18)} Chat</button>`}</div>`;
+}
+function chat() {
+  const c = S.chats.find((x) => x.id === S.chat), a = ad(c.ad), sellerSide = c.role === "seller";
+  const quick = sellerSide ? ["Yes, available", "Please come and see it", "What's your offer?"] : ["Is it still available?", "What's your last price?", "Where are you located?"];
+  return `<div class="chead"><button class="round" data-a="back" aria-label="Back">${ic("back")}</button><div style="flex:1;min-width:0"><b>${esc(c.who)}</b><div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.title)} · ${rs(a.price)}</div></div><div class="pic t${a.t ?? CATTINT[a.cat]}" style="width:46px;height:46px;border-radius:14px;aspect-ratio:auto">${a.img ? `<img src="${a.img}" alt="">` : svgFor(a)}</div></div>
+    <div class="chat">${c.msgs.map((m, i) => m.offer ? `<div class="m offer ${m.from === "me" ? "me" : ""}" style="${m.from === "me" ? "align-self:flex-end" : ""}"><span class="lab">${m.from === "me" ? "Your offer" : "Their offer"}</span><b>${rs(m.offer)}</b>${m.status === "accepted" ? "✓ Accepted" : m.status === "declined" ? "Declined" : m.from === "them" ? `<div class="row" style="margin-top:10px"><button class="btn sm" data-a="accept" data-v="${i}">Accept</button><button class="btn ln sm" data-a="decline" data-v="${i}">Decline</button></div>` : "Waiting for reply…"}</div>` : `<div class="m ${m.from === "me" ? "me" : ""}">${esc(m.text)}</div>`).join("")}${S.typing ? `<div class="typing">${esc(c.who)} is typing…</div>` : ""}</div>
+    ${c.deal ? `<div class="deal"><b class="h" style="font-size:17px">Deal agreed at ${rs(c.deal)}</b><div class="mut">Meet in a public place and pay on delivery.</div></div>` : ""}
+    <div class="quick">${quick.map((q) => `<button data-a="quick" data-v="${q}">${q}</button>`).join("")}<button data-a="offerbox" data-v="${a.id}" style="background:var(--o2);border-color:var(--o)">Make offer</button></div>
+    <form class="compose" id="cform"><input id="msg" placeholder="Type a message" autocomplete="off"><button aria-label="Send">${ic("send", 20)}</button></form>`;
+}
+function inbox() {
+  return `<h1 class="h" style="font-size:32px;margin:14px 0 4px">Chats</h1>${S.chats.map((c) => { const a = ad(c.ad), last = c.msgs[c.msgs.length - 1];
+    return `<button class="inbox" data-a="gochat" data-v="${c.id}"><div class="p pic t${a.t ?? CATTINT[a.cat]}" style="aspect-ratio:auto">${a.img ? `<img src="${a.img}" alt="">` : svgFor(a)}</div><div style="flex:1;min-width:0"><b>${esc(c.who)}</b> <span class="mut">· ${c.role === "seller" ? "buyer" : "seller"}</span><div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.title)}</div><div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last ? (last.offer ? "Offer " + rs(last.offer) : esc(last.text)) : "Say hello"}</div></div>${c.unread ? `<span class="badge">${c.unread}</span>` : ""}</button>`; }).join("") || `<div class="empty"><div class="big">${ic("chat", 30)}</div>No chats yet. Open an ad and tap Chat.</div>`}`;
+}
+function sell() {
+  const f = S.form;
+  return `<h1 class="h" style="font-size:32px;margin:14px 0 2px">Post your ad</h1><div class="mut">It takes under a minute.</div><div class="form"><label>Photo</label><div class="photo">${f.img ? `<img src="${f.img}" alt="Your photo">` : `<div><div class="cam">${ic("cam", 22)}</div>Tap to add a photo<br><small>Stays on your device in this demo</small></div>`}<input type="file" accept="image/*" id="file" aria-label="Add photo"></div>
+    <label>Category</label><div class="fchips">${CATS.slice(1).map((c) => `<button class="${f.cat === c ? "on" : ""}" data-a="fcat" data-v="${c}">${ic(c, 16)}${c}</button>`).join("")}</div>
+    <label>Title</label><input data-f="title" value="${esc(f.title)}" placeholder="What are you selling?" maxlength="70">
+    <label>Price (₹)</label><input data-f="price" type="number" min="1" value="${esc(f.price)}" placeholder="e.g. 2800">
+    <label>Description</label><textarea data-f="about" rows="3" placeholder="Condition, age, what's included">${esc(f.about)}</textarea>
+    <label>Area</label><select data-f="area">${CITIES[S.city].map((x) => `<option ${f.area === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+    <button class="sw ${f.live ? "on" : ""}" data-a="flive"><span class="k"></span><span><b>List on Live Market ${S.pass ? "" : ic("lock", 14)}</b><div class="mut">${S.pass ? "Buyers worldwide see it instantly and bid for 30 seconds" : "Needs Live Pass. ₹29 for 2 months"}</div></span></button>
+    <button class="btn o w" style="margin-top:20px" data-a="post">${f.live ? "Post and go live" : "Post now"}</button>`;
+}
+function mine() {
+  const l = S.ads.filter((a) => a.mine);
+  return `<h1 class="h" style="font-size:32px;margin:14px 0 12px">My ads</h1>${l.length ? `<div class="grid">${l.map(card).join("")}</div>` : `<div class="empty"><div class="big">${ic("tag", 30)}</div>You haven't posted anything yet.<button class="btn o w" style="margin-top:16px" data-a="tab" data-v="sell">Post an ad</button></div>`}`;
+}
+const profile = () => `<div class="row" style="margin:16px 0 8px"><div class="av o" style="width:68px;height:68px;font-size:28px">A</div><div><h1 class="h" style="font-size:28px">Anjali</h1><div class="mut">Kozhikode · member since 2023</div></div></div>
+  ${S.pass ? `<div class="passcard on"><div class="row" style="gap:8px">${ic("badge", 20)}<b class="h" style="font-size:20px">Live Pass</b></div><div style="margin-top:6px">${daysLeft()} days left · ends ${fmtDate(S.pass.until)}</div><div class="mut" style="color:var(--c);opacity:.7">One-time payment. Does not renew.</div></div>` : `<div class="passcard"><b class="h" style="font-size:22px">Live Pass · ₹29</b><div style="margin:4px 0 12px;font-size:13px">2 months of live bidding, posting worldwide and no ads. One payment.</div><button class="btn sm" data-a="pwopen">See the pass</button></div>`}<div class="stat"><span>Favourites</span><b>${Object.values(S.fav).filter(Boolean).length}</b></div><div class="stat"><span>Active ads</span><b>${S.ads.filter((a) => a.mine && !a.sold).length}</b></div><div class="stat"><span>Open chats</span><b>${S.chats.length}</b></div><div class="stat"><span>Live trades</span><b>${S.live.trades.length}</b></div><button class="btn ln w" style="margin-top:14px" data-a="tab" data-v="mine">My ads</button>`;
+
+const sheet = () => { const a = ad(S.sheet); return `<div class="scrim" data-a="closesheet"></div><div class="sheet"><div class="row between"><b class="h" style="font-size:22px">Make an offer</b><button class="round" data-a="closesheet" aria-label="Close">${ic("close")}</button></div><div class="mut" style="margin:6px 0 12px">${esc(a.title)} · listed at ${rs(a.price)}</div>
+  <input id="offerv" type="number" min="1" value="${S.ofv}" style="width:100%;border:1.5px solid var(--g);background:#fff;border-radius:18px;padding:15px;font:800 26px 'Bricolage Grotesque',sans-serif;outline:none"><div class="quick">${[5, 10, 15].map((p) => `<button data-a="pct" data-v="${p}">−${p}%</button>`).join("")}</div><button class="btn o w" data-a="sendoffer">Send offer</button></div>`; };
+
+function render() {
+  const unread = S.chats.reduce((n, c) => n + (c.unread || 0), 0), main = S.scr === "main";
+  const body = S.scr === "detail" ? detail() : S.scr === "chat" ? chat() : ({ home, live: liveTab, chats: inbox, sell, mine, me: profile })[S.tab]();
+  const key = S.scr + S.tab + S.chat + S.open, keep = render.k === key ? $(".screen")?.scrollTop : 0; render.k = key;
+  const nav = [["home", "home", "Home"], ["live", "live", "Live"], ["sell", "plus", "Sell"], ["chats", "chat", "Chats"], ["me", "user", "Me"]];
+  $("#app").innerHTML = `<div class="phone"><div class="status">9:41<span></span><b style="letter-spacing:1px">5G ▮▮▮</b></div><div class="screen ${main ? "" : S.scr === "detail" ? "dk" : "np"}">${body}</div>${S.sheet ? sheet() : ""}${S.paywall ? paywallHtml() : ""}${main ? `<div class="nav">${nav.map(([k, i, t]) => `<button class="${k === "sell" ? "sell" : ""} ${S.tab === k ? "on" : ""}" data-a="tab" data-v="${k}" aria-label="${t}">${ic(i, k === "sell" ? 24 : 20)}${k === "sell" ? "" : `<span>${t}</span>`}${k === "chats" && unread ? `<i class="n">${unread}</i>` : ""}</button>`).join("")}</div>` : ""}</div>`;
+  if (keep) $(".screen").scrollTop = keep;
+  const cf = $("#cform"); if (cf) cf.onsubmit = (e) => { e.preventDefault(); const i = $("#msg"); if (i.value.trim()) send(i.value.trim()); };
+  const fi = $("#file"); if (fi) fi.onchange = () => { const f = fi.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { S.form.img = r.result; render(); }; r.readAsDataURL(f); };
+}
+function send(text, offer) {
+  const c = S.chats.find((x) => x.id === S.chat); say(c, "me", offer ? `Offer: ${rs(offer)}` : text, offer ? { offer, status: "open" } : {});
+  render(); $(".screen").scrollTop = 1e6;
+  if (c.role === "buyer") botReply(c, text, offer);
+  else if (offer) { setTimeout(() => { say(c, "them", "Okay, that works for me."); const o = [...c.msgs].reverse().find((m) => m.offer); if (o) o.status = "accepted"; c.deal = offer; render(); }, 1200); }
+  else setTimeout(() => { say(c, "them", /available/i.test(text) ? "Great, when can I see it?" : "Okay, thanks."); render(); }, 1200);
+}
+
+/* ---- a buyer shows up for the ads you post ---- */
+function buyerArrives(adId) {
+  const a = ad(adId);
+  setTimeout(() => { if (!ad(adId)) return; const c = ensureChat(adId, "seller", "Rohit"); c.unread = S.scr === "chat" && S.chat === c.id ? 0 : 1;
+    c.msgs.push({ from: "them", text: "Hi, is this still available?" }); render(); toast("New chat from Rohit"); }, 3500);
+  setTimeout(() => { const c = S.chats.find((x) => x.ad === adId && x.role === "seller"); if (!c) return; const o = roundTo(a.price * 0.85, 50); c.msgs.push({ from: "them", text: `Can you do ${rs(o)}?`, offer: o, status: "open" }); if (!(S.scr === "chat" && S.chat === c.id)) c.unread = (c.unread || 0) + 1; render(); toast("Rohit made an offer"); }, 9000);
+}
+
+const ACT = {
+  say: (v) => toast(v), call: () => toast("Calling is not part of the demo"),
+  tab: (v) => { S.tab = v; S.scr = "main"; if (v === "chats") S.chats.forEach((c) => (c.unread = 0)); }, back: () => { S.scr = "main"; },
+  cat: (v) => (S.cat = v === S.cat ? "All" : v), fcat: (v) => (S.form.cat = v), fav: (v) => { v = Number(v); S.fav[v] = !S.fav[v]; },
+  open: (v) => { S.open = Number(v); S.scr = "detail"; },
+  chat: (v) => { openChat(Number(v)); }, gochat: (v) => { const c = S.chats.find((x) => x.id === Number(v)); c.unread = 0; S.chat = c.id; S.scr = "chat"; }, inbox: () => { S.tab = "chats"; S.scr = "main"; },
+  quick: (v) => send(v), flive: () => { if (!S.form.live && gate("flive")) return; S.form.live = !S.form.live; }, lscope: (v) => (S.live.scope = Number(v)),
+  noop: () => {}, pwopen: () => { gate("noop"); }, pwclose: () => (S.paywall = null), pwplan: (v) => (S.paywall.plan = v), pwpay: () => (S.paywall.step = "pay"), pwback: () => (S.paywall.step = "plans"), pwmethod: (v) => (S.paywall.pay = v),
+  pwconfirm: () => { S.paywall.step = "proc"; setTimeout(() => { if (!S.paywall) return; const pl = PLANS[S.paywall.plan]; S.pass = { plan: S.paywall.plan, until: Date.now() + pl.days * 864e5, price: pl.price }; S.form.live = true; S.paywall.step = "done"; render(); }, 1300); },
+  pwdone: () => { const pend = S.paywall.pend; S.paywall = null; toast("Live Pass active. Ads removed"); if (pend && pend[0] !== "noop" && pend[0] !== "flive") ACT[pend[0]](pend[1]); },
+  lbid: (v) => { const it = S.live.items.find((x) => x.id === Number(v)); if (!it) return toast("That one just sold"); if (!S.pass) { if (S.freeBids > 0) S.freeBids--; else if (gate("lbid", v)) return; } it.top += it.step; it.bids++; it.you = true; it.by = "You"; if (it.left < 6) it.left += 4; toast(`You're top bidder at ${rs(it.top)}`); },
+  lbuy: (v) => { const L = S.live, it = L.items.find((x) => x.id === Number(v)); if (!it) return toast("That one just sold"); if (gate("lbuy", v)) return; L.items = L.items.filter((x) => x !== it); L.trades.unshift({ t: "won", title: it.title, price: it.buy, who: it.city }); L.deals++; L.value += it.buy; L.events.unshift(`You bought ${it.title} · ${rs(it.buy)}`); L.events.length = Math.min(L.events.length, 4); toast(`Bought for ${rs(it.buy)}`); },
+  offerbox: (v) => { S.sheet = Number(v); S.ofv = roundTo(ad(Number(v)).price * 0.88); }, closesheet: () => (S.sheet = null), pct: (v) => { S.ofv = roundTo(ad(S.sheet).price * (1 - Number(v) / 100)); },
+  sendoffer: () => {
+    const n = Math.round(Number($("#offerv").value)); if (!(n > 0)) return toast("Enter an amount");
+    const a = ad(S.sheet); S.sheet = null; if (!(S.scr === "chat" && S.chats.find((x) => x.id === S.chat)?.ad === a.id)) openChat(a.id); render(); send("", n);
+  },
+  accept: (v) => { const c = S.chats.find((x) => x.id === S.chat), m = c.msgs[Number(v)]; m.status = "accepted"; c.deal = m.offer; say(c, "me", c.role === "seller" ? "Deal! You can pick it up." : `Deal at ${rs(m.offer)}.`); },
+  decline: (v) => { const c = S.chats.find((x) => x.id === S.chat); c.msgs[Number(v)].status = "declined"; say(c, "me", "Sorry, I can't go that low."); },
+  sold: (v) => { const a = ad(Number(v)); a.sold = !a.sold; toast(a.sold ? "Marked as sold" : "Ad is live again"); },
+  del: (v) => { S.ads = S.ads.filter((a) => a.id !== Number(v)); S.chats = S.chats.filter((c) => c.ad !== Number(v)); S.scr = "main"; S.tab = "mine"; toast("Ad deleted"); },
+  post: () => {
+    const f = S.form, price = Math.round(Number(f.price));
+    if (!f.title.trim()) return toast("Add a title"); if (!(price > 0)) return toast("Add a price");
+    if (!S.pass) f.live = false;
+    const a = { id: S.nextAd++, cat: f.cat, title: f.title.trim(), price, city: S.city, area: f.area, days: 0, seller: "Anjali", about: f.about.trim() || "No description.", img: f.img, mine: true, sold: false };
+    S.ads.unshift(a); S.form = { cat: f.cat, title: "", price: "", about: "", area: f.area, img: null, live: f.live }; buyerArrives(a.id);
+    if (f.live) { a.live = true; goLive(a); S.tab = "live"; toast("Live worldwide. Bids incoming"); } else { S.tab = "mine"; toast("Your ad is live"); }
+  },
+};
+const run = (n, v) => { ACT[n](v); render(); };
+let demo = 0;
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#play")) return; if (e.isTrusted) stopDemo();
+  const el = e.target.closest("[data-a]"); if (!el || !ACT[el.dataset.a]) return;
+  if (el.dataset.a !== "fav" && e.target.closest(".heart")) return; e.stopPropagation(); run(el.dataset.a, el.dataset.v);
+}, true);
+document.addEventListener("input", (e) => {
+  if (e.target.id === "q") { stopDemo(); S.q = e.target.value; render(); const i = $("#q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  if (e.target.dataset.f) S.form[e.target.dataset.f] = e.target.value;
+});
+document.addEventListener("change", (e) => { const d = e.target.dataset; if (d.ch) { stopDemo(); S[d.ch] = e.target.value; if (d.ch === "city") S.form.area = CITIES[S.city][0]; render(); } if (d.f) S.form[d.f] = e.target.value; });
+document.addEventListener("keydown", (e) => { stopDemo(); if ((e.key === "Enter" || e.key === " ") && e.target.matches(".ad")) { e.preventDefault(); run("open", e.target.dataset.v); } });
+function stopDemo() { if (demo) { demo = 0; $("#play").textContent = "▶ Play demo"; } }
+async function playDemo(loop) {
+  S = fresh(); render();
+  const me = ++playDemo.n; demo = me; $("#play").textContent = "■ Stop demo";
+  const step = async (ms, fn) => { await new Promise((r) => setTimeout(r, ms)); if (demo !== me) return false; fn(); return true; };
+  const typeQ = (t) => () => { S.q = t; render(); };
+  const seq = [
+    [1500, typeQ("iphone")], [1700, () => run("open", 1)], [1800, () => run("chat", 1)], [1200, () => send("Is it still available?")],
+    [2600, () => run("offerbox", 1)], [1200, () => run("pct", 15)], [1400, () => run("sendoffer")],
+    [3200, () => run("offerbox", 1)], [1500, () => run("pct", 7)], [1500, () => run("sendoffer")],
+    [3200, () => run("tab", "live")], [2800, () => { const it = S.live.items.find((x) => !x.mine); run("lbid", it.id); }], [3200, () => { const it = S.live.items.find((x) => !x.mine && !x.you); run("lbid", it.id); }],
+    [3600, () => run("pwpay")], [2200, () => run("pwconfirm")], [3000, () => {}], [1500, () => run("pwdone")], [3000, () => run("lscope", 0)], [2200, () => run("lscope", 3)],
+    [2200, () => run("tab", "sell")], [1400, () => { S.form.title = "Study table with chair"; S.form.price = "2800"; S.form.about = "Sturdy, two drawers."; render(); }], [1500, () => run("post")],
+    [15000, () => {}], [1000, () => run("tab", "chats")], [1500, () => { const c = S.chats.find((x) => x.role === "seller"); run("gochat", c.id); }], [5200, () => { const c = S.chats.find((x) => x.role === "seller"); const i = c.msgs.findIndex((m) => m.offer); if (i >= 0) run("accept", i); }],
+    [2500, () => { const a = S.ads.find((x) => x.mine); run("open", a.id); }], [1500, () => run("sold", S.ads.find((x) => x.mine).id)], [2500, () => {}],
+  ];
+  for (const [ms, fn] of seq) if (!(await step(ms, fn))) return;
+  if (loop && demo === me) return playDemo(true);
+  stopDemo();
+}
+playDemo.n = 0;
+$("#play").addEventListener("click", () => (demo ? stopDemo() : playDemo(false)));
+document.fonts.load("20px 'Material Symbols Rounded'", "smartphone").then(() => document.body.classList.add("msok")).catch(() => {});
+render();
+setInterval(tickLive, 1000);
+if (window.self !== window.top) playDemo(true);
+</script>
+</body>
+</html>
